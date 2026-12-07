@@ -311,7 +311,7 @@
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-6 d-none">
                             <label for="file" class="form-label fw-semibold text-secondary">Berkas / Lampiran (Opsional)</label>
                             <input type="file" class="form-control @error('file') is-invalid @enderror" id="file" name="file">
                             @error('file')
@@ -319,7 +319,7 @@
                             @enderror
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-6 d-none">
                             <label for="url_external" class="form-label fw-semibold text-secondary">Tautan Eksternal / Link Luar</label>
                             <input type="text" class="form-control @error('url_external') is-invalid @enderror" id="url_external" name="url_external" placeholder="https://drive.google.com/..." value="{{ old('url_external') }}">
                             @error('url_external')
