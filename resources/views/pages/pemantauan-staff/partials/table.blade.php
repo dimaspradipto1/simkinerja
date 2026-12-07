@@ -6,9 +6,21 @@
             </h5>
             <small class="text-muted">Periode Pemantauan: <strong class="text-dark">{{ $namaBulanIndonesia }} {{ $tahun }}</strong> &bull; Diurutkan Berdasarkan Penempatan Resmi OTK</small>
         </div>
-        <span class="badge bg-light text-dark border px-3 py-1.5 rounded-pill fw-semibold" style="font-size: 0.8rem;">
-            {{ count($pegawaiData) }} {{ ($isLeader ?? false) ? 'Anggota Terdaftar' : 'Pegawai' }}
-        </span>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            @if($hasHierarchy ?? false)
+                <div class="btn-group btn-group-sm" role="group" aria-label="Kontrol Hierarki OTK">
+                    <button type="button" id="btnExpandAllOtk" class="btn btn-outline-success fw-semibold px-2.5 py-1" style="font-size: 0.76rem; border-color: #cbd5e1;" title="Buka semua dropdown sub-staff">
+                        <i class="bi bi-arrows-expand me-1"></i>Buka Semua
+                    </button>
+                    <button type="button" id="btnCollapseAllOtk" class="btn btn-outline-secondary fw-semibold px-2.5 py-1" style="font-size: 0.76rem; border-color: #cbd5e1;" title="Tutup semua dropdown sub-staff">
+                        <i class="bi bi-arrows-collapse me-1"></i>Tutup Semua
+                    </button>
+                </div>
+            @endif
+            <span class="badge bg-light text-dark border px-3 py-1.5 rounded-pill fw-semibold" style="font-size: 0.8rem;">
+                {{ count($pegawaiData) }} {{ ($isLeader ?? false) ? 'Anggota Terdaftar' : 'Pegawai' }}
+            </span>
+        </div>
     </div>
 
     <div class="table-responsive">
@@ -16,8 +28,8 @@
             <thead>
                 <!-- Row 1: Header Grup Sesuai Standar OTK -->
                 <tr class="text-white text-center align-middle" style="background-color: #046B26 !important; color: #ffffff !important;">
-                    <th rowspan="2" class="text-center py-3" style="width: 55px; border-bottom: none; border-color: #03541e;">No</th>
-                    <th rowspan="2" class="text-start py-3" style="min-width: 280px; border-bottom: none; border-color: #03541e;">Pegawai</th>
+                    <th rowspan="2" class="text-center py-3" style="width: 65px; border-bottom: none; border-color: #03541e;">No</th>
+                    <th rowspan="2" class="text-start py-3" style="min-width: 300px; border-bottom: none; border-color: #03541e;">Pegawai</th>
                     <th colspan="2" class="text-center py-2" style="border-left: 1px solid rgba(255,255,255,0.18); border-right: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.08); border-color: #03541e;">
                         Bulan {{ $namaBulanIndonesia }} {{ $tahun }}
                     </th>
@@ -31,7 +43,7 @@
                     <th class="py-2" style="border-left: 1px solid rgba(255,255,255,0.18); min-width: 105px; border-color: #023814;">Jum. Kegiatan</th>
                     <th class="py-2" style="border-right: 1px solid rgba(255,255,255,0.18); min-width: 110px; border-color: #023814;">Jum. Jam Kerja</th>
                     <th class="py-2" style="min-width: 75px; border-color: #023814;">Total</th>
-                    <th class="py-2" style="min-width: 85px; border-color: #023814;">Rutin</th>
+                    <th class="py-2" style="min-width: 85px; border-color: #023814;">Rutinitas</th>
                     <th class="py-2" style="min-width: 95px; border-color: #023814;">Kepanitiaan</th>
                     <th class="py-2" style="border-right: 1px solid rgba(255,255,255,0.18); min-width: 85px; border-color: #023814;">Insidental</th>
                 </tr>
@@ -41,24 +53,62 @@
                     @php
                         $pegawai = $row['pegawai'];
                         $hasActivities = $row['jum_kegiatan_bulan'] > 0;
+                        $treeLevel = $row['tree_level'] ?? 0;
+                        $hasChildren = $row['has_children'] ?? false;
+                        $descendantCount = $row['descendant_count'] ?? 0;
+                        $parentId = $row['parent_id'] ?? '';
+                        $ancestorIds = $row['ancestor_ids'] ?? '';
+                        $treeNumber = $row['tree_number'] ?? $loop->iteration;
+                        $indentPx = $treeLevel * 28;
                     @endphp
-                    <tr class="pegawai-main-row" id="row-pegawai-{{ $pegawai->id }}">
+                    <tr class="pegawai-main-row otk-row otk-level-{{ min($treeLevel, 4) }} {{ $treeLevel > 0 ? 'd-none' : '' }} {{ $hasChildren ? 'otk-parent-row' : '' }}"
+                        id="row-pegawai-{{ $pegawai->id }}"
+                        data-user-id="{{ $pegawai->id }}"
+                        data-parent-id="{{ $parentId }}"
+                        data-ancestors="{{ $ancestorIds }}"
+                        data-level="{{ $treeLevel }}"
+                        data-has-children="{{ $hasChildren ? '1' : '0' }}">
                         <!-- No Urut OTK -->
-                        <td class="text-center text-muted fw-bold">
-                            {{ $loop->iteration }}
+                        <td class="text-center fw-bold {{ $treeLevel > 0 ? 'text-secondary' : 'text-muted' }}" style="font-size: {{ $treeLevel > 0 ? '0.75rem' : '0.84rem' }};">
+                            {{ $treeNumber }}
                         </td>
 
                         <!-- Profil Pegawai & Jabatan OTK -->
                         <td>
-                            <div class="d-flex align-items-center">
+                            <div class="d-flex align-items-center" style="padding-left: {{ $indentPx }}px;">
+                                @if($treeLevel > 0)
+                                    <span class="otk-tree-branch me-2 flex-shrink-0" aria-hidden="true"></span>
+                                @endif
+
+                                @if($hasChildren)
+                                    <button type="button"
+                                            class="btn-otk-toggle me-2 flex-shrink-0"
+                                            data-target-id="{{ $pegawai->id }}"
+                                            aria-expanded="false"
+                                            title="Tampilkan / Sembunyikan Sub-Staff ({{ $descendantCount }} orang)">
+                                        <i class="bi bi-chevron-right otk-chevron"></i>
+                                    </button>
+                                @elseif($hasHierarchy ?? false)
+                                    <span class="otk-toggle-spacer me-2 flex-shrink-0"></span>
+                                @endif
+
                                 <!-- Avatar Circle -->
                                 <div class="avatar-circle rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-xs flex-shrink-0 me-3" 
-                                     style="width: 38px; height: 38px; min-width: 38px; font-size: 12.5px; background-color: {{ $row['avatar_color'] }}; margin-right: 14px !important;">
+                                     style="width: {{ $treeLevel > 0 ? '34px' : '38px' }}; height: {{ $treeLevel > 0 ? '34px' : '38px' }}; min-width: {{ $treeLevel > 0 ? '34px' : '38px' }}; font-size: {{ $treeLevel > 0 ? '11.5px' : '12.5px' }}; background-color: {{ $row['avatar_color'] }}; margin-right: 12px !important;">
                                     {{ $row['avatar_initial'] }}
                                 </div>
                                 <div class="lh-sm">
-                                    <div class="fw-bold text-dark">
-                                        {{ $pegawai->name }}
+                                    <div class="d-flex flex-wrap align-items-center gap-1.5">
+                                        <span class="fw-bold text-dark">{{ $pegawai->name }}</span>
+                                        @if($hasChildren)
+                                            <button type="button"
+                                                    class="badge otk-sub-badge btn-otk-toggle border-0"
+                                                    data-target-id="{{ $pegawai->id }}"
+                                                    title="Klik untuk melihat {{ $descendantCount }} sub-staff di bawah {{ $pegawai->name }}">
+                                                <i class="bi bi-diagram-3 me-1"></i>{{ $descendantCount }} Sub-Staff
+                                                <i class="bi bi-chevron-down ms-1 otk-badge-chevron"></i>
+                                            </button>
+                                        @endif
                                     </div>
                                     <div class="text-dark small fw-semibold" style="font-size: 0.77rem; color: #15432D !important;">
                                         {{ $pegawai->jabatan ?: 'Staf' }}

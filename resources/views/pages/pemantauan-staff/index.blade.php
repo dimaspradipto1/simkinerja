@@ -314,6 +314,89 @@
         border-color: #046B26 !important;
         box-shadow: 0 0 0 0.2rem rgba(4, 107, 38, 0.15) !important;
     }
+
+    /* Styling Hierarki Dropdown Sub-Staff OTK */
+    .btn-otk-toggle:not(.otk-sub-badge) {
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        background-color: #ffffff;
+        color: #046B26;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        cursor: pointer;
+        transition: all 0.18s ease;
+    }
+    .btn-otk-toggle:not(.otk-sub-badge):hover {
+        background-color: #ecfdf5;
+        border-color: #046B26;
+    }
+    .otk-toggle-spacer {
+        display: inline-block;
+        width: 26px;
+        height: 26px;
+    }
+    .otk-chevron {
+        font-size: 0.72rem;
+        transition: transform 0.2s ease;
+    }
+    .otk-parent-row.is-expanded > td .btn-otk-toggle:not(.otk-sub-badge) {
+        background-color: #046B26;
+        border-color: #046B26;
+        color: #ffffff;
+    }
+    .otk-parent-row.is-expanded > td .otk-chevron {
+        transform: rotate(90deg);
+    }
+    .otk-sub-badge {
+        background-color: #ecfdf5 !important;
+        color: #046B26 !important;
+        border: 1px solid #bbf7d0 !important;
+        font-size: 0.70rem;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 999px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        transition: all 0.18s ease;
+    }
+    .otk-sub-badge:hover {
+        background-color: #d1fae5 !important;
+        border-color: #046B26 !important;
+    }
+    .otk-badge-chevron {
+        font-size: 0.62rem;
+        transition: transform 0.2s ease;
+    }
+    .otk-parent-row.is-expanded > td .otk-badge-chevron {
+        transform: rotate(180deg);
+    }
+    .otk-tree-branch {
+        display: inline-block;
+        width: 14px;
+        height: 16px;
+        border-left: 2px solid #cbd5e1;
+        border-bottom: 2px solid #cbd5e1;
+        border-bottom-left-radius: 4px;
+        margin-top: -8px;
+    }
+    .otk-level-1 > td {
+        background-color: #f8fafc !important;
+    }
+    .otk-level-2 > td {
+        background-color: #f1f5f9 !important;
+    }
+    .otk-level-3 > td,
+    .otk-level-4 > td {
+        background-color: #eef2f6 !important;
+    }
+    .pemantauan-table tbody tr.otk-row:hover > td {
+        background-color: #f1f8f4 !important;
+    }
 </style>
 
 <script>
@@ -336,6 +419,69 @@ document.addEventListener('DOMContentLoaded', function () {
     const tableWrapper = document.getElementById('tableContainerWrapper');
     const btnExportExcel = document.getElementById('btnExportExcel');
     const btnExportPdf = document.getElementById('btnExportPdf');
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Toggle Dropdown Sub-Staff Sesuai Hierarki OTK (Delegated Event)
+    // ─────────────────────────────────────────────────────────────────────────
+    document.addEventListener('click', function (e) {
+        const toggleBtn = e.target.closest('.btn-otk-toggle');
+        if (toggleBtn) {
+            e.preventDefault();
+            const targetId = toggleBtn.getAttribute('data-target-id');
+            if (!targetId) return;
+
+            const parentRow = document.getElementById(`row-pegawai-${targetId}`);
+            if (!parentRow) return;
+
+            const isExpanded = parentRow.classList.contains('is-expanded');
+
+            if (isExpanded) {
+                // Tutup parent dan seluruh keturunan (cucu, cicit, dst.)
+                parentRow.classList.remove('is-expanded');
+                parentRow.querySelectorAll('.btn-otk-toggle').forEach(b => b.setAttribute('aria-expanded', 'false'));
+
+                document.querySelectorAll(`tr.otk-row[data-ancestors*=",${targetId},"]`).forEach(descRow => {
+                    descRow.classList.add('d-none');
+                    descRow.classList.remove('is-expanded');
+                    descRow.querySelectorAll('.btn-otk-toggle').forEach(b => b.setAttribute('aria-expanded', 'false'));
+                });
+            } else {
+                // Buka hanya bawahan langsung (direct children)
+                parentRow.classList.add('is-expanded');
+                parentRow.querySelectorAll('.btn-otk-toggle').forEach(b => b.setAttribute('aria-expanded', 'true'));
+
+                document.querySelectorAll(`tr.otk-row[data-parent-id="${targetId}"]`).forEach(childRow => {
+                    childRow.classList.remove('d-none');
+                });
+            }
+            return;
+        }
+
+        if (e.target.closest('#btnExpandAllOtk')) {
+            e.preventDefault();
+            document.querySelectorAll('tr.otk-row').forEach(row => {
+                row.classList.remove('d-none');
+                if (row.getAttribute('data-has-children') === '1') {
+                    row.classList.add('is-expanded');
+                    row.querySelectorAll('.btn-otk-toggle').forEach(b => b.setAttribute('aria-expanded', 'true'));
+                }
+            });
+            return;
+        }
+
+        if (e.target.closest('#btnCollapseAllOtk')) {
+            e.preventDefault();
+            document.querySelectorAll('tr.otk-row').forEach(row => {
+                const lvl = parseInt(row.getAttribute('data-level') || '0', 10);
+                if (lvl > 0) {
+                    row.classList.add('d-none');
+                }
+                row.classList.remove('is-expanded');
+                row.querySelectorAll('.btn-otk-toggle').forEach(b => b.setAttribute('aria-expanded', 'false'));
+            });
+            return;
+        }
+    });
 
     // ─────────────────────────────────────────────────────────────────────────
     // Load & Render Sub-Tabel Rincian Pekerjaan di Dalam Baris Tabel

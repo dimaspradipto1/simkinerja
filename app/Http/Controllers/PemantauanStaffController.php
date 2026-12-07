@@ -282,6 +282,10 @@ class PemantauanStaffController extends Controller
             }
         }
 
+        // Susun hierarki dropdown sub-staff sesuai struktur OTK (khusus pimpinan/rektor dengan multi-level bawahan & saat tidak sedang mencari)
+        $useHierarchy = $isLeader && !$request->filled('search') && !$request->filled('status_pencatatan');
+        [$pegawaiData, $hasHierarchy] = $this->buildHierarchicalRows($pegawaiData, $useHierarchy);
+
         // Summary KPI Stats
         $totalStaff = count($pegawaiList);
         $totalJamKerjaBulanIniSemua = round($totalDetikBulanIniSemua / 3600, 1);
@@ -320,7 +324,7 @@ class PemantauanStaffController extends Controller
                 'export_excel_url' => route('pemantauan-staff.export-excel', array_merge($request->all(), ['bulan' => $bulan, 'tahun' => $tahun])),
                 'export_pdf_url' => route('pemantauan-staff.export-pdf', array_merge($request->all(), ['bulan' => $bulan, 'tahun' => $tahun])),
                 'html_kpi' => view('pages.pemantauan-staff.partials.kpi_cards', compact('kpi', 'namaBulanIndonesia', 'isLeader'))->render(),
-                'html_table' => view('pages.pemantauan-staff.partials.table', compact('pegawaiData', 'bulan', 'tahun', 'namaBulanIndonesia', 'isLeader'))->render(),
+                'html_table' => view('pages.pemantauan-staff.partials.table', compact('pegawaiData', 'bulan', 'tahun', 'namaBulanIndonesia', 'isLeader', 'hasHierarchy'))->render(),
             ]);
         }
 
@@ -338,8 +342,128 @@ class PemantauanStaffController extends Controller
             'kpi',
             'prevDate',
             'nextDate',
-            'isLeader'
+            'isLeader',
+            'hasHierarchy'
         ));
+    }
+
+    /**
+     * Menyusun daftar pegawai menjadi struktur pohon (tree) berjenjang sesuai supervisor_id OTK.
+     *
+     * @return array{0: array, 1: bool}
+     */
+    protected function buildHierarchicalRows(array $pegawaiData, bool $useHierarchy): array
+    {
+        if (!$useHierarchy || empty($pegawaiData)) {
+            $flat = [];
+            foreach ($pegawaiData as $idx => $row) {
+                $row['tree_level'] = 0;
+                $row['parent_id'] = null;
+                $row['ancestor_ids'] = '';
+                $row['has_children'] = false;
+                $row['direct_children_count'] = 0;
+                $row['descendant_count'] = 0;
+                $row['tree_number'] = (string) ($idx + 1);
+                $flat[] = $row;
+            }
+            return [$flat, false];
+        }
+
+        $byId = [];
+        foreach ($pegawaiData as $row) {
+            $byId[$row['pegawai']->id] = $row;
+        }
+
+        $childrenMap = [];
+        $rootIds = [];
+        foreach ($pegawaiData as $row) {
+            $id = $row['pegawai']->id;
+            $supId = $row['pegawai']->supervisor_id;
+            if ($supId && isset($byId[$supId]) && $supId !== $id) {
+                $childrenMap[$supId][] = $id;
+            } else {
+                $rootIds[] = $id;
+            }
+        }
+
+        // Hitung total keturunan (sub-staff) secara rekursif dengan proteksi siklus
+        $descendantCounts = [];
+        $countDescendants = function ($nodeId, array $visited = []) use (&$countDescendants, &$childrenMap, &$descendantCounts): int {
+            if (isset($descendantCounts[$nodeId])) {
+                return $descendantCounts[$nodeId];
+            }
+            if (in_array($nodeId, $visited, true)) {
+                return 0;
+            }
+            $visited[] = $nodeId;
+            $total = 0;
+            foreach ($childrenMap[$nodeId] ?? [] as $childId) {
+                if (!in_array($childId, $visited, true)) {
+                    $total += 1 + $countDescendants($childId, $visited);
+                }
+            }
+            return $descendantCounts[$nodeId] = $total;
+        };
+
+        foreach (array_keys($byId) as $uid) {
+            $countDescendants($uid);
+        }
+
+        $ordered = [];
+        $visitedGlobal = [];
+        $hasHierarchy = false;
+
+        $traverse = function ($nodeId, int $level, ?int $parentId, array $ancestors, string $numberPrefix) use (
+            &$traverse,
+            &$byId,
+            &$childrenMap,
+            &$descendantCounts,
+            &$ordered,
+            &$visitedGlobal,
+            &$hasHierarchy
+        ): void {
+            if (isset($visitedGlobal[$nodeId]) || !isset($byId[$nodeId])) {
+                return;
+            }
+            $visitedGlobal[$nodeId] = true;
+
+            if ($level > 0) {
+                $hasHierarchy = true;
+            }
+
+            $children = $childrenMap[$nodeId] ?? [];
+            $row = $byId[$nodeId];
+            $row['tree_level'] = $level;
+            $row['parent_id'] = $parentId;
+            $row['ancestor_ids'] = !empty($ancestors) ? (',' . implode(',', $ancestors) . ',') : '';
+            $row['has_children'] = count($children) > 0;
+            $row['direct_children_count'] = count($children);
+            $row['descendant_count'] = $descendantCounts[$nodeId] ?? 0;
+            $row['tree_number'] = $numberPrefix;
+
+            $ordered[] = $row;
+
+            $childAncestors = array_merge($ancestors, [$nodeId]);
+            foreach ($children as $cIdx => $childId) {
+                $childNumber = $numberPrefix . '.' . ($cIdx + 1);
+                $traverse($childId, $level + 1, $nodeId, $childAncestors, $childNumber);
+            }
+        };
+
+        foreach ($rootIds as $rIdx => $rootId) {
+            $traverse($rootId, 0, null, [], (string) ($rIdx + 1));
+        }
+
+        // Pastikan tidak ada node yang tertinggal jika ada siklus di data
+        $extraIdx = count($rootIds);
+        foreach (array_keys($byId) as $uid) {
+            if (!isset($visitedGlobal[$uid])) {
+                $extraIdx++;
+                $traverse($uid, 0, null, [], (string) $extraIdx);
+            }
+        }
+
+        return [$ordered, $hasHierarchy];
     }
 
     /**
