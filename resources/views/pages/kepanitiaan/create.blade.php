@@ -63,7 +63,7 @@
                             <label for="hari" class="form-label fw-semibold">Hari Pelaksanaan</label>
                             <select class="form-select @error('hari') is-invalid @enderror" id="hari" name="hari">
                                 <option value="" {{ old('hari') ? '' : 'selected' }}>-- Pilih Hari --</option>
-                                @foreach(['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'] as $h)
+                                @foreach(['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'] as $h)
                                     <option value="{{ $h }}" {{ old('hari') == $h ? 'selected' : '' }}>{{ $h }}</option>
                                 @endforeach
                             </select>
