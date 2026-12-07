@@ -4,7 +4,7 @@
 <div class="pagetitle d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
     <div>
         <h1 class="fw-bold mb-1" style="color: #046B26; font-size: 1.6rem; letter-spacing: -0.3px;">
-            <i class="bi bi-people-fill me-2" style="color: #046B26;"></i>Pemantauan Staff &amp; Tim
+            <i class="bi bi-people-fill me-2" style="color: #046B26;"></i>Pemantauan Staff
         </h1>
         <nav>
             <ol class="breadcrumb mb-0" style="font-size: 0.85rem;">
