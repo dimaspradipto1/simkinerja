@@ -604,7 +604,7 @@ class RekapitulasiController extends Controller
             $eval = \App\Helpers\KinerjaWaktuHelper::evaluasiKetepatanWaktu($item);
             $isTerlambat = $eval['is_terlambat'];
 
-            $kat = $item->kategori ?: 'Rencana Kerja';
+            $kat = (!$item->kategori || $item->kategori === 'Rencana Kerja') ? 'Rutinitas' : $item->kategori;
 
             if ($item->taggedUsers && $item->taggedUsers->count() > 0) {
                 $staffParts = [];

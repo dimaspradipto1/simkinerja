@@ -9,7 +9,7 @@
         <nav>
             <ol class="breadcrumb mb-0" style="font-size: 0.88rem;">
                 <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('kepanitiaan.index') }}">Rencana Kerja Kepanitiaan</a></li>
+                <li class="breadcrumb-item"><a href="{{ route('kepanitiaan.index') }}">Kegiatan Kepanitiaan</a></li>
                 <li class="breadcrumb-item active">{{ $sesi->nama_sesi }}</li>
             </ol>
         </nav>
@@ -38,7 +38,7 @@
         @endif
 
         <a href="{{ route('kepanitiaan.index') }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-1 shadow-sm font-medium" style="border-radius: 8px; font-size: 0.86rem; padding: 7px 14px;">
-            <i class="bi bi-arrow-left"></i> Rencana Kerja
+            <i class="bi bi-arrow-left"></i> Rutinitas
         </a>
     </div>
 </div>

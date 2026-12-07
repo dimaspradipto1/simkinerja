@@ -189,7 +189,7 @@
         <div class="col-lg-12">
             <div class="card shadow-sm border-0">
                 <div class="card-header-green">
-                    <i class="bi bi-list-check me-1"></i> Rincian Rencana Kerja Kepanitiaan
+                    <i class="bi bi-list-check me-1"></i> Rincian Kegiatan Kepanitiaan
                 </div>
                 <div class="card-body pt-3">
                     <div class="table-responsive">

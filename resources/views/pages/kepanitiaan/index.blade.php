@@ -5,11 +5,11 @@
 
 
 <div class="pagetitle">
-    <h1>Rencana Kerja Kepanitiaan</h1>
+    <h1>Kegiatan Kepanitiaan</h1>
     <nav>
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-            <li class="breadcrumb-item active">Rencana Kerja Kepanitiaan</li>
+            <li class="breadcrumb-item active">Kegiatan Kepanitiaan</li>
         </ol>
     </nav>
 </div><!-- End Page Title -->
@@ -156,7 +156,7 @@
                 <div class="card-header-green d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3">
                     <div class="header-title-text d-flex align-items-center gap-2 flex-wrap text-white py-1">
                         <i class="bi bi-award-fill text-warning me-1" style="font-size: 1.15rem;"></i>
-                        <span class="fw-bold text-white fs-6 mb-0">Rencana Kerja Kepanitiaan</span>
+                        <span class="fw-bold text-white fs-6 mb-0">Kegiatan Kepanitiaan</span>
                         <span class="text-white-50 d-none d-sm-inline">&mdash;</span>
                         <span id="judul-jabatan" class="fw-semibold" style="color: #f1f5f9; font-size: 0.95rem;">
                             {{ auth()->user()->jabatan ? auth()->user()->jabatan . ' - ' . auth()->user()->name : auth()->user()->name }}
@@ -185,7 +185,7 @@
                             <i class="bi bi-file-earmark-arrow-down-fill me-1.5"></i>
                             <span>Export Laporan</span>
                         </button>
-                        <button type="button" class="btn btn-header-action btn-light-modern" data-bs-toggle="modal" data-bs-target="#modalImportExcel" title="Import Rencana Kerja Kepanitiaan dari Excel">
+                        <button type="button" class="btn btn-header-action btn-light-modern" data-bs-toggle="modal" data-bs-target="#modalImportExcel" title="Import Kegiatan Kepanitiaan dari Excel">
                             <i class="bi bi-file-earmark-excel-fill text-success me-1.5"></i>
                             <span>Import Excel</span>
                         </button>
@@ -451,7 +451,7 @@
     $(document).ready(function() {
         $('#btn-voice-kepanitiaan').on('click', function() {
             let jabatanVal = $('#filter-jabatan').length ? $('#filter-jabatan').val() : '';
-            let voiceText = "Halaman Laporan Rencana Kerja Kepanitiaan untuk " + (jabatanVal ? "jabatan " + jabatanVal : "{{ auth()->user()->name }}") + ". ";
+            let voiceText = "Halaman Laporan Kegiatan Kepanitiaan untuk " + (jabatanVal ? "jabatan " + jabatanVal : "{{ auth()->user()->name }}") + ". ";
 
             let taskItems = [];
             if (typeof table !== 'undefined' && table.rows) {
@@ -1008,7 +1008,7 @@
             if (ids.length === 0) return;
 
             Swal.fire({
-                title: 'Hapus Rencana Kerja Kepanitiaan Terpilih?',
+                title: 'Hapus Kegiatan Kepanitiaan Terpilih?',
                 text: 'Apakah Anda yakin ingin menghapus ' + ids.length + ' data terpilih ini secara permanen?',
                 icon: 'warning',
                 showCancelButton: true,

@@ -38,7 +38,7 @@
         @enderror
         <div class="form-text">
             Cari dan pilih satu atau beberapa pegawai aktif yang memiliki atasan pada struktur OTK dan nomor WhatsApp terdaftar.
-            Pilihan penerima diterapkan untuk Rencana Kerja, Kepanitiaan, dan Insidentil.
+            Pilihan penerima diterapkan untuk Rutinitas, Kepanitiaan, dan Insidentil.
         </div>
         @if ($users->isEmpty())
             <div class="alert alert-warning mt-2 mb-0">

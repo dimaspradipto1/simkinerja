@@ -545,7 +545,7 @@
                 @if($isAdminOrLeader)
                     Pantau kinerja seluruh pegawai unit, kelola sesi absensi aktif kepanitiaan, dan tinjau progres tugas universitas secara terpusat.
                 @else
-                    Kelola dan pantau seluruh rencana kerja utama, kepanitiaan, insidentil, serta pencatatan absensi Anda secara efisien.
+                    Kelola dan pantau seluruh rutinitas utama, kepanitiaan, insidentil, serta pencatatan absensi Anda secara efisien.
                 @endif
             </p>
         </div>
@@ -1074,7 +1074,7 @@
 
 
         $('#btn-voice-dashboard').on('click', function() {
-            let voiceText = "Halo {{ auth()->user()->name }}. Berikut ringkasan capaian kinerja untuk unit {{ auth()->user()->unit ?? 'Universitas Ibnu Sina' }}. Total rencana kerja utama terdaftar sebanyak {{ $totalTugas }} tugas dengan tingkat capaian {{ $persentaseSelesai }} persen. Tugas kepanitiaan terdaftar sebanyak {{ $totalKepanitiaan }} tugas, dan tugas insidentil terdaftar sebanyak {{ $totalInsidentil }} tugas. Saat ini terdapat {{ $activeSessions->count() }} sesi absensi yang aktif.";
+            let voiceText = "Halo {{ auth()->user()->name }}. Berikut ringkasan capaian kinerja untuk unit {{ auth()->user()->unit ?? 'Universitas Ibnu Sina' }}. Total rutinitas terdaftar sebanyak {{ $totalTugas }} tugas dengan tingkat capaian {{ $persentaseSelesai }} persen. Tugas kepanitiaan terdaftar sebanyak {{ $totalKepanitiaan }} tugas, dan tugas insidentil terdaftar sebanyak {{ $totalInsidentil }} tugas. Saat ini terdapat {{ $activeSessions->count() }} sesi absensi yang aktif.";
             
             toggleSpeech(voiceText, 'btn-voice-dashboard', 'Ringkasan Suara');
         });

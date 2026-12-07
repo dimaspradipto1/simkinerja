@@ -129,7 +129,7 @@
                         @endif
                     </td>
                     <td class="text-center" style="font-size: 6.5pt;">
-                        <span style="font-weight: bold;">{{ $item->kategori ?: 'Rencana Kerja' }}</span>
+                        <span style="font-weight: bold;">{{ (!$item->kategori || $item->kategori === 'Rencana Kerja') ? 'Rutinitas' : $item->kategori }}</span>
                     </td>
                     <td class="text-center">{{ $item->hari ?? '-' }}</td>
                     <td class="text-left">

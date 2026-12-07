@@ -225,7 +225,7 @@
                 <th rowspan="2" style="width: 60px;">Predikat</th>
             </tr>
             <tr>
-                <th style="width: 52px;">Rencana Kerja</th>
+                <th style="width: 52px;">Rutinitas</th>
                 <th style="width: 45px;">Kegiatan</th>
                 <th style="width: 52px;">Kepanitiaan</th>
                 <th style="width: 45px;">Insidentil</th>

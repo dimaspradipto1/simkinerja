@@ -163,7 +163,7 @@
                             <option value="insidentil">🔴 Insidentil</option>
                             <option value="kepanitiaan">🟠 Kepanitiaan</option>
                             <option value="beban_ganda">🟡 Beban Ganda</option>
-                            <option value="murni">🔵 Rencana Kerja</option>
+                            <option value="murni">🔵 Rutinitas</option>
                         </select>
                     </div>
                 </div>
@@ -232,7 +232,7 @@
                             <i class="bi bi-journal-bookmark-fill"></i>
                         </div>
                         <div>
-                            <span class="text-muted small fw-bold text-uppercase d-block">Rencana Kerja</span>
+                            <span class="text-muted small fw-bold text-uppercase d-block">Rutinitas</span>
                             <h3 id="stat-murni" class="fw-bold mb-0 text-dark">0</h3>
                             <span id="stat-percent-murni" class="small badge bg-primary text-white">0% dari keterlambatan</span>
                         </div>
@@ -727,7 +727,7 @@ $(document).ready(function() {
         let ctxPenyebab = document.getElementById('chartPenyebab').getContext('2d');
         if (chartPenyebabInst) chartPenyebabInst.destroy();
 
-        let labels = ['Insidentil', 'Kepanitiaan', 'Beban Ganda', 'Rencana Kerja'];
+        let labels = ['Insidentil', 'Kepanitiaan', 'Beban Ganda', 'Rutinitas'];
         let dataValues = [st.insidentil, st.kepanitiaan, st.beban_ganda, st.murni];
         let bgColors = ['#dc3545', '#ffc107', '#fd7e14', '#0d6efd'];
 
@@ -787,7 +787,7 @@ $(document).ready(function() {
         chartBarKendalaInst = new Chart(ctxBar, {
             type: 'bar',
             data: {
-                labels: ['Insidentil', 'Kepanitiaan', 'Beban Ganda', 'Rencana Kerja'],
+                labels: ['Insidentil', 'Kepanitiaan', 'Beban Ganda', 'Rutinitas'],
                 datasets: [{
                     label: 'Jumlah Tugas Terlambat',
                     data: [st.insidentil, st.kepanitiaan, st.beban_ganda, st.murni],

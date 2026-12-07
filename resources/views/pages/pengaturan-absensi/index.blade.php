@@ -243,7 +243,7 @@
                 <i class="bi bi-info-circle fs-3 text-info"></i>
                 <div>
                     <h6 class="fw-bold mb-1">Belum Ada Sesi Presensi Kepanitiaan</h6>
-                    <p class="mb-0 small text-muted">Silakan tambahkan kepanitiaan dan sesi absensi pada menu <a href="{{ route('kepanitiaan.index') }}" class="fw-bold alert-link">Rencana Kerja Kepanitiaan</a>.</p>
+                    <p class="mb-0 small text-muted">Silakan tambahkan kepanitiaan dan sesi absensi pada menu <a href="{{ route('kepanitiaan.index') }}" class="fw-bold alert-link">Kegiatan Kepanitiaan</a>.</p>
                 </div>
             </div>
         @endforelse

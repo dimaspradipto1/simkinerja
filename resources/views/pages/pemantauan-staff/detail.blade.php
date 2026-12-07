@@ -344,7 +344,7 @@
                                     @endphp
                                     @if(str_contains($katLower, 'rutin') || str_contains($katLower, 'rencana'))
                                         <span class="badge bg-light text-dark border px-2 py-1 small fw-normal">
-                                            <i class="bi bi-circle-fill text-success me-1" style="font-size: 6px; vertical-align: middle;"></i>Rutin
+                                            <i class="bi bi-circle-fill text-success me-1" style="font-size: 6px; vertical-align: middle;"></i>Rutinitas
                                         </span>
                                     @elseif(str_contains($katLower, 'panitia'))
                                         <span class="badge bg-light text-dark border px-2 py-1 small fw-normal">

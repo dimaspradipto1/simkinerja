@@ -102,7 +102,7 @@
                 <div>
                     <span class="text-muted small fw-semibold text-uppercase d-block mb-1">Total Tugas Ditugaskan</span>
                     <h3 class="fw-bold mb-0 text-dark">{{ $totalTugasSemua }}</h3>
-                    <small class="text-muted">Rencana Kerja, Kegiatan, Panitia, Insidentil</small>
+                    <small class="text-muted">Rutinitas, Kegiatan, Panitia, Insidentil</small>
                 </div>
                 <div class="rounded-circle d-flex align-items-center justify-content-center bg-info-subtle text-info" style="width: 48px; height: 48px; font-size: 1.3rem;">
                     <i class="bi bi-list-task"></i>
@@ -250,7 +250,7 @@
                                 <th rowspan="2" class="align-middle" style="width: 130px;">Predikat</th>
                             </tr>
                             <tr class="text-center text-uppercase" style="font-size: 0.72rem;">
-                                <th style="min-width: 105px;" class="align-middle">Rencana Kerja</th>
+                                <th style="min-width: 105px;" class="align-middle">Rutinitas</th>
                                 <th style="min-width: 90px;" class="align-middle">Kegiatan</th>
                                 <th style="min-width: 105px;" class="align-middle">Kepanitiaan</th>
                                 <th style="min-width: 90px;" class="align-middle">Insidentil</th>

@@ -46,7 +46,7 @@ class NotificationController extends Controller
             $unlockSources = [
                 [
                     'model' => RencanaKerja::class,
-                    'label' => 'Rencana Kerja',
+                    'label' => 'Rutinitas',
                     'approve_route' => 'rencana-kerja.approve-extension',
                     'index_route' => 'rencana-kerja.index'
                 ],
@@ -112,7 +112,7 @@ class NotificationController extends Controller
 
         // 2. Pemberitahuan Perpanjangan Disetujui (untuk pegawai yang meminta perpanjangan)
         $approvedSources = [
-            ['model' => RencanaKerja::class, 'label' => 'Rencana Kerja', 'route' => 'rencana-kerja.index'],
+            ['model' => RencanaKerja::class, 'label' => 'Rutinitas', 'route' => 'rencana-kerja.index'],
             ['model' => Kepanitiaan::class, 'label' => 'Kepanitiaan', 'route' => 'kepanitiaan.index'],
             ['model' => Insidentil::class, 'label' => 'Insidentil', 'route' => 'insidentil.index'],
             ['model' => Kegiatan::class, 'label' => 'Kegiatan', 'route' => 'kegiatan.index'],

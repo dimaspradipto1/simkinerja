@@ -141,7 +141,7 @@
         <div class="col-lg-12">
             <div class="card shadow-sm border-0">
                 <div class="card-header-green">
-                    <i class="bi bi-table me-1"></i> Tabel Rekapitulasi Rencana Kerja Insidentil
+                    <i class="bi bi-table me-1"></i> Tabel Rekapitulasi Kegiatan Insidentil
                 </div>
                 <div class="card-body pt-3">
                     <div class="table-responsive">

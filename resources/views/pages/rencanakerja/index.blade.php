@@ -232,7 +232,7 @@
                             <span class="small fw-semibold text-secondary text-nowrap d-none d-xxl-inline" style="font-size: 0.78rem;">Kategori:</span>
                             <select id="filter-kategori" class="form-select form-select-sm border-0 bg-transparent fw-semibold text-dark p-0 pe-3 shadow-none">
                                 <option value="">Semua Kategori</option>
-                                <option value="Rencana Kerja">Rutin</option>
+                                <option value="Rencana Kerja">Rutinitas</option>
                                 <option value="Insidentil">Insidentil</option>
                                 <option value="Kepanitiaan">Kepanitiaan</option>
                             </select>
@@ -1627,7 +1627,7 @@
     window.deleteRencanaKerja = function(id) {
         Swal.fire({
             title: 'Apakah Anda yakin?',
-            text: "Data rencana kerja ini akan dihapus permanen!",
+            text: "Data rutinitas ini akan dihapus permanen!",
             icon: 'warning',
             showCancelButton: true,
             confirmColor: '#d33',

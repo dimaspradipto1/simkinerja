@@ -27,7 +27,7 @@ class AbsensiKinerjaHelper
         $synced = 0;
 
         Kegiatan::query()
-            ->whereIn('kategori', ['Rencana Kerja', 'Kepanitiaan', 'Insidentil'])
+            ->whereIn('kategori', ['Rencana Kerja', 'Rutinitas', 'Kepanitiaan', 'Insidentil'])
             ->whereIn('status', ['Berjalan', 'Proses', 'Di-pause', 'Selesai'])
             ->whereNotNull('tanggal_mulai')
             ->whereNotNull('waktu_mulai')
@@ -48,7 +48,7 @@ class AbsensiKinerjaHelper
     public static function syncTaskKeterangan($task): void
     {
         $jenis = match ($task->kategori ?? null) {
-            'Rencana Kerja' => 'rencana_kerja',
+            'Rencana Kerja', 'Rutinitas' => 'rencana_kerja',
             'Kepanitiaan' => 'kepanitiaan',
             'Insidentil' => 'insidentil',
             default => null,

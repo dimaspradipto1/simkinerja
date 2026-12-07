@@ -75,10 +75,11 @@ class RencanaKerjaController extends Controller
 
             if ($request->filled('kategori')) {
                 $katFilter = $request->kategori;
-                if ($katFilter === 'Rencana Kerja' || $katFilter === 'Rutin') {
+                if ($katFilter === 'Rencana Kerja' || $katFilter === 'Rutin' || $katFilter === 'Rutinitas') {
                     $query->where(function($q) {
                         $q->where('kategori', 'Rencana Kerja')
                           ->orWhere('kategori', 'Rutin')
+                          ->orWhere('kategori', 'Rutinitas')
                           ->orWhereNull('kategori');
                     });
                 } elseif ($katFilter === 'Insidentil') {
@@ -269,7 +270,7 @@ class RencanaKerjaController extends Controller
                     } elseif (str_contains($kat, 'panitia') || str_contains($kat, 'kepanitiaan')) {
                         return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 11px; font-weight: 500; background-color: #f8fafc; color: #1864ab; border-color: #cbd5e1;"><span class="me-1" style="color: #228be6; font-size: 8px;">●</span> Kepanitiaan</span>';
                     }
-                    return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 11px; font-weight: 500; background-color: #f8fafc; color: #334155; border-color: #cbd5e1;"><span class="me-1" style="color: #64748b; font-size: 8px;">●</span> Rutin</span>';
+                    return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 11px; font-weight: 500; background-color: #f8fafc; color: #334155; border-color: #cbd5e1;"><span class="me-1" style="color: #64748b; font-size: 8px;">●</span> Rutinitas</span>';
                 })
                 ->addColumn('status_badge', function ($row) {
                     $st = $row->status ?? 'Belum Dimulai';
@@ -880,7 +881,7 @@ class RencanaKerjaController extends Controller
         if ($request->ajax()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Rencana Kerja berhasil dihapus'
+                'message' => 'Rutinitas berhasil dihapus'
             ]);
         }
 
@@ -939,7 +940,7 @@ class RencanaKerjaController extends Controller
     {
         $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle('Template Rencana Kerja');
+        $sheet->setTitle('Template Rutinitas');
 
         // Header Columns
         $headers = [
@@ -1273,7 +1274,7 @@ class RencanaKerjaController extends Controller
             }
 
             $sourceFormat = $isExportLaporan ? 'File Hasil Export Laporan' : 'Template Standar';
-            Alert::success('Berhasil', "Berhasil mengimpor {$count} data Rencana Kerja (Terdeteksi format: {$sourceFormat}).")
+            Alert::success('Berhasil', "Berhasil mengimpor {$count} data Rutinitas (Terdeteksi format: {$sourceFormat}).")
                 ->toToast()
                 ->autoClose(5000)
                 ->timerProgressBar();
@@ -1612,7 +1613,7 @@ class RencanaKerjaController extends Controller
 
         $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle('Laporan Rencana Kerja');
+        $sheet->setTitle('Laporan Rutinitas');
 
         // Row 1: Title (Merged A1:K1 across all columns)
         $titleText = 'LAPORAN RENCANA KERJA DAN REALISASI KERJA (' . $periodeText . ')';

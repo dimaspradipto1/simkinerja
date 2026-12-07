@@ -63,12 +63,15 @@
                                 <option value="" disabled {{ old('kategori', $rencanaKerja->kategori) ? '' : 'selected' }}>-- Pilih Kategori --</option>
                                 @if(isset($kategoris) && $kategoris->count() > 0)
                                     @foreach($kategoris as $k)
+                                        @php
+                                            $katLabel = $k->nama_kategori === 'Rencana Kerja' ? 'Rutinitas' : $k->nama_kategori;
+                                        @endphp
                                         <option value="{{ $k->nama_kategori }}" {{ old('kategori', $rencanaKerja->kategori ?? 'Rencana Kerja') == $k->nama_kategori ? 'selected' : '' }}>
-                                            {{ $k->nama_kategori }}
+                                            {{ $katLabel }}
                                         </option>
                                     @endforeach
                                 @else
-                                    <option value="Rencana Kerja" {{ old('kategori', $rencanaKerja->kategori ?? 'Rencana Kerja') == 'Rencana Kerja' ? 'selected' : '' }}>Rencana Kerja</option>
+                                    <option value="Rencana Kerja" {{ old('kategori', $rencanaKerja->kategori ?? 'Rencana Kerja') == 'Rencana Kerja' ? 'selected' : '' }}>Rutinitas</option>
                                     <option value="Kepanitiaan" {{ old('kategori', $rencanaKerja->kategori) == 'Kepanitiaan' ? 'selected' : '' }}>Kepanitiaan</option>
                                     <option value="Insidentil" {{ old('kategori', $rencanaKerja->kategori) == 'Insidentil' ? 'selected' : '' }}>Insidentil</option>
                                 @endif

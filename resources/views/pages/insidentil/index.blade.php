@@ -185,7 +185,7 @@
                             <i class="bi bi-file-earmark-arrow-down-fill me-1.5"></i>
                             <span>Export Laporan</span>
                         </button>
-                        <button type="button" class="btn btn-header-action btn-light-modern" data-bs-toggle="modal" data-bs-target="#modalImportExcel" title="Import Rencana Kerja Insidentil dari Excel">
+                        <button type="button" class="btn btn-header-action btn-light-modern" data-bs-toggle="modal" data-bs-target="#modalImportExcel" title="Import Kegiatan Insidentil dari Excel">
                             <i class="bi bi-file-earmark-excel-fill text-success me-1.5"></i>
                             <span>Import Excel</span>
                         </button>
@@ -325,7 +325,7 @@
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white" style="background-color: #2d6a4f;">
                 <h5 class="modal-title fw-bold" id="modalImportExcelLabel">
-                    <i class="bi bi-file-earmark-excel me-2"></i> Import Rencana Kerja Insidentil Excel
+                    <i class="bi bi-file-earmark-excel me-2"></i> Import Kegiatan Insidentil Excel
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -595,7 +595,7 @@
         // Voice Assistant logic
         $('#btn-voice-insidentil').on('click', function() {
             let jabatanVal = $('#filter-jabatan').length ? $('#filter-jabatan').val() : '';
-            let voiceText = "Halaman Laporan Rencana Kerja Insidentil untuk " + (jabatanVal ? "jabatan " + jabatanVal : "{{ auth()->user()->name }}") + ". ";
+            let voiceText = "Halaman Laporan Kegiatan Insidentil untuk " + (jabatanVal ? "jabatan " + jabatanVal : "{{ auth()->user()->name }}") + ". ";
 
             let taskItems = [];
             if (typeof table !== 'undefined' && table.rows) {
@@ -944,7 +944,7 @@
             if (ids.length === 0) return;
 
             Swal.fire({
-                title: 'Hapus Rencana Kerja Insidentil Terpilih?',
+                title: 'Hapus Kegiatan Insidentil Terpilih?',
                 text: 'Apakah Anda yakin ingin menghapus ' + ids.length + ' data tugas insidentil terpilih ini secara permanen?',
                 icon: 'warning',
                 showCancelButton: true,

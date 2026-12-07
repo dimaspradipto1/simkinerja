@@ -133,17 +133,17 @@ class Kegiatan extends Model
         });
 
         static::saved(function ($kegiatan) {
-            if (in_array($kegiatan->kategori, ['Rencana Kerja', 'Kepanitiaan', 'Insidentil'], true)) {
+            if (in_array($kegiatan->kategori, ['Rencana Kerja', 'Rutinitas', 'Kepanitiaan', 'Insidentil'], true)) {
                 \App\Helpers\AbsensiKinerjaHelper::syncTaskKeterangan($kegiatan);
             }
         });
 
         static::deleting(function ($kegiatan) {
-            if (in_array($kegiatan->kategori, ['Rencana Kerja', 'Kepanitiaan', 'Insidentil'], true)) {
+            if (in_array($kegiatan->kategori, ['Rencana Kerja', 'Rutinitas', 'Kepanitiaan', 'Insidentil'], true)) {
                 \App\Helpers\AbsensiKinerjaHelper::removeTaskKeterangan(
                     (int) $kegiatan->id,
                     match ($kegiatan->kategori) {
-                        'Rencana Kerja' => 'rencana_kerja',
+                        'Rencana Kerja', 'Rutinitas' => 'rencana_kerja',
                         'Kepanitiaan' => 'kepanitiaan',
                         'Insidentil' => 'insidentil',
                     }

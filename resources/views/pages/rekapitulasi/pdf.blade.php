@@ -319,6 +319,7 @@
                     $realDurasiStr = \App\Helpers\KinerjaWaktuHelper::formatDurasiRealisasi($item);
 
                     $kat = $item->kategori ?: 'Rencana Kerja';
+                    $katLabel = $kat === 'Rencana Kerja' ? 'Rutinitas' : $kat;
                     $katBadge = match($kat) {
                         'Kepanitiaan' => 'badge-info',
                         'Insidentil' => 'badge-warning',
@@ -328,7 +329,7 @@
                 <tr>
                     <td class="text-center" style="padding-left: 1px; padding-right: 1px;">{{ $idx + 1 }}</td>
                     <td class="text-center">
-                        <span class="badge {{ $katBadge }}">{{ $kat }}</span>
+                        <span class="badge {{ $katBadge }}">{{ $katLabel }}</span>
                     </td>
                     <td>
                         <strong style="color: #1e293b;">{{ $item->uraian_tugas ?: '-' }}</strong>

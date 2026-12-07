@@ -720,7 +720,7 @@ class AbsensiKinerjaController extends Controller
         // 2. Ambil data Kegiatan yang dimulai pada bulan ini (Rutinitas, Kepanitiaan, Insidentil)
         // Acuan hadir: jika 1 kegiatan dimulai maka otomatis hadir bagi pemilik/penanggung jawab kegiatan
         $kegiatanRecords = Kegiatan::whereIn('user_id', $matrixUserIds)
-            ->whereIn('kategori', ['Rencana Kerja', 'Kepanitiaan', 'Insidentil'])
+            ->whereIn('kategori', ['Rencana Kerja', 'Rutinitas', 'Kepanitiaan', 'Insidentil'])
             ->whereIn('status', ['Berjalan', 'Proses', 'Di-pause', 'Selesai'])
             ->where(function ($q) use ($startOfMonth, $endOfMonth) {
                 $q->whereBetween('tanggal_mulai', [$startOfMonth, $endOfMonth])
@@ -1009,7 +1009,7 @@ class AbsensiKinerjaController extends Controller
     private function categoryLabel(?string $category): string
     {
         return match ($category) {
-            'rencana_kerja', 'Rencana Kerja' => 'Rencana Kerja',
+            'rencana_kerja', 'Rencana Kerja', 'Rutinitas' => 'Rutinitas',
             'kepanitiaan', 'Kepanitiaan' => 'Kepanitiaan',
             'insidentil', 'Insidentil' => 'Insidentil',
             default => 'Lainnya',

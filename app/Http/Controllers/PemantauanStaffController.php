@@ -237,7 +237,7 @@ class PemantauanStaffController extends Controller
 
             // Akumulasi Tahunan
             $totalTahunan = $userTasksAnnual->count();
-            $rutinTahunan = $userTasksAnnual->where('kategori', 'Rencana Kerja')->count();
+            $rutinTahunan = $userTasksAnnual->whereIn('kategori', ['Rencana Kerja', 'Rutinitas'])->count();
             $kepanitiaanTahunan = $userTasksAnnual->where('kategori', 'Kepanitiaan')->count();
             $insidentilTahunan = $userTasksAnnual->where('kategori', 'Insidentil')->count();
             $lainnyaTahunan = $totalTahunan - ($rutinTahunan + $kepanitiaanTahunan + $insidentilTahunan);
@@ -817,7 +817,7 @@ class PemantauanStaffController extends Controller
             $jamKerjaBulan = round($detikBulan / 3600, 1);
 
             $totalTahunan = $userTasksAnnual->count();
-            $rutinTahunan = $userTasksAnnual->where('kategori', 'Rencana Kerja')->count();
+            $rutinTahunan = $userTasksAnnual->whereIn('kategori', ['Rencana Kerja', 'Rutinitas'])->count();
             $kepanitiaanTahunan = $userTasksAnnual->where('kategori', 'Kepanitiaan')->count();
             $insidentilTahunan = $userTasksAnnual->where('kategori', 'Insidentil')->count();
 
@@ -970,7 +970,7 @@ class PemantauanStaffController extends Controller
             $jamKerjaBulan = round($detikBulan / 3600, 1);
 
             $totalTahunan = $userTasksAnnual->count();
-            $rutinTahunan = $userTasksAnnual->where('kategori', 'Rencana Kerja')->count();
+            $rutinTahunan = $userTasksAnnual->whereIn('kategori', ['Rencana Kerja', 'Rutinitas'])->count();
             $kepanitiaanTahunan = $userTasksAnnual->where('kategori', 'Kepanitiaan')->count();
             $insidentilTahunan = $userTasksAnnual->where('kategori', 'Insidentil')->count();
 

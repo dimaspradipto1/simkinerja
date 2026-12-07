@@ -20,6 +20,9 @@ class KategoriDataTable extends DataTable
     {
         return (new EloquentDataTable($query))
             ->addIndexColumn()
+            ->editColumn('nama_kategori', function ($row) {
+                return $row->nama_kategori === 'Rencana Kerja' ? 'Rutinitas' : $row->nama_kategori;
+            })
             ->addColumn('action', function ($row) {
                 $editUrl = route('kategori.edit', $row->id);
                 $btn = '<div class="d-inline-flex align-items-center justify-content-center flex-nowrap" style="gap: 6px;">';

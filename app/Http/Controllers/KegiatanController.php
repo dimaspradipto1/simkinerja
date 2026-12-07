@@ -587,7 +587,7 @@ class KegiatanController extends Controller
                 ]);
             }
 
-            Alert::success('Berhasil', 'Kegiatan berhasil disimpan dan masuk ke Rencana Kerja Kepanitiaan.')
+            Alert::success('Berhasil', 'Kegiatan berhasil disimpan dan masuk ke Kepanitiaan.')
                 ->toToast()
                 ->autoClose(4000)
                 ->timerProgressBar();
@@ -607,7 +607,7 @@ class KegiatanController extends Controller
                 ]);
             }
 
-            Alert::success('Berhasil', 'Kegiatan berhasil disimpan dan masuk ke Rencana Kerja Insidentil.')
+            Alert::success('Berhasil', 'Kegiatan berhasil disimpan dan masuk ke Insidentil.')
                 ->toToast()
                 ->autoClose(4000)
                 ->timerProgressBar();
@@ -936,7 +936,7 @@ class KegiatanController extends Controller
 
         // Sample Rows
         $sheet->setCellValue('A2', 'Menyusun Laporan Kinerja Mingguan');
-        $sheet->setCellValue('B2', 'Rencana Kerja');
+        $sheet->setCellValue('B2', 'Rutinitas');
         $sheet->setCellValue('C2', '2026/2027 Semester Ganjil');
         $sheet->setCellValue('D2', 'Senin');
         $sheet->setCellValue('E2', date('Y-m-d'));
@@ -1352,7 +1352,7 @@ class KegiatanController extends Controller
 
             $sheet->setCellValue('A' . $rowNum, $no++);
             $sheet->setCellValue('B' . $rowNum, $pegawaiStr);
-            $sheet->setCellValue('C' . $rowNum, $item->kategori ?: 'Rencana Kerja');
+            $sheet->setCellValue('C' . $rowNum, (!$item->kategori || $item->kategori === 'Rencana Kerja') ? 'Rutinitas' : $item->kategori);
             $sheet->setCellValue('D' . $rowNum, $item->hari ?: '-');
             $sheet->setCellValue('E' . $rowNum, $item->uraian_tugas);
             $sheet->setCellValue('F' . $rowNum, $estStr);
@@ -1527,7 +1527,7 @@ class KegiatanController extends Controller
                 return '<div class="fw-semibold text-dark">' . $nama . '</div>' . $jabatan;
             })
             ->addColumn('kategori_badge', function ($row) {
-                $kat = $row->kategori ?: 'Rencana Kerja';
+                $kat = (!$row->kategori || $row->kategori === 'Rencana Kerja') ? 'Rutinitas' : $row->kategori;
                 $color = match ($kat) {
                     'Kepanitiaan' => 'info',
                     'Insidentil' => 'warning',

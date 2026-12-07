@@ -53,7 +53,7 @@
                     <label for="filter_kategori" class="form-label fw-semibold text-secondary small">Kategori Kegiatan</label>
                     <select name="kategori" id="filter_kategori" class="form-select select2-simple">
                         <option value="">Semua Kategori</option>
-                        <option value="Rencana Kerja">Rencana Kerja Utama</option>
+                        <option value="Rencana Kerja">Rutinitas</option>
                         <option value="Kepanitiaan">Kepanitiaan</option>
                         <option value="Insidentil">Insidentil</option>
                     </select>
@@ -95,7 +95,7 @@
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="tab-rk-btn" data-bs-toggle="tab" data-bs-target="#tab-rk" type="button" role="tab">
-                <i class="bi bi-journal-text tab-icon"></i> Rencana Kerja Utama
+                <i class="bi bi-journal-text tab-icon"></i> Rutinitas
             </button>
         </li>
         <li class="nav-item" role="presentation">
@@ -361,7 +361,7 @@
 
             {{-- DataTable --}}
             <div class="card shadow-sm border-0">
-                <div class="card-header-green"><i class="bi bi-list-check me-1"></i> Rincian Rencana Kerja Utama</div>
+                <div class="card-header-green"><i class="bi bi-list-check me-1"></i> Rincian Rutinitas</div>
                 <div class="card-body pt-3">
                     <div class="table-responsive">
                         <table id="rk-table" class="table table-hover w-100 align-middle" style="font-size:0.88rem;">
@@ -486,7 +486,7 @@
 
             {{-- DataTable --}}
             <div class="card shadow-sm border-0">
-                <div class="card-header-green"><i class="bi bi-list-check me-1"></i> Rincian Rencana Kerja Kepanitiaan</div>
+                <div class="card-header-green"><i class="bi bi-list-check me-1"></i> Rincian Kegiatan Kepanitiaan</div>
                 <div class="card-body pt-3">
                     <div class="table-responsive">
                         <table id="pan-table" class="table table-hover w-100" style="font-size:0.9rem;">
@@ -629,7 +629,7 @@
                     </label>
                     <select id="export_kategori" class="form-select bg-white">
                         <option value="">Semua Kategori (Diagnosis Lengkap)</option>
-                        <option value="Rencana Kerja">Rencana Kerja Utama</option>
+                        <option value="Rencana Kerja">Rutinitas</option>
                         <option value="Kepanitiaan">Kepanitiaan</option>
                         <option value="Insidentil">Insidentil</option>
                     </select>

@@ -16,7 +16,7 @@ class RencanaKerja extends Kegiatan
     protected static function booted(): void
     {
         static::addGlobalScope('kategori', function (Builder $builder) {
-            $builder->where('kegiatans.kategori', 'Rencana Kerja');
+            $builder->whereIn('kegiatans.kategori', ['Rencana Kerja', 'Rutinitas']);
         });
 
         static::creating(function ($model) {

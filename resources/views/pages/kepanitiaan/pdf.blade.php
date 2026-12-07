@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Laporan Rencana Kerja Kepanitiaan</title>
+    <title>Laporan Kegiatan Kepanitiaan</title>
     <style>
         @page {
             size: A4 landscape;

@@ -304,7 +304,7 @@
                         </label>
                         <select name="kategori" id="export_kategori_kg" class="form-select bg-white">
                             <option value="">-- Semua Kategori Kegiatan --</option>
-                            <option value="Rencana Kerja">Rencana Kerja</option>
+                            <option value="Rencana Kerja">Rutinitas</option>
                             <option value="Kepanitiaan">Kepanitiaan</option>
                             <option value="Insidentil">Insidentil</option>
                         </select>
@@ -362,7 +362,7 @@
                             <i class="bi bi-check-circle-fill text-success fs-5 mt-0.5"></i>
                             <div style="font-size: 0.88rem;" class="text-dark">
                                 <span class="fw-bold text-success d-block mb-1">Mendukung Format Terpadu:</span>
-                                Anda dapat mengunggah file template terpadu yang memuat kolom kategori (<strong>Rencana Kerja</strong>, <strong>Kepanitiaan</strong>, atau <strong>Insidentil</strong>).
+                                Anda dapat mengunggah file template terpadu yang memuat kolom kategori (<strong>Rutinitas</strong>, <strong>Kepanitiaan</strong>, atau <strong>Insidentil</strong>).
                             </div>
                         </div>
                         <div class="pt-2 border-top border-success-subtle d-flex align-items-center justify-content-between flex-wrap gap-2">
@@ -376,7 +376,7 @@
                     <div class="mb-3">
                         <label class="form-label fw-bold text-dark mb-2">Kategori Default <span class="text-muted fw-normal" style="font-size: 0.85rem;">(Jika di Excel kolom kategori kosong)</span></label>
                         <select name="kategori" class="form-select bg-white">
-                            <option value="Rencana Kerja">Rencana Kerja</option>
+                            <option value="Rencana Kerja">Rutinitas</option>
                             <option value="Kepanitiaan">Kepanitiaan</option>
                             <option value="Insidentil">Insidentil</option>
                         </select>
