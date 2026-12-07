@@ -141,6 +141,24 @@ class PemantauanStaffController extends Controller
                 if ($pimpinanTerpilih) {
                     // Ambil seluruh bawahan langsung dan berjenjang dari pimpinan ini
                     $subordinateIds = $pimpinanTerpilih->getAllSubordinateIds();
+
+                    // Sesuai OTK: Dekan Fakultas (FEB, FST, FIKES) berkoordinasi di bawah Wakil Rektor I
+                    $jabPimp = strtoupper(trim($pimpinanTerpilih->jabatan ?? ''));
+                    $isWarek1 = str_contains($jabPimp, 'WAKIL REKTOR I')
+                        && !str_contains($jabPimp, 'WAKIL REKTOR II')
+                        && !str_contains($jabPimp, 'WAKIL REKTOR III');
+                    if ($isWarek1) {
+                        $dekans = User::where('is_active', true)
+                            ->where('jabatan', 'LIKE', '%DEKAN%')
+                            ->where('jabatan', 'NOT LIKE', '%WAKIL DEKAN%')
+                            ->get();
+                        foreach ($dekans as $dekan) {
+                            $subordinateIds[] = $dekan->id;
+                            $subordinateIds = array_merge($subordinateIds, $dekan->getAllSubordinateIds());
+                        }
+                        $subordinateIds = array_values(array_unique($subordinateIds));
+                    }
+
                     $userQuery->whereIn('users.id', $subordinateIds);
                 }
             } elseif (empty($selectedBidangOtk) && empty($selectedUnit) && empty($request->search)) {
@@ -370,15 +388,32 @@ class PemantauanStaffController extends Controller
         }
 
         $byId = [];
+        $wr1Id = null;
         foreach ($pegawaiData as $row) {
-            $byId[$row['pegawai']->id] = $row;
+            $u = $row['pegawai'];
+            $byId[$u->id] = $row;
+            $jabUpper = strtoupper(trim($u->jabatan ?? ''));
+            if (str_contains($jabUpper, 'WAKIL REKTOR I')
+                && !str_contains($jabUpper, 'WAKIL REKTOR II')
+                && !str_contains($jabUpper, 'WAKIL REKTOR III')) {
+                $wr1Id = $u->id;
+            }
         }
 
         $childrenMap = [];
         $rootIds = [];
         foreach ($pegawaiData as $row) {
-            $id = $row['pegawai']->id;
-            $supId = $row['pegawai']->supervisor_id;
+            $u = $row['pegawai'];
+            $id = $u->id;
+            $supId = $u->supervisor_id;
+            $jabUpper = strtoupper(trim($u->jabatan ?? ''));
+
+            // Sesuai OTK: di bawah Rektor hanya WR I, WR II, WR III; Dekan berada di bawah koordinasi Wakil Rektor I
+            $isDekan = str_contains($jabUpper, 'DEKAN') && !str_contains($jabUpper, 'WAKIL DEKAN');
+            if ($isDekan && $wr1Id && $wr1Id !== $id && (!$supId || !isset($byId[$supId]))) {
+                $supId = $wr1Id;
+            }
+
             if ($supId && isset($byId[$supId]) && $supId !== $id) {
                 $childrenMap[$supId][] = $id;
             } else {

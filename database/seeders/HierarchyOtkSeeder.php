@@ -145,9 +145,6 @@ class HierarchyOtkSeeder extends Seeder
                     'FITRI SARI DEWI',        // WR I
                     'ANDI AULIYA RAMADHANY',  // WR II
                     'SUMARDIN',               // WR III
-                    'SABRI',                  // Dekan FEB
-                    'SANUSI',                 // Dekan Fakultas Sains dan Teknologi
-                    'HENGKY OKTARIZAL',       // Dekan FIKES
                 ],
             ],
 
@@ -155,8 +152,11 @@ class HierarchyOtkSeeder extends Seeder
             'WR_I' => [
                 'leader' => 'FITRI SARI DEWI',
                 'subordinates' => [
-                    'LENI UTAMI',    // Ka. Biro BAAK
-                    'HASAN HUSEN',   // Kepala Perpustakaan
+                    'LENI UTAMI',             // Ka. Biro BAAK
+                    'HASAN HUSEN',            // Kepala Perpustakaan
+                    'SABRI',                  // Dekan FEB
+                    'SANUSI',                 // Dekan Fakultas Sains dan Teknologi
+                    'HENGKY OKTARIZAL',       // Dekan FIKES
                 ],
             ],
             // BAAK (LENI UTAMI)
