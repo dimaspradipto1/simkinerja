@@ -196,6 +196,7 @@ class HierarchyOtkSeeder extends Seeder
                 'leader' => 'ANDI AULIYA RAMADHANY',
                 'subordinates' => [
                     'ANDI HIDAYATULLAH AZIZAH', // Ka. Biro BAUK
+                    'MUHAMMAD ROPIANTO',        // Ka. UPT LPTI
                 ],
             ],
             // BAUK (ANDI HIDAYATULLAH AZIZAH)
@@ -240,7 +241,6 @@ class HierarchyOtkSeeder extends Seeder
             'WR_III' => [
                 'leader' => 'SUMARDIN',
                 'subordinates' => [
-                    'MUHAMMAD ROPIANTO',     // Ka. UPT LPTI
                     'HERDIANTI',             // Ka. Biro Kemahasiswaan, Alumni, Kerjasama, dsb.
                     'ICE IRAWATI',           // Ka. LPPM
                     'RONI SAPUTRA',          // Ka. LPMI

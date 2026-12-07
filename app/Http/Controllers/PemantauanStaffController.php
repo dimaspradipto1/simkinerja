@@ -389,6 +389,7 @@ class PemantauanStaffController extends Controller
 
         $byId = [];
         $wr1Id = null;
+        $wr2Id = null;
         foreach ($pegawaiData as $row) {
             $u = $row['pegawai'];
             $byId[$u->id] = $row;
@@ -397,6 +398,9 @@ class PemantauanStaffController extends Controller
                 && !str_contains($jabUpper, 'WAKIL REKTOR II')
                 && !str_contains($jabUpper, 'WAKIL REKTOR III')) {
                 $wr1Id = $u->id;
+            } elseif (str_contains($jabUpper, 'WAKIL REKTOR II')
+                && !str_contains($jabUpper, 'WAKIL REKTOR III')) {
+                $wr2Id = $u->id;
             }
         }
 
@@ -407,11 +411,21 @@ class PemantauanStaffController extends Controller
             $id = $u->id;
             $supId = $u->supervisor_id;
             $jabUpper = strtoupper(trim($u->jabatan ?? ''));
+            $nameUpper = strtoupper(trim($u->name ?? ''));
 
             // Sesuai OTK: di bawah Rektor hanya WR I, WR II, WR III; Dekan berada di bawah koordinasi Wakil Rektor I
             $isDekan = str_contains($jabUpper, 'DEKAN') && !str_contains($jabUpper, 'WAKIL DEKAN');
             if ($isDekan && $wr1Id && $wr1Id !== $id && (!$supId || !isset($byId[$supId]))) {
                 $supId = $wr1Id;
+            }
+
+            // Sesuai OTK: Kepala LPTI (Dr. Muhammad Ropianto) berada di bawah koordinasi Wakil Rektor II
+            $isKepalaLpti = str_contains($nameUpper, 'ROPIANTO')
+                || str_contains($jabUpper, 'KEPALA LPTI')
+                || str_contains($jabUpper, 'KA. LPTI')
+                || str_contains($jabUpper, 'KA. UPT LPTI');
+            if ($isKepalaLpti && $wr2Id && $wr2Id !== $id) {
+                $supId = $wr2Id;
             }
 
             if ($supId && isset($byId[$supId]) && $supId !== $id) {
