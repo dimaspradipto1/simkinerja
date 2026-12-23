@@ -49,6 +49,25 @@ class AbsensiSettingController extends Controller
     }
 
     /**
+     * Tampilkan seluruh sesi absensi yang sedang aktif (is_active = true),
+     * diurutkan dari yang terbaru hingga yang lama.
+     */
+    public function activeSessions()
+    {
+        $this->checkAdmin();
+        KepanitiaanSesiAbsensi::deleteWithoutKepanitiaan();
+
+        $activeSessions = KepanitiaanSesiAbsensi::with(['kepanitiaan', 'presensis'])
+            ->where('is_active', true)
+            ->orderByDesc('tanggal')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get();
+
+        return view('pages.pengaturan-absensi.active', compact('activeSessions'));
+    }
+
+    /**
      * Tampilkan halaman khusus Buat Sesi Absensi Kepanitiaan Custom.
      */
     public function create()

@@ -274,6 +274,7 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
 
     // Pengaturan Status Sesi Absensi (is_active) & Buat Sesi Custom
     Route::get('pengaturan-absensi', [AbsensiSettingController::class, 'index'])->name('pengaturan-absensi.index');
+    Route::get('pengaturan-absensi/aktif', [AbsensiSettingController::class, 'activeSessions'])->name('pengaturan-absensi.active');
     Route::get('pengaturan-absensi/create', [AbsensiSettingController::class, 'create'])->name('pengaturan-absensi.create');
     Route::post('pengaturan-absensi', [AbsensiSettingController::class, 'store'])->name('pengaturan-absensi.store');
     Route::post('pengaturan-absensi/kepanitiaan', [AbsensiSettingController::class, 'storeQuickKepanitiaan'])->name('pengaturan-absensi.kepanitiaan.store');

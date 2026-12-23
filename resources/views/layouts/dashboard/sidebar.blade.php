@@ -379,6 +379,11 @@
                                 </a>
                             </li>
                             <li>
+                                <a class="dropdown-item {{ request()->routeIs('pengaturan-absensi.active') ? 'active' : '' }}" href="{{ route('pengaturan-absensi.active') }}">
+                                    <span>Sesi Absensi Aktif</span>
+                                </a>
+                            </li>
+                            <li>
                                 <a class="dropdown-item {{ request()->routeIs('pengaturan-absensi.index') ? 'active' : '' }}" href="{{ route('pengaturan-absensi.index') }}">
                                     <span>Status Sesi Absensi</span>
                                 </a>
