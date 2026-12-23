@@ -60,12 +60,7 @@
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
                 <!-- Filter Pills -->
                 <div class="d-flex flex-wrap align-items-center gap-2" id="filter-pills-group">
-                    <button type="button" class="btn btn-sm btn-filter-pill active" data-filter="active">
-                        <span class="pulse-dot-indicator"></span>
-                        <span class="fw-semibold">Sedang Tampil di Sidebar</span>
-                        <span class="badge rounded-pill bg-success text-white ms-1" id="badge-count-active">{{ $activeCount }}</span>
-                    </button>
-                    <button type="button" class="btn btn-sm btn-filter-pill" data-filter="all">
+                    <button type="button" class="btn btn-sm btn-filter-pill active" data-filter="all">
                         <i class="bi bi-collection me-1"></i>
                         <span class="fw-semibold">Semua Sesi Kepanitiaan</span>
                         <span class="badge rounded-pill bg-secondary text-white ms-1" id="badge-count-total">{{ $totalCount }}</span>
@@ -423,7 +418,7 @@
 @push('scripts')
 <script>
 $(document).ready(function() {
-    let currentFilter = 'active'; // Default: Sesuai yang tampil di sidebar!
+    let currentFilter = 'all'; // Default: Tampilkan semua sesi kepanitiaan
     let searchQuery = '';
 
     // Apply Filter & Search Logic
