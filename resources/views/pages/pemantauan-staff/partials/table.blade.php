@@ -109,12 +109,37 @@
                                                 <i class="bi bi-chevron-down ms-1 otk-badge-chevron"></i>
                                             </button>
                                         @endif
+                                        @if(!empty($row['izin_hari_ini']))
+                                            @php
+                                                $izJenis = $row['izin_hari_ini']['jenis'];
+                                                $izClass = match($izJenis) {
+                                                    'Sakit' => 'bg-primary-subtle text-primary border-primary-subtle',
+                                                    'Dinas Luar' => 'bg-success-subtle text-success border-success-subtle',
+                                                    'Cuti' => 'bg-info-subtle text-info border-info-subtle',
+                                                    default => 'bg-warning-subtle text-warning-emphasis border-warning-subtle',
+                                                };
+                                            @endphp
+                                            <span class="badge border rounded-pill px-2 py-0.5 fw-semibold {{ $izClass }}"
+                                                  style="font-size: 0.68rem;"
+                                                  title="{{ $izJenis }} hari ini: {{ $row['izin_hari_ini']['keterangan'] }}">
+                                                <i class="bi bi-calendar-x me-1"></i>{{ $izJenis }} Hari Ini
+                                            </span>
+                                        @endif
                                     </div>
                                     <div class="text-dark small fw-semibold" style="font-size: 0.77rem; color: #15432D !important;">
                                         {{ $pegawai->jabatan ?: 'Staf' }}
                                     </div>
                                     <div class="text-muted" style="font-size: 0.70rem;">
                                         {{ $pegawai->unit ?: 'Universitas Ibnu Sina' }} &bull; NUPTK/NUP: {{ $pegawai->nidn ?: '-' }}
+                                        @if(($row['sakit_bulan'] ?? 0) > 0 || ($row['izin_bulan'] ?? 0) > 0)
+                                            &bull;
+                                            @if(($row['sakit_bulan'] ?? 0) > 0)
+                                                <span class="text-primary fw-semibold">Sakit: {{ $row['sakit_bulan'] }}h</span>
+                                            @endif
+                                            @if(($row['izin_bulan'] ?? 0) > 0)
+                                                <span class="text-warning-emphasis fw-semibold {{ ($row['sakit_bulan'] ?? 0) > 0 ? 'ms-1' : '' }}">Izin: {{ $row['izin_bulan'] }}h</span>
+                                            @endif
+                                        @endif
                                     </div>
                                 </div>
                             </div>

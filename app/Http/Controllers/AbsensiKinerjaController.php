@@ -797,8 +797,11 @@ class AbsensiKinerjaController extends Controller
                 ];
             }
 
-            // Hitung persentase kehadiran
-            $persentase = $totalWorkdays > 0 ? round(($countHadir / $totalWorkdays) * 100) : 0;
+            // Hitung persentase kehadiran secara adil (prorata: hari Sakit & Izin sah mengurangi pembagi hari kerja efektif)
+            $effectiveWorkdays = max(0, $totalWorkdays - $countSakit - $countIzin);
+            $persentase = $effectiveWorkdays > 0
+                ? (int) min(100, round(($countHadir / $effectiveWorkdays) * 100))
+                : (($countSakit + $countIzin) > 0 ? 100 : 0);
 
             $matrixData[] = [
                 'user' => $u,
@@ -810,6 +813,40 @@ class AbsensiKinerjaController extends Controller
                 'alfa' => $countAlfa,
                 'persentase' => $persentase,
             ];
+        }
+
+        // Ambil data Pengajuan Izin / Sakit / Cuti / Dinas Luar sesuai hierarki OTK
+        $pengajuanIzins = collect();
+        $pendingIzinCount = 0;
+        $authSupervisor = $authUser->supervisor;
+
+        if (\Illuminate\Support\Facades\Schema::hasTable('pengajuan_izins')) {
+            $izinQuery = \App\Models\PengajuanIzin::with(['user:id,name,jabatan,unit', 'supervisor:id,name,jabatan', 'approver:id,name'])
+                ->orderByRaw("CASE WHEN status = 'Menunggu' THEN 0 ELSE 1 END ASC")
+                ->orderByDesc('created_at');
+
+            if ($isAdmin) {
+                // Admin melihat seluruh pengajuan
+            } elseif ($isPimpinan) {
+                $allowedIzinUserIds = $this->getPimpinanUserIds($authUser);
+                $izinQuery->where(function ($q) use ($authUser, $allowedIzinUserIds) {
+                    $q->where('user_id', $authUser->id)
+                      ->orWhere('supervisor_id', $authUser->id)
+                      ->orWhereIn('user_id', $allowedIzinUserIds);
+                });
+            } else {
+                $izinQuery->where('user_id', $authUser->id);
+            }
+
+            $pengajuanIzins = $izinQuery->limit(200)->get();
+
+            if ($isAdmin || $isPimpinan) {
+                $pendingIzinCount = $pengajuanIzins->filter(function ($item) use ($authUser, $isAdmin) {
+                    return $item->status === 'Menunggu' && ($isAdmin || (int) $item->user_id !== (int) $authUser->id);
+                })->count();
+            } else {
+                $pendingIzinCount = $pengajuanIzins->where('status', 'Menunggu')->count();
+            }
         }
 
         return view('pages.absensi-kinerja.index', compact(
@@ -825,7 +862,10 @@ class AbsensiKinerjaController extends Controller
             'namaBulanIndonesia',
             'totalWorkdays',
             'slug',
-            'selectedUserSlug'
+            'selectedUserSlug',
+            'pengajuanIzins',
+            'pendingIzinCount',
+            'authSupervisor'
         ));
     }
 

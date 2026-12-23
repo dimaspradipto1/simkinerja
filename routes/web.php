@@ -264,6 +264,10 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     // Absensi Kinerja Harian
     Route::post('absensi-kinerja/manual', [AbsensiKinerjaController::class, 'storeManual'])->name('absensi-kinerja.manual');
     Route::delete('absensi-kinerja/manual/{id}', [AbsensiKinerjaController::class, 'destroyManual'])->name('absensi-kinerja.manual.destroy');
+    Route::post('absensi-kinerja/pengajuan-izin', [\App\Http\Controllers\PengajuanIzinController::class, 'store'])->name('pengajuan-izin.store');
+    Route::post('absensi-kinerja/pengajuan-izin/{pengajuanIzin}/approve', [\App\Http\Controllers\PengajuanIzinController::class, 'approve'])->name('pengajuan-izin.approve');
+    Route::post('absensi-kinerja/pengajuan-izin/{pengajuanIzin}/reject', [\App\Http\Controllers\PengajuanIzinController::class, 'reject'])->name('pengajuan-izin.reject');
+    Route::delete('absensi-kinerja/pengajuan-izin/{pengajuanIzin}', [\App\Http\Controllers\PengajuanIzinController::class, 'destroy'])->name('pengajuan-izin.destroy');
     Route::get('absensi-kinerja/export', [AbsensiKinerjaController::class, 'export'])->name('absensi-kinerja.export');
     Route::get('absensi-kinerja/export-pdf', [AbsensiKinerjaController::class, 'exportPdf'])->name('absensi-kinerja.export-pdf');
     Route::get('absensi-kinerja/{slug?}/{user_slug?}', [AbsensiKinerjaController::class, 'index'])->name('absensi-kinerja.index');

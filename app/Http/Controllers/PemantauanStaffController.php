@@ -196,6 +196,31 @@ class PemantauanStaffController extends Controller
 
         $pegawaiIds = $pegawaiList->pluck('id')->toArray();
 
+        // Ambil status Sakit / Izin bulan ini & hari ini secara batch (1 query, tanpa N+1)
+        $todayStr = Carbon::today()->toDateString();
+        $absensiBulanIzin = \App\Models\AbsensiKinerjaHarian::query()
+            ->whereIn('user_id', $pegawaiIds)
+            ->whereBetween('tanggal', [$startOfMonth, $endOfMonth])
+            ->whereIn('status_datang', ['Sakit', 'Izin'])
+            ->get(['user_id', 'tanggal', 'status_datang', 'catatan'])
+            ->groupBy('user_id');
+
+        $izinHariIniMap = [];
+        if (\Illuminate\Support\Facades\Schema::hasTable('pengajuan_izins')) {
+            $todayApprovedIzins = \App\Models\PengajuanIzin::query()
+                ->whereIn('user_id', $pegawaiIds)
+                ->where('status', 'Disetujui')
+                ->whereDate('tanggal_mulai', '<=', $todayStr)
+                ->whereDate('tanggal_selesai', '>=', $todayStr)
+                ->get(['user_id', 'jenis', 'keterangan']);
+            foreach ($todayApprovedIzins as $iz) {
+                $izinHariIniMap[$iz->user_id] = [
+                    'jenis' => $iz->jenis,
+                    'keterangan' => $iz->keterangan,
+                ];
+            }
+        }
+
         // Ambil seluruh kegiatan dalam tahun berjalan untuk pegawai terpilih (berdasarkan penanggung jawab tugas)
         $kegiatanTahun = Kegiatan::query()
             ->whereIn('user_id', $pegawaiIds)
@@ -271,6 +296,21 @@ class PemantauanStaffController extends Controller
 
             $persentaseSelesai = $jumKegiatanBulan > 0 ? round(($selesaiBulan / $jumKegiatanBulan) * 100) : 0;
 
+            $userAbsIzinBulan = $absensiBulanIzin->get($pid, collect());
+            $sakitBulan = $userAbsIzinBulan->where('status_datang', 'Sakit')->count();
+            $izinBulan = $userAbsIzinBulan->where('status_datang', 'Izin')->count();
+
+            $izinHariIni = $izinHariIniMap[$pid] ?? null;
+            if (!$izinHariIni) {
+                $absToday = $userAbsIzinBulan->first(fn ($a) => $a->tanggal && $a->tanggal->toDateString() === $todayStr);
+                if ($absToday) {
+                    $izinHariIni = [
+                        'jenis' => $absToday->status_datang,
+                        'keterangan' => $absToday->catatan ?: $absToday->status_datang,
+                    ];
+                }
+            }
+
             $pegawaiData[] = [
                 'pegawai' => $pegawai,
                 'otk_no' => $pegawai->otk_sort_order !== null ? ($pegawai->otk_sort_order + 1) : '-',
@@ -287,6 +327,9 @@ class PemantauanStaffController extends Controller
                 'rutin_tahunan' => $rutinTahunan,
                 'kepanitiaan_tahunan' => $kepanitiaanTahunan,
                 'insidentil_tahunan' => $insidentilTahunan,
+                'sakit_bulan' => $sakitBulan,
+                'izin_bulan' => $izinBulan,
+                'izin_hari_ini' => $izinHariIni,
             ];
         }
 

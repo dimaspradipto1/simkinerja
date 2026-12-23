@@ -54,10 +54,14 @@
         </div>
     @endif
 
+    @php
+        $isIzinTabActive = session('active_tab') === 'pengajuan-izin' || request('tab') === 'pengajuan-izin';
+    @endphp
+
     <!-- Tab Switcher Navigation -->
     <ul class="nav nav-tabs nav-tabs-bordered mb-3" id="tabAbsensi" role="tablist">
         <li class="nav-item" role="presentation">
-            <button class="nav-link active fw-bold text-dark px-3.5 py-2.5 d-inline-flex align-items-center gap-2" id="monitoring-harian-tab" data-bs-toggle="tab" data-bs-target="#monitoring-harian" type="button" role="tab" aria-controls="monitoring-harian" aria-selected="true">
+            <button class="nav-link {{ !$isIzinTabActive ? 'active fw-bold text-dark' : 'fw-semibold text-secondary' }} px-3.5 py-2.5 d-inline-flex align-items-center gap-2" id="monitoring-harian-tab" data-bs-toggle="tab" data-bs-target="#monitoring-harian" type="button" role="tab" aria-controls="monitoring-harian" aria-selected="{{ !$isIzinTabActive ? 'true' : 'false' }}">
                 <i class="bi bi-grid-3x3-gap-fill text-primary" style="font-size: 1.05rem; margin-right: 8px;"></i>
                 <span>Monitoring Harian</span>
             </button>
@@ -68,6 +72,15 @@
                 <span>Rekap Per Karyawan</span>
             </button>
         </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link {{ $isIzinTabActive ? 'active fw-bold text-dark' : 'fw-semibold text-secondary' }} px-3.5 py-2.5 d-inline-flex align-items-center gap-2" id="pengajuan-izin-tab" data-bs-toggle="tab" data-bs-target="#pengajuan-izin" type="button" role="tab" aria-controls="pengajuan-izin" aria-selected="{{ $isIzinTabActive ? 'true' : 'false' }}">
+                <i class="bi bi-file-earmark-medical-fill text-warning" style="font-size: 1.05rem; margin-right: 8px;"></i>
+                <span>Pengajuan Izin &amp; Sakit</span>
+                @if(($pendingIzinCount ?? 0) > 0)
+                    <span class="badge bg-danger rounded-pill ms-1" style="font-size: 0.7rem;">{{ $pendingIzinCount }}</span>
+                @endif
+            </button>
+        </li>
     </ul>
 
     <div class="tab-content" id="tabAbsensiContent">
@@ -75,7 +88,7 @@
         <!-- ======================================================== -->
         <!-- TAB 1: MONITORING HARIAN (MATRIX VIEW SESUAI GAMBAR) -->
         <!-- ======================================================== -->
-        <div class="tab-pane fade show active" id="monitoring-harian" role="tabpanel" aria-labelledby="monitoring-harian-tab">
+        <div class="tab-pane fade {{ !$isIzinTabActive ? 'show active' : '' }}" id="monitoring-harian" role="tabpanel" aria-labelledby="monitoring-harian-tab">
             <div class="card shadow-sm border-0 mb-4 rounded-3">
                 <div class="card-body p-3.5">
                     <h5 class="fw-bold mb-3 text-dark fs-6 d-flex align-items-center gap-2">
@@ -132,11 +145,17 @@
                             </button>
                         </div>
 
-                        <div class="col-auto ms-auto d-flex gap-2">
-                            <button type="button" class="btn btn-sm btn-success fw-bold px-3 shadow-sm d-inline-flex align-items-center gap-1.5" data-bs-toggle="modal" data-bs-target="#modalIsiAbsenManual" style="background-color: #15432D; border-color: #15432D;">
-                                <i class="bi bi-pencil-square"></i>
-                                <span>Isi Absen Manual</span>
+                        <div class="col-auto ms-auto d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-sm btn-success fw-bold px-3 shadow-sm d-inline-flex align-items-center gap-1.5" data-bs-toggle="modal" data-bs-target="#modalAjukanIzin" style="background-color: #046B26; border-color: #046B26;">
+                                <i class="bi bi-file-earmark-medical"></i>
+                                <span>Ajukan Izin / Sakit</span>
                             </button>
+                            @if($isAdmin || $isPimpinan)
+                                <button type="button" class="btn btn-sm btn-outline-success fw-semibold px-3 d-inline-flex align-items-center gap-1.5" data-bs-toggle="modal" data-bs-target="#modalIsiAbsenManual">
+                                    <i class="bi bi-pencil-square"></i>
+                                    <span>Isi Absen Manual</span>
+                                </button>
+                            @endif
                             <button type="button" class="btn btn-sm btn-outline-secondary px-3 d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalExportAbsensi">
                                 <i class="bi bi-download"></i>
                                 <span>Export</span>
@@ -343,8 +362,239 @@
             </div>
         </div>
 
+        <!-- ======================================================== -->
+        <!-- TAB 3: PENGAJUAN IZIN, SAKIT, CUTI & DINAS LUAR (OTK) -->
+        <!-- ======================================================== -->
+        <div class="tab-pane fade {{ $isIzinTabActive ? 'show active' : '' }}" id="pengajuan-izin" role="tabpanel" aria-labelledby="pengajuan-izin-tab">
+            <div class="card shadow-sm border-0 mb-4 rounded-3">
+                <div class="card-header bg-white py-3 px-4 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div>
+                        <h5 class="fw-bold mb-0 text-dark fs-6 d-flex align-items-center gap-2">
+                            <i class="bi bi-file-earmark-medical-fill text-success"></i>
+                            <span>Daftar Pengajuan Izin, Sakit, Cuti &amp; Dinas Luar</span>
+                        </h5>
+                        <small class="text-muted">Persetujuan berjenjang sesuai atasan langsung OTK &bull; Otomatis tersinkron ke Absensi Kinerja (hari kerja Senin&ndash;Jumat) &amp; prorata target kehadiran.</small>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-success fw-bold px-3 py-1.5 shadow-sm d-inline-flex align-items-center gap-1.5" data-bs-toggle="modal" data-bs-target="#modalAjukanIzin" style="background-color: #046B26; border-color: #046B26;">
+                        <i class="bi bi-plus-circle"></i>
+                        <span>Ajukan Izin / Sakit</span>
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0" style="font-size: 0.84rem;">
+                            <thead style="background-color: #f8fafc;">
+                                <tr class="text-secondary text-uppercase" style="font-size: 0.74rem; letter-spacing: 0.3px;">
+                                    <th class="ps-4 py-3" style="width: 45px;">No</th>
+                                    <th class="py-3" style="min-width: 210px;">Pegawai</th>
+                                    <th class="py-3 text-center" style="width: 115px;">Jenis</th>
+                                    <th class="py-3" style="min-width: 175px;">Tanggal &amp; Durasi</th>
+                                    <th class="py-3" style="min-width: 220px;">Keterangan &amp; Bukti</th>
+                                    <th class="py-3 text-center" style="width: 135px;">Status</th>
+                                    <th class="py-3 pe-4 text-center" style="width: 160px;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse(($pengajuanIzins ?? collect()) as $idx => $izin)
+                                    @php
+                                        $jenisBadge = match($izin->jenis) {
+                                            'Sakit' => 'bg-primary-subtle text-primary border-primary-subtle',
+                                            'Dinas Luar' => 'bg-success-subtle text-success border-success-subtle',
+                                            'Cuti' => 'bg-info-subtle text-info border-info-subtle',
+                                            default => 'bg-warning-subtle text-warning-emphasis border-warning-subtle',
+                                        };
+                                        $canApproveThis = ($isAdmin || ($isPimpinan && (int) $izin->user_id !== (int) auth()->id())) && $izin->status === 'Menunggu';
+                                        $canCancelThis = (((int) $izin->user_id === (int) auth()->id() && $izin->status === 'Menunggu') || $isAdmin);
+                                    @endphp
+                                    <tr>
+                                        <td class="ps-4 text-muted fw-semibold">{{ $idx + 1 }}</td>
+                                        <td>
+                                            <div class="fw-bold text-dark">{{ $izin->user?->name ?? '-' }}</div>
+                                            <div class="small text-muted" style="font-size: 0.74rem;">
+                                                {{ $izin->user?->jabatan ?: 'Staf' }} &bull; {{ $izin->user?->unit ?: 'UIS' }}
+                                            </div>
+                                            @if($izin->supervisor)
+                                                <div class="text-muted" style="font-size: 0.70rem;">
+                                                    <i class="bi bi-person-up me-1"></i>Atasan: {{ $izin->supervisor->name }}
+                                                </div>
+                                            @endif
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge border px-2.5 py-1 fw-semibold {{ $jenisBadge }}" style="font-size: 0.76rem;">
+                                                {{ $izin->jenis }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="fw-semibold text-dark text-nowrap" style="font-size: 0.82rem;">
+                                                {{ $izin->tanggal_mulai->translatedFormat('d M Y') }}
+                                                @if(!$izin->tanggal_mulai->isSameDay($izin->tanggal_selesai))
+                                                    &ndash; {{ $izin->tanggal_selesai->translatedFormat('d M Y') }}
+                                                @endif
+                                            </div>
+                                            <span class="badge bg-light text-secondary border mt-1" style="font-size: 0.70rem;">
+                                                {{ $izin->jumlah_hari_kerja }} hari kerja
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="text-dark" style="font-size: 0.82rem;">{{ $izin->keterangan }}</div>
+                                            @if($izin->bukti_file)
+                                                <a href="{{ asset('storage/' . $izin->bukti_file) }}" target="_blank" rel="noopener" class="badge bg-light text-primary border text-decoration-none mt-1 d-inline-flex align-items-center gap-1 py-1 px-2">
+                                                    <i class="bi bi-paperclip"></i> Lihat Bukti Surat
+                                                </a>
+                                            @endif
+                                            @if($izin->catatan_atasan)
+                                                <div class="small mt-1 px-2 py-1 rounded {{ $izin->status === 'Ditolak' ? 'bg-danger-subtle text-danger' : 'bg-light text-muted' }}" style="font-size: 0.74rem;">
+                                                    <strong>Catatan Atasan:</strong> {{ $izin->catatan_atasan }}
+                                                </div>
+                                            @endif
+                                        </td>
+                                        <td class="text-center">
+                                            @if($izin->status === 'Disetujui')
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1 fw-bold" style="font-size: 0.75rem;">
+                                                    <i class="bi bi-check-circle-fill me-1"></i>Disetujui
+                                                </span>
+                                                @if($izin->approver)
+                                                    <div class="text-muted mt-0.5" style="font-size: 0.68rem;">oleh {{ $izin->approver->name }}</div>
+                                                @endif
+                                            @elseif($izin->status === 'Ditolak')
+                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1 fw-bold" style="font-size: 0.75rem;">
+                                                    <i class="bi bi-x-circle-fill me-1"></i>Ditolak
+                                                </span>
+                                            @else
+                                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning px-2.5 py-1 fw-bold" style="font-size: 0.75rem;">
+                                                    <i class="bi bi-hourglass-split me-1"></i>Menunggu
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td class="pe-4 text-center">
+                                            <div class="d-inline-flex align-items-center justify-content-center gap-1">
+                                                @if($canApproveThis)
+                                                    <button type="button"
+                                                            class="btn btn-sm btn-success fw-semibold px-2 py-1 btn-approve-izin"
+                                                            data-url="{{ route('pengajuan-izin.approve', $izin->id) }}"
+                                                            data-name="{{ $izin->user?->name }}"
+                                                            data-jenis="{{ $izin->jenis }}"
+                                                            style="background-color: #046B26; border-color: #046B26; font-size: 0.74rem;"
+                                                            title="Setujui & sinkronkan ke Absensi Kinerja">
+                                                        <i class="bi bi-check-lg me-1"></i>Setujui
+                                                    </button>
+                                                    <button type="button"
+                                                            class="btn btn-sm btn-outline-danger fw-semibold px-2 py-1 btn-reject-izin"
+                                                            data-url="{{ route('pengajuan-izin.reject', $izin->id) }}"
+                                                            data-name="{{ $izin->user?->name }}"
+                                                            data-jenis="{{ $izin->jenis }}"
+                                                            style="font-size: 0.74rem;"
+                                                            title="Tolak pengajuan">
+                                                        <i class="bi bi-x-lg"></i>
+                                                    </button>
+                                                @endif
+                                                @if($canCancelThis)
+                                                    <button type="button"
+                                                            class="btn btn-sm btn-outline-secondary px-2 py-1 btn-cancel-izin"
+                                                            data-url="{{ route('pengajuan-izin.destroy', $izin->id) }}"
+                                                            style="font-size: 0.74rem;"
+                                                            title="Batalkan / Hapus Pengajuan">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                @endif
+                                                @if(!$canApproveThis && !$canCancelThis)
+                                                    <span class="text-muted small">-</span>
+                                                @endif
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="7" class="text-center py-5 text-muted">
+                                            <i class="bi bi-inbox fs-2 d-block mb-2 opacity-50"></i>
+                                            <div class="fw-semibold">Belum ada pengajuan izin atau sakit</div>
+                                            <small>Klik tombol <strong>Ajukan Izin / Sakit</strong> di atas untuk membuat pengajuan baru.</small>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 </section>
+
+<!-- ======================================================== -->
+<!-- MODAL: AJUKAN IZIN / SAKIT / CUTI / DINAS LUAR (OTK) -->
+<!-- ======================================================== -->
+<div class="modal fade" id="modalAjukanIzin" tabindex="-1" aria-labelledby="modalAjukanIzinLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
+            <form action="{{ route('pengajuan-izin.store') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                <div class="modal-header text-white px-4 py-3" style="background: linear-gradient(135deg, #046B26 0%, #15432D 100%);">
+                    <h5 class="modal-title fw-bold fs-6 d-flex align-items-center gap-2" id="modalAjukanIzinLabel">
+                        <i class="bi bi-file-earmark-medical"></i>
+                        <span>Ajukan Izin / Sakit / Cuti / Dinas Luar</span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-4">
+                    @if(isset($authSupervisor) && $authSupervisor)
+                        <div class="alert alert-success py-2 px-3 mb-3 border-0 d-flex align-items-center gap-2" style="background-color: #ecfdf5; color: #065f46; font-size: 0.8rem;">
+                            <i class="bi bi-diagram-3-fill fs-6"></i>
+                            <div>
+                                Pengajuan akan diteruskan ke atasan langsung OTK: <strong>{{ $authSupervisor->name }}</strong>
+                                <span class="text-muted">({{ $authSupervisor->jabatan ?: 'Atasan' }})</span>
+                            </div>
+                        </div>
+                    @endif
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-dark small mb-1">Jenis Pengajuan <span class="text-danger">*</span></label>
+                        <select name="jenis" id="izin_jenis" class="form-select form-select-sm" required>
+                            <option value="Sakit">Sakit (Mengurangi target hari kerja prorata)</option>
+                            <option value="Izin">Izin (Mengurangi target hari kerja prorata)</option>
+                            <option value="Cuti">Cuti (Mengurangi target hari kerja prorata)</option>
+                            <option value="Dinas Luar">Dinas Luar (Tetap dihitung hadir kerja)</option>
+                        </select>
+                    </div>
+
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label fw-bold text-dark small mb-1">Tanggal Mulai <span class="text-danger">*</span></label>
+                            <input type="date" name="tanggal_mulai" id="izin_tgl_mulai" class="form-control form-control-sm" value="{{ date('Y-m-d') }}" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold text-dark small mb-1">Tanggal Selesai <span class="text-danger">*</span></label>
+                            <input type="date" name="tanggal_selesai" id="izin_tgl_selesai" class="form-control form-control-sm" value="{{ date('Y-m-d') }}" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <span class="badge bg-light text-dark border px-2.5 py-1" id="izin_preview_hari" style="font-size: 0.74rem;">
+                            <i class="bi bi-calendar-check text-success me-1"></i>Durasi: <strong>1 hari kerja</strong> (Senin&ndash;Jumat)
+                        </span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-dark small mb-1">Alasan / Keterangan <span class="text-danger">*</span></label>
+                        <textarea name="keterangan" class="form-control form-control-sm" rows="3" placeholder="Tuliskan alasan sakit, izin, cuti, atau kegiatan dinas luar..." required></textarea>
+                    </div>
+
+                    <div class="mb-1">
+                        <label class="form-label fw-bold text-dark small mb-1">Lampiran Bukti (Surat Dokter / Surat Tugas)</label>
+                        <input type="file" name="bukti_file" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png">
+                        <small class="text-muted" style="font-size: 0.72rem;">Opsional &bull; Format PDF, JPG, PNG (Maks. 5MB)</small>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light px-4 py-3 d-flex justify-content-between">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-sm btn-success fw-bold px-3" style="background-color: #046B26; border-color: #046B26;">
+                        <i class="bi bi-send-check me-1"></i>Kirim Pengajuan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
 <!-- ======================================================== -->
 <!-- MODAL: ISI ABSEN MANUAL (SAKIT, IZIN, ALFA, HADIR) -->
@@ -778,6 +1028,124 @@
         window.setInterval(function () {
             table.ajax.reload(null, false);
         }, 60000);
+
+        // Live preview hitung hari kerja (Senin - Jumat) di modal Ajukan Izin / Sakit
+        function updatePreviewHariKerja() {
+            const startVal = $('#izin_tgl_mulai').val();
+            const endVal = $('#izin_tgl_selesai').val();
+            if (!startVal || !endVal) return;
+
+            const start = new Date(startVal + 'T00:00:00');
+            const end = new Date(endVal + 'T00:00:00');
+            if (end < start) {
+                $('#izin_tgl_selesai').val(startVal);
+                return updatePreviewHariKerja();
+            }
+
+            let count = 0;
+            const cur = new Date(start);
+            while (cur <= end) {
+                const day = cur.getDay();
+                if (day !== 0 && day !== 6) count++;
+                cur.setDate(cur.getDate() + 1);
+            }
+            const label = count > 0 ? count + ' hari kerja' : '0 hari kerja (akhir pekan)';
+            $('#izin_preview_hari').html('<i class="bi bi-calendar-check text-success me-1"></i>Durasi: <strong>' + label + '</strong> (Senin&ndash;Jumat)');
+        }
+        $('#izin_tgl_mulai, #izin_tgl_selesai').on('change', updatePreviewHariKerja);
+        updatePreviewHariKerja();
+
+        // Approve Pengajuan Izin / Sakit
+        $(document).on('click', '.btn-approve-izin', function () {
+            const url = $(this).data('url');
+            const name = $(this).data('name');
+            const jenis = $(this).data('jenis');
+
+            Swal.fire({
+                title: 'Setujui Pengajuan ' + jenis + '?',
+                text: 'Pengajuan milik ' + name + ' akan disetujui dan otomatis tercatat pada Absensi Kinerja.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#046B26',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Ya, Setujui',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.post(url, { _token: '{{ csrf_token() }}' })
+                        .done(function (res) {
+                            Swal.fire({ icon: 'success', title: 'Disetujui', text: res.message, timer: 1800, showConfirmButton: false })
+                                .then(() => window.location.href = '{{ route("absensi-kinerja.index") }}?tab=pengajuan-izin');
+                        })
+                        .fail(function (xhr) {
+                            Swal.fire({ icon: 'error', title: 'Gagal', text: xhr.responseJSON?.message || 'Gagal menyetujui pengajuan.' });
+                        });
+                }
+            });
+        });
+
+        // Reject Pengajuan Izin / Sakit dengan Catatan Wajib
+        $(document).on('click', '.btn-reject-izin', function () {
+            const url = $(this).data('url');
+            const name = $(this).data('name');
+            const jenis = $(this).data('jenis');
+
+            Swal.fire({
+                title: 'Tolak Pengajuan ' + jenis + '?',
+                input: 'textarea',
+                inputLabel: 'Alasan Penolakan untuk ' + name,
+                inputPlaceholder: 'Tuliskan alasan penolakan...',
+                inputValidator: (value) => {
+                    if (!value || value.trim().length < 3) {
+                        return 'Alasan penolakan wajib diisi minimal 3 karakter.';
+                    }
+                },
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Ya, Tolak',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.post(url, { _token: '{{ csrf_token() }}', catatan_atasan: result.value })
+                        .done(function (res) {
+                            Swal.fire({ icon: 'success', title: 'Ditolak', text: res.message, timer: 1800, showConfirmButton: false })
+                                .then(() => window.location.href = '{{ route("absensi-kinerja.index") }}?tab=pengajuan-izin');
+                        })
+                        .fail(function (xhr) {
+                            Swal.fire({ icon: 'error', title: 'Gagal', text: xhr.responseJSON?.message || 'Gagal menolak pengajuan.' });
+                        });
+                }
+            });
+        });
+
+        // Cancel / Hapus Pengajuan Izin
+        $(document).on('click', '.btn-cancel-izin', function () {
+            const url = $(this).data('url');
+            Swal.fire({
+                title: 'Batalkan Pengajuan?',
+                text: 'Pengajuan izin/sakit ini akan dihapus.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Ya, Batalkan',
+                cancelButtonText: 'Tutup'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: url,
+                        type: 'DELETE',
+                        data: { _token: '{{ csrf_token() }}' }
+                    }).done(function (res) {
+                        Swal.fire({ icon: 'success', title: 'Dibatalkan', text: res.message, timer: 1500, showConfirmButton: false })
+                            .then(() => window.location.href = '{{ route("absensi-kinerja.index") }}?tab=pengajuan-izin');
+                    }).fail(function (xhr) {
+                        Swal.fire({ icon: 'error', title: 'Gagal', text: xhr.responseJSON?.message || 'Gagal membatalkan pengajuan.' });
+                    });
+                }
+            });
+        });
     });
 </script>
 @endpush
