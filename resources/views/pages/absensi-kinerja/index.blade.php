@@ -90,17 +90,36 @@
         <!-- ======================================================== -->
         <div class="tab-pane fade {{ !$isIzinTabActive ? 'show active' : '' }}" id="monitoring-harian" role="tabpanel" aria-labelledby="monitoring-harian-tab">
             <div class="card shadow-sm border-0 mb-4 rounded-3">
-                <div class="card-body p-3.5">
-                    <h5 class="fw-bold mb-3 text-dark fs-6 d-flex align-items-center gap-2">
-                        <i class="bi bi-calendar3-range text-primary"></i>
-                        <span>Monitoring Kehadiran (Matrix)</span>
-                    </h5>
+                <div class="card-body p-4">
+                    <!-- Header Bar: Judul & Tombol Aksi -->
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+                        <h5 class="fw-bold mb-0 text-dark fs-6 d-flex align-items-center gap-2">
+                            <i class="bi bi-calendar3-range text-success"></i>
+                            <span>Monitoring Kehadiran (Matrix)</span>
+                        </h5>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <button type="button" class="btn btn-sm btn-success fw-bold px-3 py-1.5 shadow-sm d-inline-flex align-items-center gap-1.5" data-bs-toggle="modal" data-bs-target="#modalAjukanIzin" style="background-color: #046B26; border-color: #046B26;">
+                                <i class="bi bi-file-earmark-medical"></i>
+                                <span>Ajukan Izin / Sakit</span>
+                            </button>
+                            @if($isAdmin || $isPimpinan)
+                                <button type="button" class="btn btn-sm btn-outline-success fw-semibold px-3 py-1.5 d-inline-flex align-items-center gap-1.5" data-bs-toggle="modal" data-bs-target="#modalIsiAbsenManual">
+                                    <i class="bi bi-pencil-square"></i>
+                                    <span>Isi Absen Manual</span>
+                                </button>
+                            @endif
+                            <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold px-3 py-1.5 d-inline-flex align-items-center gap-1.5" data-bs-toggle="modal" data-bs-target="#modalExportAbsensi">
+                                <i class="bi bi-download"></i>
+                                <span>Export</span>
+                            </button>
+                        </div>
+                    </div>
 
-                    <!-- Toolbar Filter & Tombol Isi Absen Manual -->
-                    <form id="form-filter-matrix" action="{{ route('absensi-kinerja.index') }}" method="GET" class="row g-2.5 align-items-end mb-4">
+                    <!-- Toolbar Filter -->
+                    <form id="form-filter-matrix" action="{{ route('absensi-kinerja.index') }}" method="GET" class="row g-3 align-items-end mb-4">
                         <div class="col-6 col-md-3 col-lg-2">
                             <label class="form-label small fw-bold text-secondary mb-1">Bulan</label>
-                            <select name="bulan" id="matrix-select-bulan" class="form-select form-select-sm">
+                            <select name="bulan" id="matrix-select-bulan" class="form-select form-select-sm" style="height: 36px;">
                                 @php
                                     $bulanMap = [
                                         1 => 'januari', 2 => 'februari', 3 => 'maret', 4 => 'april',
@@ -117,7 +136,7 @@
                         </div>
                         <div class="col-6 col-md-2 col-lg-2">
                             <label class="form-label small fw-bold text-secondary mb-1">Tahun</label>
-                            <select name="tahun" id="matrix-select-tahun" class="form-select form-select-sm">
+                            <select name="tahun" id="matrix-select-tahun" class="form-select form-select-sm" style="height: 36px;">
                                 @for($y = 2024; $y <= 2030; $y++)
                                     <option value="{{ $y }}" {{ $tahun == $y ? 'selected' : '' }}>{{ $y }}</option>
                                 @endfor
@@ -125,9 +144,9 @@
                         </div>
 
                         @if($isAdmin || $isPimpinan)
-                            <div class="col-12 col-md-4 col-lg-3">
+                            <div class="col-12 col-md-5 col-lg-5">
                                 <label class="form-label small fw-bold text-secondary mb-1">Filter Pegawai</label>
-                                <select name="filter_user_matrix" id="matrix-select-user" class="form-select form-select-sm">
+                                <select name="filter_user_matrix" id="matrix-select-user" class="form-select form-select-sm" style="height: 36px;">
                                     <option value="" data-slug="">Semua Pegawai Terkait</option>
                                     @foreach($users as $u)
                                         <option value="{{ $u->id }}" data-slug="{{ \Illuminate\Support\Str::slug($u->name) }}" {{ (request('filter_user_matrix') == $u->id || (isset($selectedUserSlug) && $selectedUserSlug == \Illuminate\Support\Str::slug($u->name))) ? 'selected' : '' }}>
@@ -139,26 +158,9 @@
                         @endif
 
                         <div class="col-auto">
-                            <button type="submit" class="btn btn-sm btn-primary px-3 fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
+                            <button type="submit" class="btn btn-sm btn-primary px-3.5 fw-semibold d-inline-flex align-items-center gap-1.5 shadow-sm" style="height: 36px;">
                                 <i class="bi bi-search"></i>
                                 <span>Tampilkan</span>
-                            </button>
-                        </div>
-
-                        <div class="col-auto ms-auto d-flex flex-wrap gap-2">
-                            <button type="button" class="btn btn-sm btn-success fw-bold px-3 shadow-sm d-inline-flex align-items-center gap-1.5" data-bs-toggle="modal" data-bs-target="#modalAjukanIzin" style="background-color: #046B26; border-color: #046B26;">
-                                <i class="bi bi-file-earmark-medical"></i>
-                                <span>Ajukan Izin / Sakit</span>
-                            </button>
-                            @if($isAdmin || $isPimpinan)
-                                <button type="button" class="btn btn-sm btn-outline-success fw-semibold px-3 d-inline-flex align-items-center gap-1.5" data-bs-toggle="modal" data-bs-target="#modalIsiAbsenManual">
-                                    <i class="bi bi-pencil-square"></i>
-                                    <span>Isi Absen Manual</span>
-                                </button>
-                            @endif
-                            <button type="button" class="btn btn-sm btn-outline-secondary px-3 d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalExportAbsensi">
-                                <i class="bi bi-download"></i>
-                                <span>Export</span>
                             </button>
                         </div>
                     </form>
