@@ -61,6 +61,27 @@
         input.timepicker-24h:disabled {
             cursor: not-allowed;
         }
+        input.datepicker-id {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23475569' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 14px 14px;
+            padding-right: 2.25rem !important;
+            cursor: pointer;
+            background-color: #ffffff;
+        }
+        input.datepicker-id:disabled {
+            cursor: not-allowed;
+            background-color: #e9ecef;
+        }
+        .flatpickr-day.selected,
+        .flatpickr-day.selected:hover {
+            background: #046B26 !important;
+            border-color: #046B26 !important;
+        }
+        .flatpickr-day.today {
+            border-color: #046B26 !important;
+        }
     </style>
 
 </head>
@@ -100,7 +121,44 @@
     <script src="https://cdn.datatables.net/2.3.4/js/dataTables.bootstrap5.js"></script>
     <script src="https://unpkg.com/html5-qrcode"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/id.js"></script>
     <script>
+        // Universal Indonesian Date Picker (Menggantikan input[type="date"] agar format & kalender berbahasa Indonesia)
+        window.initDatePickersId = function(root) {
+            if (typeof flatpickr === 'undefined') return;
+            var container = root || document;
+            var inputs = container.querySelectorAll('input[type="date"]:not([data-fp-id])');
+            inputs.forEach(function(el) {
+                el.setAttribute('data-fp-id', '1');
+                var origClass = el.className || 'form-control';
+                var isDisabled = el.disabled || el.readOnly;
+                el.setAttribute('type', 'text');
+                el.setAttribute('autocomplete', 'off');
+
+                var fpOpts = {
+                    locale: (flatpickr.l10ns && flatpickr.l10ns.id) ? flatpickr.l10ns.id : 'default',
+                    dateFormat: 'Y-m-d',
+                    altInput: true,
+                    altFormat: 'd F Y',
+                    altInputClass: origClass + ' datepicker-id',
+                    allowInput: false,
+                    disableMobile: true,
+                    onChange: function() {
+                        el.dispatchEvent(new Event('input', { bubbles: true }));
+                        el.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                };
+
+                var instance = flatpickr(el, fpOpts);
+                if (instance && instance.altInput) {
+                    instance.altInput.setAttribute('placeholder', 'Pilih Tanggal');
+                    if (isDisabled) {
+                        instance.altInput.disabled = true;
+                    }
+                }
+            });
+        };
+
         // Universal 24-Hour Time Picker (Menggantikan input[type="time"] agar selalu 24 jam di semua browser/OS)
         window.initTimePickers24h = function(root) {
             if (typeof flatpickr === 'undefined') return;
@@ -139,10 +197,12 @@
         };
 
         document.addEventListener('DOMContentLoaded', function() {
+            window.initDatePickersId(document);
             window.initTimePickers24h(document);
 
             // Dukung modal dinamis & konten AJAX
             document.addEventListener('shown.bs.modal', function(e) {
+                window.initDatePickersId(e.target);
                 window.initTimePickers24h(e.target);
             });
 
@@ -151,9 +211,11 @@
                     mutations.forEach(function(m) {
                         m.addedNodes.forEach(function(node) {
                             if (node.nodeType === 1) {
-                                if (node.matches && node.matches('input[type="time"]')) {
+                                if (node.matches && node.matches('input[type="time"], input[type="date"]')) {
+                                    window.initDatePickersId(node.parentElement || document);
                                     window.initTimePickers24h(node.parentElement || document);
-                                } else if (node.querySelector && node.querySelector('input[type="time"]')) {
+                                } else if (node.querySelector && node.querySelector('input[type="time"], input[type="date"]')) {
+                                    window.initDatePickersId(node);
                                     window.initTimePickers24h(node);
                                 }
                             }
