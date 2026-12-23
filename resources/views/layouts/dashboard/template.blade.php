@@ -162,6 +162,58 @@
                 });
                 observer.observe(document.body, { childList: true, subtree: true });
             }
+
+            // Universal TinyMCE untuk textarea Uraian Kegiatan (hilangkan tag HTML saat submit)
+            var uraianEl = document.querySelector('textarea#uraian_tugas');
+            if (uraianEl && typeof tinymce !== 'undefined') {
+                var wasRequired = uraianEl.hasAttribute('required');
+                uraianEl.removeAttribute('required');
+
+                tinymce.init({
+                    target: uraianEl,
+                    height: 190,
+                    menubar: false,
+                    statusbar: false,
+                    plugins: 'lists link',
+                    toolbar: 'undo redo | bold italic underline | bullist numlist | removeformat',
+                    placeholder: uraianEl.getAttribute('placeholder') || 'Tuliskan detail rencana kegiatan yang akan dikerjakan',
+                    content_style: 'body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 13.5px; color: #1e293b; }',
+                    setup: function(editor) {
+                        editor.on('change blur keyup', function() {
+                            var plain = (editor.getContent({ format: 'text' }) || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+                            uraianEl.value = plain;
+                        });
+                    }
+                });
+
+                var parentForm = uraianEl.closest('form');
+                if (parentForm) {
+                    parentForm.addEventListener('submit', function(e) {
+                        var ed = tinymce.get(uraianEl.id);
+                        if (ed) {
+                            var plainText = (ed.getContent({ format: 'text' }) || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+                            uraianEl.value = plainText;
+
+                            if (wasRequired && plainText.length === 0) {
+                                e.preventDefault();
+                                if (typeof Swal !== 'undefined') {
+                                    Swal.fire({
+                                        icon: 'warning',
+                                        title: 'Uraian Kegiatan Kosong',
+                                        text: 'Silakan tuliskan detail uraian kegiatan terlebih dahulu.',
+                                        confirmButtonColor: '#046B26'
+                                    }).then(function() {
+                                        ed.focus();
+                                    });
+                                } else {
+                                    alert('Uraian Kegiatan wajib diisi.');
+                                    ed.focus();
+                                }
+                            }
+                        }
+                    });
+                }
+            }
         });
     </script>
 

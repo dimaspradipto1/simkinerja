@@ -81,6 +81,14 @@ class Kegiatan extends Model
         parent::boot();
 
         static::saving(function ($kegiatan) {
+            // Hilangkan seluruh tag HTML & entitas pada uraian_tugas agar data tersimpan bersih (plain text)
+            if (is_string($kegiatan->uraian_tugas) && $kegiatan->uraian_tugas !== '') {
+                $cleanUraian = str_replace(['</p>', '</div>', '</li>', '<br>', '<br/>', '<br />'], ' ', $kegiatan->uraian_tugas);
+                $cleanUraian = html_entity_decode(strip_tags($cleanUraian), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $cleanUraian = str_replace(["\xc2\xa0", '&nbsp;', '&ndash;', '&mdash;'], [' ', ' ', '–', '—'], $cleanUraian);
+                $kegiatan->uraian_tugas = trim(preg_replace('/\s+/u', ' ', $cleanUraian));
+            }
+
             // Auto-calculate estimasi durasi jika tidak diisi tapi rentang tanggal & jam tersedia
             $hasDurasi = (!is_null($kegiatan->estimasi_durasi_hari) && (int)$kegiatan->estimasi_durasi_hari > 0) ||
                          (!is_null($kegiatan->estimasi_durasi_jam) && (int)$kegiatan->estimasi_durasi_jam > 0);
