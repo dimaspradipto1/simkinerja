@@ -282,7 +282,7 @@
                     @php
                         $isLpjActive = request()->routeIs('lpj.*');
                     @endphp
-                    <li class="nav-item dropdown">
+                    <li class="nav-item dropdown d-none">
                         <a class="nav-link dropdown-toggle {{ $isLpjActive ? 'active' : '' }}" href="#" id="lpjDropdown" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
                             
                             <span>Laporan LPJ</span>
