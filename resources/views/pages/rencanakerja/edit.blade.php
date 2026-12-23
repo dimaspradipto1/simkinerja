@@ -153,17 +153,17 @@
                         </div>
 
                         <div class="col-md-3">
-                            <label for="estimasi_jam_mulai" class="form-label fw-semibold text-secondary">Estimasi Jam Mulai</label>
-                            <input type="time" class="form-control @error('estimasi_jam_mulai') is-invalid @enderror" id="estimasi_jam_mulai" name="estimasi_jam_mulai" value="{{ old('estimasi_jam_mulai', $rencanaKerja->estimasi_jam_mulai) }}" {{ $estimasiLocked ? 'disabled' : '' }}>
-                            @error('estimasi_jam_mulai')
+                            <label for="estimasi_tanggal_selesai" class="form-label fw-semibold text-secondary">Estimasi Tgl Selesai</label>
+                            <input type="date" class="form-control @error('estimasi_tanggal_selesai') is-invalid @enderror" id="estimasi_tanggal_selesai" name="estimasi_tanggal_selesai" value="{{ old('estimasi_tanggal_selesai', $rencanaKerja->estimasi_tanggal_selesai) }}" {{ $estimasiLocked ? 'disabled' : '' }}>
+                            @error('estimasi_tanggal_selesai')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
                         <div class="col-md-3">
-                            <label for="estimasi_tanggal_selesai" class="form-label fw-semibold text-secondary">Estimasi Tgl Selesai</label>
-                            <input type="date" class="form-control @error('estimasi_tanggal_selesai') is-invalid @enderror" id="estimasi_tanggal_selesai" name="estimasi_tanggal_selesai" value="{{ old('estimasi_tanggal_selesai', $rencanaKerja->estimasi_tanggal_selesai) }}" {{ $estimasiLocked ? 'disabled' : '' }}>
-                            @error('estimasi_tanggal_selesai')
+                            <label for="estimasi_jam_mulai" class="form-label fw-semibold text-secondary">Estimasi Jam Mulai</label>
+                            <input type="time" class="form-control @error('estimasi_jam_mulai') is-invalid @enderror" id="estimasi_jam_mulai" name="estimasi_jam_mulai" value="{{ old('estimasi_jam_mulai', $rencanaKerja->estimasi_jam_mulai) }}" {{ $estimasiLocked ? 'disabled' : '' }}>
+                            @error('estimasi_jam_mulai')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
