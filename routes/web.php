@@ -272,8 +272,10 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::get('absensi-kinerja/export-pdf', [AbsensiKinerjaController::class, 'exportPdf'])->name('absensi-kinerja.export-pdf');
     Route::get('absensi-kinerja/{slug?}/{user_slug?}', [AbsensiKinerjaController::class, 'index'])->name('absensi-kinerja.index');
 
-    // Pengaturan Status Sesi Absensi (is_active)
+    // Pengaturan Status Sesi Absensi (is_active) & Buat Sesi Custom
     Route::get('pengaturan-absensi', [AbsensiSettingController::class, 'index'])->name('pengaturan-absensi.index');
+    Route::get('pengaturan-absensi/create', [AbsensiSettingController::class, 'create'])->name('pengaturan-absensi.create');
+    Route::post('pengaturan-absensi', [AbsensiSettingController::class, 'store'])->name('pengaturan-absensi.store');
     Route::post('pengaturan-absensi/{slug}/toggle', [AbsensiSettingController::class, 'toggle'])->name('pengaturan-absensi.toggle');
 
     // Universal Presensi Kepanitiaan (Dynamic Attendance Engine)

@@ -49,6 +49,58 @@ class AbsensiSettingController extends Controller
     }
 
     /**
+     * Tampilkan halaman khusus Buat Sesi Absensi Kepanitiaan Custom.
+     */
+    public function create()
+    {
+        $this->checkAdmin();
+        $allKepanitiaans = Kepanitiaan::orderBy('id', 'desc')->get(['id', 'uraian_tugas', 'estimasi_tanggal_mulai']);
+
+        return view('pages.pengaturan-absensi.create', compact('allKepanitiaans'));
+    }
+
+    /**
+     * Simpan Sesi Absensi Kepanitiaan Custom dari halaman Create.
+     */
+    public function store(Request $request)
+    {
+        $this->checkAdmin();
+
+        $validated = $request->validate([
+            'kepanitiaan_id' => ['required', 'integer', 'exists:kegiatans,id'],
+            'nama_sesi' => ['required', 'string', 'max:255'],
+            'jenis_absen' => ['required', 'in:datang_pulang,datang,pulang,rapat'],
+            'tanggal' => ['required', 'date'],
+            'waktu_mulai_datang' => ['nullable', 'string', 'max:10'],
+            'waktu_selesai_datang' => ['nullable', 'string', 'max:10'],
+            'waktu_mulai_pulang' => ['nullable', 'string', 'max:10'],
+            'waktu_selesai_pulang' => ['nullable', 'string', 'max:10'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $sesi = KepanitiaanSesiAbsensi::create([
+            'kepanitiaan_id' => $validated['kepanitiaan_id'],
+            'nama_sesi' => trim($validated['nama_sesi']),
+            'jenis_absen' => $validated['jenis_absen'],
+            'tanggal' => $validated['tanggal'],
+            'waktu_mulai_datang' => $validated['waktu_mulai_datang'] ?? null,
+            'waktu_selesai_datang' => $validated['waktu_selesai_datang'] ?? null,
+            'waktu_mulai_pulang' => $validated['waktu_mulai_pulang'] ?? null,
+            'waktu_selesai_pulang' => $validated['waktu_selesai_pulang'] ?? null,
+            'is_active' => $request->boolean('is_active', true),
+            'token' => \Illuminate\Support\Str::random(24),
+        ]);
+
+        Alert::success('Berhasil', 'Sesi absensi "' . $sesi->nama_sesi . '" berhasil dibuat dan siap digunakan untuk scan barcode.');
+
+        if ($request->boolean('open_qr_after')) {
+            return redirect()->route('presensi.sesi.qr-display', $sesi->id);
+        }
+
+        return redirect()->route('pengaturan-absensi.index');
+    }
+
+    /**
      * Toggle the active status of an attendance session.
      */
     public function toggle(Request $request, $slug)

@@ -1,0 +1,211 @@
+@extends('layouts.dashboard.template')
+
+@section('content')
+<div class="pagetitle">
+    <h1 class="fw-bold text-dark">Buat Sesi Absensi Kepanitiaan</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('pengaturan-absensi.index') }}">Kelola Presensi</a></li>
+            <li class="breadcrumb-item active">Buat Sesi Absensi</li>
+        </ol>
+    </nav>
+</div>
+
+<section class="section">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9">
+            <div class="card border-0 shadow-sm" style="border-radius: 14px; overflow: hidden;">
+                <div class="card-header text-white px-4 py-3 d-flex align-items-center justify-content-between" style="background: linear-gradient(135deg, #046B26 0%, #15432D 100%);">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-qr-code-scan fs-5"></i>
+                        <h5 class="mb-0 fw-bold text-white fs-6">Form Buat Sesi Absensi Custom (Scan Barcode)</h5>
+                    </div>
+                    <a href="{{ route('pengaturan-absensi.index') }}" class="btn btn-sm btn-outline-light rounded-pill px-3 fw-semibold">
+                        <i class="bi bi-arrow-left me-1"></i>Daftar Sesi
+                    </a>
+                </div>
+
+                <div class="card-body p-4">
+                    @if ($errors->any())
+                        <div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+                            <ul class="mb-0 ps-3 small">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    @endif
+
+                    <form action="{{ route('pengaturan-absensi.store') }}" method="POST" class="row g-3">
+                        @csrf
+
+                        <div class="col-12">
+                            <label for="kepanitiaan_id" class="form-label fw-bold text-dark small mb-1">
+                                Pilih Kegiatan Kepanitiaan <span class="text-danger">*</span>
+                            </label>
+                            <select name="kepanitiaan_id" id="kepanitiaan_id" class="form-select @error('kepanitiaan_id') is-invalid @enderror" required>
+                                <option value="">-- Pilih Kegiatan Kepanitiaan --</option>
+                                @foreach($allKepanitiaans as $kp)
+                                    <option value="{{ $kp->id }}" {{ old('kepanitiaan_id') == $kp->id ? 'selected' : '' }}>
+                                        {{ $kp->uraian_tugas }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('kepanitiaan_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="col-md-7">
+                            <label for="nama_sesi" class="form-label fw-bold text-dark small mb-1">
+                                Nama Sesi Absensi (Custom) <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="nama_sesi" id="nama_sesi" class="form-control @error('nama_sesi') is-invalid @enderror"
+                                   value="{{ old('nama_sesi') }}" placeholder="Contoh: Gladi Bersih Hari 1 / Pelaksanaan Wisuda" required>
+                            @error('nama_sesi')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="col-md-5">
+                            <label for="tanggal" class="form-label fw-bold text-dark small mb-1">
+                                Tanggal Pelaksanaan <span class="text-danger">*</span>
+                            </label>
+                            <input type="date" name="tanggal" id="tanggal" class="form-control @error('tanggal') is-invalid @enderror"
+                                   value="{{ old('tanggal', date('Y-m-d')) }}" required>
+                            @error('tanggal')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="col-12">
+                            <label for="jenis_absen" class="form-label fw-bold text-dark small mb-1">
+                                Mode Scan Barcode <span class="text-danger">*</span>
+                            </label>
+                            <select name="jenis_absen" id="jenis_absen" class="form-select @error('jenis_absen') is-invalid @enderror" required>
+                                <option value="datang_pulang" {{ old('jenis_absen', 'datang_pulang') === 'datang_pulang' ? 'selected' : '' }}>
+                                    Datang &amp; Pulang (1 QR Pintar — Scan 1 Datang, Scan 2 Pulang Otomatis)
+                                </option>
+                                <option value="rapat" {{ old('jenis_absen') === 'rapat' ? 'selected' : '' }}>
+                                    Sekali Hadir / Rapat (1x Scan Saja)
+                                </option>
+                                <option value="datang" {{ old('jenis_absen') === 'datang' ? 'selected' : '' }}>
+                                    Khusus Absen Datang Saja
+                                </option>
+                                <option value="pulang" {{ old('jenis_absen') === 'pulang' ? 'selected' : '' }}>
+                                    Khusus Absen Pulang Saja
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Rentang Jam Datang -->
+                        <div class="col-md-6" id="create_wrapper_jam_datang">
+                            <div class="p-3 rounded-3 border bg-light h-100">
+                                <div class="fw-bold text-success small mb-2 d-flex align-items-center gap-1.5">
+                                    <i class="bi bi-box-arrow-in-right"></i>
+                                    <span id="create_label_datang">Rentang Jam Datang (Format 24 Jam)</span>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label for="waktu_mulai_datang" class="form-label small text-muted mb-1">Mulai Dibuka</label>
+                                        <input type="time" name="waktu_mulai_datang" id="waktu_mulai_datang" class="form-control form-control-sm" value="{{ old('waktu_mulai_datang', '07:00') }}">
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="waktu_selesai_datang" class="form-label small text-muted mb-1">Batas Selesai</label>
+                                        <input type="time" name="waktu_selesai_datang" id="waktu_selesai_datang" class="form-control form-control-sm" value="{{ old('waktu_selesai_datang', '09:00') }}">
+                                    </div>
+                                </div>
+                                <div class="form-text mt-2" style="font-size: 0.75rem;">
+                                    Scan melewati batas selesai otomatis dicatat dengan keterangan terlambat.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rentang Jam Pulang -->
+                        <div class="col-md-6" id="create_wrapper_jam_pulang">
+                            <div class="p-3 rounded-3 border bg-light h-100">
+                                <div class="fw-bold text-primary small mb-2 d-flex align-items-center gap-1.5">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                    <span>Rentang Jam Pulang (Format 24 Jam)</span>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label for="waktu_mulai_pulang" class="form-label small text-muted mb-1">Mulai Dibuka</label>
+                                        <input type="time" name="waktu_mulai_pulang" id="waktu_mulai_pulang" class="form-control form-control-sm" value="{{ old('waktu_mulai_pulang', '15:00') }}">
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="waktu_selesai_pulang" class="form-label small text-muted mb-1">Batas Selesai</label>
+                                        <input type="time" name="waktu_selesai_pulang" id="waktu_selesai_pulang" class="form-control form-control-sm" value="{{ old('waktu_selesai_pulang', '17:00') }}">
+                                    </div>
+                                </div>
+                                <div class="form-text mt-2" style="font-size: 0.75rem;">
+                                    Scan ke-2 pada QR yang sama saat jam pulang otomatis tercatat Hadir Pulang.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 mt-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="is_active" name="is_active" value="1" {{ old('is_active', '1') ? 'checked' : '' }}>
+                                <label class="form-check-label fw-semibold small text-dark" for="is_active">
+                                    Aktifkan Sesi Sekarang (Tampil di Sidebar &amp; Siap Scan Barcode)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-12 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <a href="{{ route('pengaturan-absensi.index') }}" class="btn btn-outline-secondary px-3 fw-semibold">
+                                <i class="bi bi-x-circle me-1"></i>Batal
+                            </a>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="submit" class="btn btn-success px-4 fw-bold shadow-sm" style="background-color: #046B26; border-color: #046B26;">
+                                    <i class="bi bi-save me-1"></i>Simpan Sesi Absensi
+                                </button>
+                                <button type="submit" name="open_qr_after" value="1" class="btn btn-dark px-4 fw-bold shadow-sm">
+                                    <i class="bi bi-qr-code me-1 text-warning"></i>Simpan &amp; Tampilkan Layar QR
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modeSelect = document.getElementById('jenis_absen');
+    const wrapDatang = document.getElementById('create_wrapper_jam_datang');
+    const wrapPulang = document.getElementById('create_wrapper_jam_pulang');
+    const labelDatang = document.getElementById('create_label_datang');
+
+    function syncTimeMode() {
+        const mode = modeSelect.value;
+        if (mode === 'datang_pulang') {
+            wrapDatang.classList.remove('d-none', 'col-md-12');
+            wrapDatang.classList.add('col-md-6');
+            wrapPulang.classList.remove('d-none', 'col-md-12');
+            wrapPulang.classList.add('col-md-6');
+            labelDatang.textContent = 'Rentang Jam Datang (Format 24 Jam)';
+        } else if (mode === 'pulang') {
+            wrapDatang.classList.add('d-none');
+            wrapPulang.classList.remove('d-none', 'col-md-6');
+            wrapPulang.classList.add('col-md-12');
+        } else {
+            wrapDatang.classList.remove('d-none', 'col-md-6');
+            wrapDatang.classList.add('col-md-12');
+            wrapPulang.classList.add('d-none');
+            labelDatang.textContent = mode === 'rapat' ? 'Rentang Jam Rapat (Format 24 Jam)' : 'Rentang Jam Datang (Format 24 Jam)';
+        }
+    }
+
+    modeSelect.addEventListener('change', syncTimeMode);
+    syncTimeMode();
+});
+</script>
+@endpush

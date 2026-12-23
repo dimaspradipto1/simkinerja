@@ -374,7 +374,12 @@
                              <i class="bi bi-chevron-down dropdown-chevron"></i></a>
                         <ul class="dropdown-menu" aria-labelledby="kelolaPresensiDropdown">
                             <li>
-                                <a class="dropdown-item {{ request()->routeIs('pengaturan-absensi.*') ? 'active' : '' }}" href="{{ route('pengaturan-absensi.index') }}">
+                                <a class="dropdown-item {{ request()->routeIs('pengaturan-absensi.create') ? 'active' : '' }}" href="{{ route('pengaturan-absensi.create') }}">
+                                    <span>Buat Sesi Absensi</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item {{ request()->routeIs('pengaturan-absensi.index') ? 'active' : '' }}" href="{{ route('pengaturan-absensi.index') }}">
                                     <span>Status Sesi Absensi</span>
                                 </a>
                             </li>
