@@ -34,8 +34,9 @@ class UniversalPresensiController extends Controller
             return [
                 'id' => $s->id,
                 'nama_sesi' => $s->nama_sesi,
-                'jenis_absen' => $s->jenis_absen ?: 'datang',
+                'jenis_absen' => $s->jenis_absen ?: 'datang_pulang',
                 'jenis_absen_label' => match ($s->jenis_absen) {
+                    'datang_pulang' => 'Datang & Pulang (1 QR)',
                     'pulang' => 'Absen Pulang',
                     'rapat' => 'Absen Rapat (1 kali)',
                     default => 'Absen Datang',
@@ -92,9 +93,9 @@ class UniversalPresensiController extends Controller
             abort(401, 'Silakan login terlebih dahulu.');
         }
 
-        $sessionType = in_array($sesi->jenis_absen, ['datang', 'pulang', 'rapat'], true)
+        $sessionType = in_array($sesi->jenis_absen, ['datang_pulang', 'datang', 'pulang', 'rapat'], true)
             ? $sesi->jenis_absen
-            : 'datang';
+            : 'datang_pulang';
 
         if ($sessionType === 'rapat' && !$this->isEligibleForSession($sesi, (int) $authUser->id)) {
             $msg = 'Anda tidak terdaftar sebagai anggota pada SK Kepanitiaan yang terkait dengan rapat ini.';
@@ -105,8 +106,9 @@ class UniversalPresensiController extends Controller
             return redirect()->route('kepanitiaan.index');
         }
 
-        $currentTime = now()->format('H:i');
-        $currentDateTime = now()->format('Y-m-d H:i:s');
+        $now = now();
+        $currentTime = $now->format('H:i');
+        $todayStr = $now->toDateString();
 
         $presensi = KepanitiaanPresensi::firstOrNew([
             'kepanitiaan_sesi_absensi_id' => $sesi->id,
@@ -117,8 +119,76 @@ class UniversalPresensiController extends Controller
             ? route('presensi.sesi.show', $sesi->id)
             : route('kepanitiaan.index');
 
-        if ($sessionType === 'datang' || $sessionType === 'rapat') {
-            if (!empty($presensi->hadir_datang) && (string)$presensi->hadir_datang === 'Hadir') {
+        $alreadyDatang = !empty($presensi->hadir_datang) && (string) $presensi->hadir_datang === 'Hadir';
+        $alreadyPulang = !empty($presensi->hadir_pulang) && (string) $presensi->hadir_pulang === 'Hadir';
+
+        $parseWindowTime = function (?string $timeVal) use ($todayStr): ?\Carbon\Carbon {
+            if (empty($timeVal)) {
+                return null;
+            }
+            try {
+                return \Carbon\Carbon::parse($todayStr . ' ' . substr(trim($timeVal), 0, 5));
+            } catch (\Throwable $e) {
+                return null;
+            }
+        };
+
+        $modeRecorded = 'datang';
+
+        if ($sessionType === 'datang_pulang') {
+            // Smart Single QR: Scan 1 = Datang, Scan 2 = Pulang
+            if ($alreadyDatang && $alreadyPulang) {
+                $msg = 'Kehadiran Anda untuk "' . $sesi->nama_sesi . '" sudah lengkap (Datang: ' . ($presensi->waktu_datang ?? '-') . ' WIB, Pulang: ' . ($presensi->waktu_pulang ?? '-') . ' WIB).';
+                if ($isAjax) {
+                    return response()->json(['success' => false, 'message' => $msg]);
+                }
+                Alert::info('Sudah Lengkap', $msg);
+                return redirect($targetRedirect);
+            }
+
+            if (!$alreadyDatang) {
+                $mulaiDatang = $parseWindowTime($sesi->waktu_mulai_datang);
+                $selesaiDatang = $parseWindowTime($sesi->waktu_selesai_datang);
+
+                if ($mulaiDatang && $now->lt($mulaiDatang)) {
+                    $msg = 'Absensi Datang untuk "' . $sesi->nama_sesi . '" baru dibuka pukul ' . $mulaiDatang->format('H:i') . ' WIB.';
+                    if ($isAjax) {
+                        return response()->json(['success' => false, 'message' => $msg], 400);
+                    }
+                    Alert::warning('Belum Dibuka', $msg);
+                    return redirect($targetRedirect);
+                }
+
+                $presensi->hadir_datang = 'Hadir';
+                $presensi->waktu_datang = $currentTime;
+                $modeRecorded = 'datang';
+
+                if ($selesaiDatang && $now->gt($selesaiDatang)) {
+                    $lateMinutes = (int) $selesaiDatang->diffInMinutes($now);
+                    $presensi->catatan_hadir_datang = 'Terlambat ' . $lateMinutes . ' menit (batas ' . $selesaiDatang->format('H:i') . ' WIB)';
+                    $msg = 'Absensi Datang untuk "' . $sesi->nama_sesi . '" tercatat pada pukul ' . $currentTime . ' WIB (Terlambat ' . $lateMinutes . ' menit).';
+                } else {
+                    $msg = 'Absensi Datang untuk "' . $sesi->nama_sesi . '" berhasil dicatat pada pukul ' . $currentTime . ' WIB.';
+                }
+            } else {
+                // Sudah absen datang -> proses absen pulang
+                $mulaiPulang = $parseWindowTime($sesi->waktu_mulai_pulang);
+                if ($mulaiPulang && $now->lt($mulaiPulang)) {
+                    $msg = 'Anda sudah absen datang (' . ($presensi->waktu_datang ?? '-') . ' WIB). Absensi Pulang baru dibuka pukul ' . $mulaiPulang->format('H:i') . ' WIB.';
+                    if ($isAjax) {
+                        return response()->json(['success' => false, 'message' => $msg], 400);
+                    }
+                    Alert::info('Belum Waktunya Pulang', $msg);
+                    return redirect($targetRedirect);
+                }
+
+                $presensi->hadir_pulang = 'Hadir';
+                $presensi->waktu_pulang = $currentTime;
+                $modeRecorded = 'pulang';
+                $msg = 'Absensi Pulang untuk "' . $sesi->nama_sesi . '" berhasil dicatat pada pukul ' . $currentTime . ' WIB. Kehadiran Anda telah lengkap!';
+            }
+        } elseif ($sessionType === 'datang' || $sessionType === 'rapat') {
+            if ($alreadyDatang) {
                 $label = $sessionType === 'rapat' ? 'rapat' : 'datang';
                 $msg = 'Anda sudah melakukan absensi ' . $label . ' sebelumnya pada jam ' . ($presensi->waktu_datang ?? '-') . ' WIB.';
                 if ($isAjax) {
@@ -128,12 +198,30 @@ class UniversalPresensiController extends Controller
                 return redirect($targetRedirect);
             }
 
+            $mulaiDatang = $parseWindowTime($sesi->waktu_mulai_datang);
+            $selesaiDatang = $parseWindowTime($sesi->waktu_selesai_datang);
+            if ($mulaiDatang && $now->lt($mulaiDatang)) {
+                $msg = 'Absensi untuk "' . $sesi->nama_sesi . '" baru dibuka pukul ' . $mulaiDatang->format('H:i') . ' WIB.';
+                if ($isAjax) {
+                    return response()->json(['success' => false, 'message' => $msg], 400);
+                }
+                Alert::warning('Belum Dibuka', $msg);
+                return redirect($targetRedirect);
+            }
+
             $presensi->hadir_datang = 'Hadir';
             $presensi->waktu_datang = $currentTime;
             $label = $sessionType === 'rapat' ? 'Rapat' : 'Datang';
-            $msg = 'Absensi ' . $label . ' untuk "' . $sesi->nama_sesi . '" berhasil dicatat otomatis pada pukul ' . $currentTime . ' WIB.';
+
+            if ($selesaiDatang && $now->gt($selesaiDatang)) {
+                $lateMinutes = (int) $selesaiDatang->diffInMinutes($now);
+                $presensi->catatan_hadir_datang = 'Terlambat ' . $lateMinutes . ' menit (batas ' . $selesaiDatang->format('H:i') . ' WIB)';
+                $msg = 'Absensi ' . $label . ' untuk "' . $sesi->nama_sesi . '" tercatat pada pukul ' . $currentTime . ' WIB (Terlambat ' . $lateMinutes . ' menit).';
+            } else {
+                $msg = 'Absensi ' . $label . ' untuk "' . $sesi->nama_sesi . '" berhasil dicatat otomatis pada pukul ' . $currentTime . ' WIB.';
+            }
         } else {
-            if (!empty($presensi->hadir_pulang) && (string)$presensi->hadir_pulang === 'Hadir') {
+            if ($alreadyPulang) {
                 $msg = 'Anda sudah melakukan absensi pulang sebelumnya pada jam ' . ($presensi->waktu_pulang ?? '-') . ' WIB.';
                 if ($isAjax) {
                     return response()->json(['success' => false, 'message' => $msg]);
@@ -142,8 +230,19 @@ class UniversalPresensiController extends Controller
                 return redirect($targetRedirect);
             }
 
+            $mulaiPulang = $parseWindowTime($sesi->waktu_mulai_pulang);
+            if ($mulaiPulang && $now->lt($mulaiPulang)) {
+                $msg = 'Absensi Pulang untuk "' . $sesi->nama_sesi . '" baru dibuka pukul ' . $mulaiPulang->format('H:i') . ' WIB.';
+                if ($isAjax) {
+                    return response()->json(['success' => false, 'message' => $msg], 400);
+                }
+                Alert::warning('Belum Dibuka', $msg);
+                return redirect($targetRedirect);
+            }
+
             $presensi->hadir_pulang = 'Hadir';
             $presensi->waktu_pulang = $currentTime;
+            $modeRecorded = 'pulang';
             $msg = 'Absensi Pulang untuk "' . $sesi->nama_sesi . '" berhasil dicatat otomatis pada pukul ' . $currentTime . ' WIB.';
         }
 
@@ -155,6 +254,7 @@ class UniversalPresensiController extends Controller
                 'message' => $msg,
                 'user' => $authUser->name,
                 'sesi' => $sesi->nama_sesi,
+                'mode' => $modeRecorded,
                 'waktu' => $currentTime,
             ]);
         }
@@ -193,6 +293,19 @@ class UniversalPresensiController extends Controller
     }
 
     /**
+     * Tampilkan layar QR Code Fullscreen (Mode Proyektor / Meja Registrasi Panitia).
+     */
+    public function qrDisplay($id)
+    {
+        $sesi = KepanitiaanSesiAbsensi::with(['kepanitiaan', 'presensis'])->findOrFail($id);
+        $scanUrl = route('presensi.scan-proses', ['token' => $sesi->token]);
+        $hadirDatangCount = $sesi->presensis->where('hadir_datang', 'Hadir')->count();
+        $hadirPulangCount = $sesi->presensis->where('hadir_pulang', 'Hadir')->count();
+
+        return view('pages.presensi.qr-display', compact('sesi', 'scanUrl', 'hadirDatangCount', 'hadirPulangCount'));
+    }
+
+    /**
      * Tambah sesi presensi baru pada suatu kepanitiaan.
      */
     public function storeSesi(Request $request, $kepanitiaanId)
@@ -200,8 +313,15 @@ class UniversalPresensiController extends Controller
         $authUser = Auth::user();
         $kepanitiaan = Kepanitiaan::findOrFail($kepanitiaanId);
 
-        // Check ownership or admin
-        if (!$authUser || (!$authUser->isAdmin() && !$authUser->isSuperAdmin() && $kepanitiaan->user_id !== $authUser->id)) {
+        // Check ownership, admin, or leadership
+        $canManage = $authUser && (
+            $authUser->isAdmin()
+            || $authUser->isSuperAdmin()
+            || $authUser->isPimpinanRektorat()
+            || $authUser->isPimpinanUnit()
+            || $kepanitiaan->user_id === $authUser->id
+        );
+        if (!$canManage) {
             if ($request->ajax()) {
                 return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
             }
@@ -211,18 +331,18 @@ class UniversalPresensiController extends Controller
 
         $validated = $request->validate([
             'nama_sesi' => 'required|string|max:255',
-            'jenis_absen' => 'required|in:datang,pulang,rapat',
+            'jenis_absen' => 'required|in:datang_pulang,datang,pulang,rapat',
             'tanggal' => 'nullable|date',
-            'waktu_mulai_datang' => 'nullable|string',
-            'waktu_selesai_datang' => 'nullable|string',
-            'waktu_mulai_pulang' => 'nullable|string',
-            'waktu_selesai_pulang' => 'nullable|string',
+            'waktu_mulai_datang' => 'nullable|string|max:10',
+            'waktu_selesai_datang' => 'nullable|string|max:10',
+            'waktu_mulai_pulang' => 'nullable|string|max:10',
+            'waktu_selesai_pulang' => 'nullable|string|max:10',
             'is_active' => 'nullable|boolean',
         ]);
 
         $validated['kepanitiaan_id'] = $kepanitiaan->id;
         $validated['token'] = Str::random(24);
-        $validated['is_active'] = $request->has('is_active') ? (bool)$request->is_active : true;
+        $validated['is_active'] = $request->has('is_active') ? (bool) $request->is_active : true;
 
         $sesi = KepanitiaanSesiAbsensi::create($validated);
 
@@ -246,7 +366,14 @@ class UniversalPresensiController extends Controller
         $authUser = Auth::user();
         $sesi = KepanitiaanSesiAbsensi::findOrFail($id);
 
-        if (!$authUser || (!$authUser->isAdmin() && !$authUser->isSuperAdmin() && $sesi->kepanitiaan?->user_id !== $authUser->id)) {
+        $canManage = $authUser && (
+            $authUser->isAdmin()
+            || $authUser->isSuperAdmin()
+            || $authUser->isPimpinanRektorat()
+            || $authUser->isPimpinanUnit()
+            || $sesi->kepanitiaan?->user_id === $authUser->id
+        );
+        if (!$canManage) {
             if ($request->ajax()) {
                 return response()->json(['success' => false, 'message' => 'Akses ditolak.'], 403);
             }
@@ -256,14 +383,18 @@ class UniversalPresensiController extends Controller
 
         $validated = $request->validate([
             'nama_sesi' => 'required|string|max:255',
-            'jenis_absen' => 'required|in:datang,pulang,rapat',
+            'jenis_absen' => 'required|in:datang_pulang,datang,pulang,rapat',
             'tanggal' => 'nullable|date',
-            'waktu_mulai_datang' => 'nullable|string',
-            'waktu_selesai_datang' => 'nullable|string',
-            'waktu_mulai_pulang' => 'nullable|string',
-            'waktu_selesai_pulang' => 'nullable|string',
+            'waktu_mulai_datang' => 'nullable|string|max:10',
+            'waktu_selesai_datang' => 'nullable|string|max:10',
+            'waktu_mulai_pulang' => 'nullable|string|max:10',
+            'waktu_selesai_pulang' => 'nullable|string|max:10',
             'is_active' => 'nullable|boolean',
         ]);
+
+        if ($request->has('is_active')) {
+            $validated['is_active'] = (bool) $request->is_active;
+        }
 
         $sesi->update($validated);
 

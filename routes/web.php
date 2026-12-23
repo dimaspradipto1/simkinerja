@@ -278,6 +278,7 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
 
     // Universal Presensi Kepanitiaan (Dynamic Attendance Engine)
     Route::get('presensi/scan-proses/{token}', [\App\Http\Controllers\UniversalPresensiController::class, 'scanProses'])->name('presensi.scan-proses');
+    Route::get('presensi/sesi/{id}/qr-display', [\App\Http\Controllers\UniversalPresensiController::class, 'qrDisplay'])->name('presensi.sesi.qr-display');
     Route::get('presensi/sesi/{id}', [\App\Http\Controllers\UniversalPresensiController::class, 'showSesi'])->name('presensi.sesi.show');
     Route::get('presensi/sesi/{id}/data', [\App\Http\Controllers\UniversalPresensiController::class, 'getSesiData'])->name('presensi.sesi.data');
     Route::post('presensi/sesi/{id}/manual', [\App\Http\Controllers\UniversalPresensiController::class, 'storeManualPresensi'])->name('presensi.sesi.manual');

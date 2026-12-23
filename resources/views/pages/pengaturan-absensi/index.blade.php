@@ -77,10 +77,16 @@
                     </button>
                 </div>
 
-                <!-- Quick Search -->
-                <div class="position-relative" style="min-width: 250px;">
-                    <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
-                    <input type="text" id="input-search-sesi" class="form-control form-control-sm rounded-pill ps-5 py-1.5 shadow-none" placeholder="Cari nama sesi atau kepanitiaan..." style="background-color: #f8fafc; border: 1px solid #e2e8f0; font-size: 0.86rem;">
+                <!-- Quick Search & Tombol Buat Sesi Custom -->
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="position-relative" style="min-width: 240px;">
+                        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                        <input type="text" id="input-search-sesi" class="form-control form-control-sm rounded-pill ps-5 py-1.5 shadow-none" placeholder="Cari nama sesi atau kepanitiaan..." style="background-color: #f8fafc; border: 1px solid #e2e8f0; font-size: 0.86rem;">
+                    </div>
+                    <button type="button" id="btnOpenCreateSesiCustom" class="btn btn-sm btn-success fw-bold rounded-pill px-3 py-1.5 shadow-sm d-inline-flex align-items-center gap-1.5" style="background-color: #046B26; border-color: #046B26;">
+                        <i class="bi bi-plus-circle-fill"></i>
+                        <span>Buat Sesi Absensi Custom</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -148,8 +154,16 @@
                                                 @endif
                                                 <div>
                                                     <div class="fw-bold text-dark" style="font-size: 0.94rem;">{{ $sesi->nama_sesi }}</div>
-                                                    <small class="text-muted d-inline-flex align-items-center gap-1 mt-0.5" style="font-size: 0.76rem;">
-                                                        <span class="badge bg-light text-secondary border px-1.5 py-0.5 rounded">Sesi #{{ $sesi->id }}</span>
+                                                    @php
+                                                        $modeBadge = match($sesi->jenis_absen) {
+                                                            'datang_pulang' => ['1 QR Datang & Pulang', 'bg-success-subtle text-success border-success-subtle'],
+                                                            'rapat' => ['Rapat (1x Scan)', 'bg-info-subtle text-info border-info-subtle'],
+                                                            'pulang' => ['Khusus Pulang', 'bg-primary-subtle text-primary border-primary-subtle'],
+                                                            default => ['Khusus Datang', 'bg-light text-secondary border'],
+                                                        };
+                                                    @endphp
+                                                    <small class="text-muted d-inline-flex align-items-center gap-1 mt-0.5" style="font-size: 0.74rem;">
+                                                        <span class="badge border px-1.5 py-0.5 rounded {{ $modeBadge[1] }}">{{ $modeBadge[0] }}</span>
                                                     </small>
                                                 </div>
                                             </div>
@@ -159,9 +173,19 @@
                                                 <i class="bi bi-calendar3 text-primary" style="margin-right: 5px;"></i>
                                                 {{ $sesi->tanggal ? date('d M Y', strtotime($sesi->tanggal)) : 'Tanggal Berlangsung' }}
                                             </div>
-                                            <div class="text-muted small mt-0.5" style="font-size: 0.76rem;">
-                                                <i class="bi bi-clock text-secondary" style="margin-right: 4px;"></i>
-                                                {{ $sesi->jam_mulai ? date('H:i', strtotime($sesi->jam_mulai)) : '00:00' }} - {{ $sesi->jam_selesai ? date('H:i', strtotime($sesi->jam_selesai)) : 'Selesai' }}
+                                            <div class="text-muted small mt-0.5 font-monospace" style="font-size: 0.74rem;">
+                                                @if($sesi->jenis_absen !== 'pulang')
+                                                    <div>
+                                                        <span class="text-success fw-semibold">{{ $sesi->jenis_absen === 'rapat' ? 'Hadir:' : 'Datang:' }}</span>
+                                                        {{ $sesi->waktu_mulai_datang ? substr($sesi->waktu_mulai_datang, 0, 5) : '00:00' }}&ndash;{{ $sesi->waktu_selesai_datang ? substr($sesi->waktu_selesai_datang, 0, 5) : '23:59' }}
+                                                    </div>
+                                                @endif
+                                                @if(in_array($sesi->jenis_absen, ['datang_pulang', 'pulang'], true))
+                                                    <div>
+                                                        <span class="text-primary fw-semibold">Pulang:</span>
+                                                        {{ $sesi->waktu_mulai_pulang ? substr($sesi->waktu_mulai_pulang, 0, 5) : '00:00' }}&ndash;{{ $sesi->waktu_selesai_pulang ? substr($sesi->waktu_selesai_pulang, 0, 5) : '23:59' }}
+                                                    </div>
+                                                @endif
                                             </div>
                                         </td>
                                         <td class="text-center">
@@ -201,6 +225,34 @@
                                                     <i class="bi bi-box-arrow-up-right" style="margin-right: 5px;"></i>
                                                     <span>Buka</span>
                                                 </a>
+
+                                                <!-- Tombol Layar QR Fullscreen (Proyektor / Cetak Poster) -->
+                                                <a href="{{ route('presensi.sesi.qr-display', $sesi->id) }}"
+                                                   target="_blank"
+                                                   rel="noopener"
+                                                   class="btn btn-sm btn-success text-white rounded-circle shadow-sm d-inline-flex align-items-center justify-content-center"
+                                                   style="width: 32px; height: 32px; min-width: 32px; background-color: #046B26; border-color: #046B26;"
+                                                   title="Tampilkan Layar QR Fullscreen / Cetak Poster">
+                                                    <i class="bi bi-display fs-6"></i>
+                                                </a>
+
+                                                <!-- Tombol Edit Sesi Custom -->
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-warning text-dark rounded-circle shadow-sm btn-edit-sesi-custom d-inline-flex align-items-center justify-content-center"
+                                                        style="width: 32px; height: 32px; min-width: 32px;"
+                                                        data-id="{{ $sesi->id }}"
+                                                        data-kepanitiaan-id="{{ $kepanitiaan->id }}"
+                                                        data-nama="{{ $sesi->nama_sesi }}"
+                                                        data-jenis="{{ $sesi->jenis_absen ?: 'datang_pulang' }}"
+                                                        data-tanggal="{{ $sesi->tanggal ? \Carbon\Carbon::parse($sesi->tanggal)->format('Y-m-d') : '' }}"
+                                                        data-wmd="{{ $sesi->waktu_mulai_datang ? substr($sesi->waktu_mulai_datang, 0, 5) : '' }}"
+                                                        data-wsd="{{ $sesi->waktu_selesai_datang ? substr($sesi->waktu_selesai_datang, 0, 5) : '' }}"
+                                                        data-wmp="{{ $sesi->waktu_mulai_pulang ? substr($sesi->waktu_mulai_pulang, 0, 5) : '' }}"
+                                                        data-wsp="{{ $sesi->waktu_selesai_pulang ? substr($sesi->waktu_selesai_pulang, 0, 5) : '' }}"
+                                                        data-active="{{ $sesi->is_active ? '1' : '0' }}"
+                                                        title="Edit Nama Sesi & Jam Datang/Pulang">
+                                                    <i class="bi bi-pencil-fill fs-6"></i>
+                                                </button>
 
                                                 <!-- Tombol Barcode QR Modal -->
                                                 <button type="button" 
@@ -256,6 +308,115 @@
         <p class="mb-0 text-muted small">Coba ubah pilihan filter di atas atau cari dengan kata kunci lain.</p>
     </div>
 </section>
+
+<!-- Modal Buat / Edit Sesi Absensi Custom -->
+<div class="modal fade" id="modalSesiCustom" tabindex="-1" aria-labelledby="modalSesiCustomLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px; overflow: hidden;">
+            <form id="formSesiCustom" method="POST">
+                @csrf
+                <input type="hidden" id="sesi_custom_id" value="">
+                <div class="modal-header text-white px-4 py-3" style="background: linear-gradient(135deg, #046B26 0%, #15432D 100%);">
+                    <h5 class="modal-title fw-bold fs-6 d-flex align-items-center gap-2" id="modalSesiCustomLabel">
+                        <i class="bi bi-qr-code-scan"></i>
+                        <span>Buat Sesi Absensi Kepanitiaan Custom</span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-12" id="wrapper_select_kepanitiaan">
+                            <label class="form-label fw-bold text-dark small mb-1">Pilih Kepanitiaan <span class="text-danger">*</span></label>
+                            <select id="sc_kepanitiaan_id" class="form-select form-select-sm" required>
+                                <option value="">-- Pilih Kegiatan Kepanitiaan --</option>
+                                @foreach(($allKepanitiaans ?? collect()) as $kp)
+                                    <option value="{{ $kp->id }}">{{ $kp->uraian_tugas }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="col-md-7">
+                            <label class="form-label fw-bold text-dark small mb-1">Nama Sesi Absensi (Custom) <span class="text-danger">*</span></label>
+                            <input type="text" name="nama_sesi" id="sc_nama_sesi" class="form-control form-control-sm" placeholder="Contoh: Gladi Bersih Hari 1 / Pelaksanaan Hari H" required>
+                        </div>
+
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold text-dark small mb-1">Tanggal Pelaksanaan <span class="text-danger">*</span></label>
+                            <input type="date" name="tanggal" id="sc_tanggal" class="form-control form-control-sm" value="{{ date('Y-m-d') }}" required>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold text-dark small mb-1">Mode Scan Barcode <span class="text-danger">*</span></label>
+                            <select name="jenis_absen" id="sc_jenis_absen" class="form-select form-select-sm" required>
+                                <option value="datang_pulang">Datang &amp; Pulang (1 QR Pintar — Scan 1 Datang, Scan 2 Pulang)</option>
+                                <option value="rapat">Sekali Hadir / Rapat (1x Scan Saja)</option>
+                                <option value="datang">Khusus Absen Datang Saja</option>
+                                <option value="pulang">Khusus Absen Pulang Saja</option>
+                            </select>
+                        </div>
+
+                        <!-- Rentang Jam Datang -->
+                        <div class="col-md-6" id="wrapper_jam_datang">
+                            <div class="p-3 rounded-3 border bg-light h-100">
+                                <div class="fw-bold text-success small mb-2 d-flex align-items-center gap-1">
+                                    <i class="bi bi-box-arrow-in-right"></i>
+                                    <span id="label_group_datang">Rentang Jam Datang (24 Jam)</span>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label class="form-label small text-muted mb-1">Mulai</label>
+                                        <input type="time" name="waktu_mulai_datang" id="sc_wmd" class="form-control form-control-sm" value="07:00">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small text-muted mb-1">Batas Selesai</label>
+                                        <input type="time" name="waktu_selesai_datang" id="sc_wsd" class="form-control form-control-sm" value="09:00">
+                                    </div>
+                                </div>
+                                <div class="form-text mt-1.5" style="font-size: 0.72rem;">Scan melewati batas selesai otomatis ditandai terlambat.</div>
+                            </div>
+                        </div>
+
+                        <!-- Rentang Jam Pulang -->
+                        <div class="col-md-6" id="wrapper_jam_pulang">
+                            <div class="p-3 rounded-3 border bg-light h-100">
+                                <div class="fw-bold text-primary small mb-2 d-flex align-items-center gap-1">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                    <span>Rentang Jam Pulang (24 Jam)</span>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label class="form-label small text-muted mb-1">Mulai Dibuka</label>
+                                        <input type="time" name="waktu_mulai_pulang" id="sc_wmp" class="form-control form-control-sm" value="15:00">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small text-muted mb-1">Batas Selesai</label>
+                                        <input type="time" name="waktu_selesai_pulang" id="sc_wsp" class="form-control form-control-sm" value="17:00">
+                                    </div>
+                                </div>
+                                <div class="form-text mt-1.5" style="font-size: 0.72rem;">Scan ke-2 pada QR yang sama otomatis tercatat Pulang.</div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="sc_is_active" name="is_active" value="1" checked>
+                                <label class="form-check-label fw-semibold small text-dark" for="sc_is_active">
+                                    Aktifkan Sesi Sekarang (Tampil di Sidebar &amp; Siap Scan Barcode)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light px-4 py-3 d-flex justify-content-between">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" id="btnSubmitSesiCustom" class="btn btn-sm btn-success fw-bold px-3.5" style="background-color: #046B26; border-color: #046B26;">
+                        <i class="bi bi-save me-1"></i>Simpan &amp; Buat QR
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
 
 @endsection
@@ -522,6 +683,136 @@ $(document).ready(function() {
                             text: xhr.responseJSON?.message || 'Terjadi kesalahan sistem saat menghapus sesi presensi.',
                         });
                     }
+                });
+            }
+        });
+    });
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Modal Buat / Edit Sesi Absensi Custom
+    // ─────────────────────────────────────────────────────────────────────────
+    function toggleCustomSesiTimeBoxes(mode) {
+        if (mode === 'datang_pulang') {
+            $('#wrapper_jam_datang').removeClass('d-none').removeClass('col-md-12').addClass('col-md-6');
+            $('#wrapper_jam_pulang').removeClass('d-none').removeClass('col-md-12').addClass('col-md-6');
+            $('#label_group_datang').text('Rentang Jam Datang (24 Jam)');
+        } else if (mode === 'pulang') {
+            $('#wrapper_jam_datang').addClass('d-none');
+            $('#wrapper_jam_pulang').removeClass('d-none').removeClass('col-md-6').addClass('col-md-12');
+        } else {
+            $('#wrapper_jam_datang').removeClass('d-none').removeClass('col-md-6').addClass('col-md-12');
+            $('#wrapper_jam_pulang').addClass('d-none');
+            $('#label_group_datang').text(mode === 'rapat' ? 'Rentang Jam Rapat (24 Jam)' : 'Rentang Jam Datang (24 Jam)');
+        }
+    }
+
+    $('#sc_jenis_absen').on('change', function() {
+        toggleCustomSesiTimeBoxes($(this).val());
+    });
+
+    function setTimeFieldVal(selector, val) {
+        const el = document.querySelector(selector);
+        if (!el) return;
+        if (el._flatpickr) {
+            el._flatpickr.setDate(val || '', false, 'H:i');
+        } else {
+            el.value = val || '';
+        }
+    }
+
+    $('#btnOpenCreateSesiCustom').on('click', function() {
+        $('#sesi_custom_id').val('');
+        $('#modalSesiCustomLabel span').text('Buat Sesi Absensi Kepanitiaan Custom');
+        $('#btnSubmitSesiCustom').html('<i class="bi bi-save me-1"></i>Simpan &amp; Buat QR');
+        $('#wrapper_select_kepanitiaan').removeClass('d-none');
+        $('#sc_kepanitiaan_id').prop('required', true).val('');
+        $('#sc_nama_sesi').val('');
+        $('#sc_tanggal').val('{{ date("Y-m-d") }}');
+        $('#sc_jenis_absen').val('datang_pulang');
+        setTimeFieldVal('#sc_wmd', '07:00');
+        setTimeFieldVal('#sc_wsd', '09:00');
+        setTimeFieldVal('#sc_wmp', '15:00');
+        setTimeFieldVal('#sc_wsp', '17:00');
+        $('#sc_is_active').prop('checked', true);
+        toggleCustomSesiTimeBoxes('datang_pulang');
+
+        const modalEl = document.getElementById('modalSesiCustom');
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    });
+
+    $(document).on('click', '.btn-edit-sesi-custom', function() {
+        const btn = $(this);
+        const mode = btn.data('jenis') || 'datang_pulang';
+        $('#sesi_custom_id').val(btn.data('id'));
+        $('#modalSesiCustomLabel span').text('Edit Sesi Absensi Custom');
+        $('#btnSubmitSesiCustom').html('<i class="bi bi-check2-circle me-1"></i>Perbarui Sesi');
+        $('#wrapper_select_kepanitiaan').addClass('d-none');
+        $('#sc_kepanitiaan_id').prop('required', false).val(btn.data('kepanitiaan-id'));
+        $('#sc_nama_sesi').val(btn.data('nama'));
+        $('#sc_tanggal').val(btn.data('tanggal') || '{{ date("Y-m-d") }}');
+        $('#sc_jenis_absen').val(mode);
+        setTimeFieldVal('#sc_wmd', btn.data('wmd') || '');
+        setTimeFieldVal('#sc_wsd', btn.data('wsd') || '');
+        setTimeFieldVal('#sc_wmp', btn.data('wmp') || '');
+        setTimeFieldVal('#sc_wsp', btn.data('wsp') || '');
+        $('#sc_is_active').prop('checked', String(btn.data('active')) === '1');
+        toggleCustomSesiTimeBoxes(mode);
+
+        const modalEl = document.getElementById('modalSesiCustom');
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    });
+
+    $('#formSesiCustom').on('submit', function(e) {
+        e.preventDefault();
+        const sesiId = $('#sesi_custom_id').val();
+        const kepId = $('#sc_kepanitiaan_id').val();
+
+        if (!sesiId && !kepId) {
+            Swal.fire({ icon: 'warning', title: 'Pilih Kepanitiaan', text: 'Silakan pilih kegiatan kepanitiaan terlebih dahulu.' });
+            return;
+        }
+
+        const url = sesiId
+            ? `{{ url('presensi/sesi') }}/${sesiId}`
+            : `{{ url('kepanitiaan') }}/${kepId}/sesi`;
+
+        const payload = {
+            _token: '{{ csrf_token() }}',
+            nama_sesi: $('#sc_nama_sesi').val(),
+            jenis_absen: $('#sc_jenis_absen').val(),
+            tanggal: $('#sc_tanggal').val(),
+            waktu_mulai_datang: $('#sc_wmd').val(),
+            waktu_selesai_datang: $('#sc_wsd').val(),
+            waktu_mulai_pulang: $('#sc_wmp').val(),
+            waktu_selesai_pulang: $('#sc_wsp').val(),
+            is_active: $('#sc_is_active').is(':checked') ? 1 : 0,
+        };
+        if (sesiId) {
+            payload._method = 'PUT';
+        }
+
+        const submitBtn = $('#btnSubmitSesiCustom');
+        submitBtn.prop('disabled', true);
+
+        $.ajax({
+            url: url,
+            type: 'POST',
+            data: payload,
+            success: function(res) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: res.message || 'Sesi absensi berhasil disimpan.',
+                    timer: 1600,
+                    showConfirmButton: false
+                }).then(() => window.location.reload());
+            },
+            error: function(xhr) {
+                submitBtn.prop('disabled', false);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Menyimpan',
+                    text: xhr.responseJSON?.message || 'Periksa kembali isian form sesi absensi.'
                 });
             }
         });

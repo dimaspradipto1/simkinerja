@@ -40,10 +40,12 @@ class AbsensiSettingController extends Controller
         ->orderBy('id', 'desc')
         ->get();
 
+        $allKepanitiaans = Kepanitiaan::orderBy('id', 'desc')->get(['id', 'uraian_tugas', 'estimasi_tanggal_mulai']);
+
         [$activeCount, $totalCount] = $this->sessionCounts();
         $closedCount = $totalCount - $activeCount;
 
-        return view('pages.pengaturan-absensi.index', compact('kepanitiaans', 'activeCount', 'totalCount', 'closedCount'));
+        return view('pages.pengaturan-absensi.index', compact('kepanitiaans', 'allKepanitiaans', 'activeCount', 'totalCount', 'closedCount'));
     }
 
     /**
