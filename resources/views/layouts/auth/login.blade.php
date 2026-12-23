@@ -385,28 +385,10 @@
             </div>
 
             <!-- Main Row (Vertically Centered in 1 Page) -->
-            <div class="row align-items-center justify-content-between g-4 my-auto w-100 mx-0">
+            <div class="row align-items-center justify-content-center g-4 my-auto w-100 mx-0">
 
-                <!-- Left Column: Quote / Motto Card -->
-                <div class="col-lg-6 col-xl-5 d-none d-lg-block ps-0">
-                    <div class="hero-quote-card">
-                        <h2 class="hero-quote-title">Mewujudkan Profesionalisme &amp; Kinerja Staff Unggul</h2>
-                        <p class="hero-quote-desc">
-                            Sistem Informasi Manajemen Kinerja Terpadu untuk monitoring rencana kerja, pencatatan kegiatan harian,
-                            absensi kinerja, serta evaluasi akuntabilitas seluruh staff dan tenaga kependidikan Universitas Ibnu Sina.
-                        </p>
-                    </div>
-
-                    <!-- Indicator Pagination Dots -->
-                    <div class="hero-pagination">
-                        <span class="page-pill"></span>
-                        <span class="page-dot"></span>
-                        <span class="page-dot"></span>
-                    </div>
-                </div>
-
-                <!-- Right Column: Clean & Elegant Glassmorphism Card -->
-                <div class="col-12 col-md-9 col-lg-6 col-xl-5 mx-auto ms-lg-auto me-lg-0 pe-0">
+                <!-- Clean & Elegant Glassmorphism Card -->
+                <div class="col-12 col-md-9 col-lg-6 col-xl-5 mx-auto px-0">
                     <div class="glass-login-card">
 
                         <!-- Brand Pill Badge at the Top -->
