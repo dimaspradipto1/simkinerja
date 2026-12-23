@@ -156,10 +156,10 @@
                                                     <div class="fw-bold text-dark" style="font-size: 0.94rem;">{{ $sesi->nama_sesi }}</div>
                                                     @php
                                                         $modeBadge = match($sesi->jenis_absen) {
-                                                            'datang_pulang' => ['1 QR Datang & Pulang', 'bg-success-subtle text-success border-success-subtle'],
-                                                            'rapat' => ['Rapat (1x Scan)', 'bg-info-subtle text-info border-info-subtle'],
-                                                            'pulang' => ['Khusus Pulang', 'bg-primary-subtle text-primary border-primary-subtle'],
-                                                            default => ['Khusus Datang', 'bg-light text-secondary border'],
+                                                            'datang_pulang' => ['2 Kali Scan (Datang & Pulang)', 'bg-success-subtle text-success border-success-subtle'],
+                                                            'rapat' => ['1 Kali Scan (Sekali Absen)', 'bg-info-subtle text-info border-info-subtle'],
+                                                            'pulang' => ['Absen Pulang', 'bg-primary-subtle text-primary border-primary-subtle'],
+                                                            default => ['1 Kali Scan (Sekali Absen)', 'bg-light text-secondary border'],
                                                         };
                                                     @endphp
                                                     <small class="text-muted d-inline-flex align-items-center gap-1 mt-0.5" style="font-size: 0.74rem;">
@@ -348,10 +348,8 @@
                         <div class="col-md-12">
                             <label class="form-label fw-bold text-dark small mb-1">Mode Scan Barcode <span class="text-danger">*</span></label>
                             <select name="jenis_absen" id="sc_jenis_absen" class="form-select form-select-sm" required>
-                                <option value="datang_pulang">Datang &amp; Pulang (1 QR Pintar — Scan 1 Datang, Scan 2 Pulang)</option>
-                                <option value="rapat">Sekali Hadir / Rapat (1x Scan Saja)</option>
-                                <option value="datang">Khusus Absen Datang Saja</option>
-                                <option value="pulang">Khusus Absen Pulang Saja</option>
+                                <option value="datang_pulang">2 Kali Scan (Datang &amp; Pulang)</option>
+                                <option value="rapat">1 Kali Scan (Sekali Absen)</option>
                             </select>
                         </div>
 

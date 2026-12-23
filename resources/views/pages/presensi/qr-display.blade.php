@@ -62,10 +62,10 @@
 <body>
     @php
         $modeLabel = match($sesi->jenis_absen) {
-            'datang_pulang' => '1 QR Pintar: Datang & Pulang Otomatis',
-            'rapat' => 'Presensi Rapat (1x Scan)',
-            'pulang' => 'Presensi Pulang',
-            default => 'Presensi Datang',
+            'datang_pulang' => '2 Kali Scan (Datang & Pulang)',
+            'rapat' => '1 Kali Scan (Sekali Absen)',
+            'pulang' => 'Absen Pulang',
+            default => '1 Kali Scan (Sekali Absen)',
         };
     @endphp
 

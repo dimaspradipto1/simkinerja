@@ -88,16 +88,10 @@
                             </label>
                             <select name="jenis_absen" id="jenis_absen" class="form-select @error('jenis_absen') is-invalid @enderror" required>
                                 <option value="datang_pulang" {{ old('jenis_absen', 'datang_pulang') === 'datang_pulang' ? 'selected' : '' }}>
-                                    Datang &amp; Pulang (1 QR Pintar — Scan 1 Datang, Scan 2 Pulang Otomatis)
+                                    2 Kali Scan (Datang &amp; Pulang)
                                 </option>
                                 <option value="rapat" {{ old('jenis_absen') === 'rapat' ? 'selected' : '' }}>
-                                    Sekali Hadir / Rapat (1x Scan Saja)
-                                </option>
-                                <option value="datang" {{ old('jenis_absen') === 'datang' ? 'selected' : '' }}>
-                                    Khusus Absen Datang Saja
-                                </option>
-                                <option value="pulang" {{ old('jenis_absen') === 'pulang' ? 'selected' : '' }}>
-                                    Khusus Absen Pulang Saja
+                                    1 Kali Scan (Sekali Absen)
                                 </option>
                             </select>
                         </div>
