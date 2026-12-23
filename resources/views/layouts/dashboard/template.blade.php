@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="utf-8">
@@ -35,6 +35,33 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/2.3.4/css/dataTables.bootstrap5.css">
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+        .flatpickr-calendar {
+            z-index: 10060 !important;
+            border-radius: 10px !important;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14) !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+        .flatpickr-time input:hover,
+        .flatpickr-time .flatpickr-am-pm:hover,
+        .flatpickr-time input:focus,
+        .flatpickr-time .flatpickr-am-pm:focus {
+            background: #ecfdf5 !important;
+            color: #046B26 !important;
+        }
+        input.timepicker-24h {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23475569' viewBox='0 0 16 16'%3E%3Cpath d='M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z'/%3E%3Cpath d='M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 15px 15px;
+            padding-right: 2.25rem !important;
+            cursor: pointer;
+        }
+        input.timepicker-24h:disabled {
+            cursor: not-allowed;
+        }
+    </style>
 
 </head>
 
@@ -72,6 +99,71 @@
     <script src="https://cdn.datatables.net/2.3.4/js/dataTables.js"></script>
     <script src="https://cdn.datatables.net/2.3.4/js/dataTables.bootstrap5.js"></script>
     <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        // Universal 24-Hour Time Picker (Menggantikan input[type="time"] agar selalu 24 jam di semua browser/OS)
+        window.initTimePickers24h = function(root) {
+            if (typeof flatpickr === 'undefined') return;
+            var container = root || document;
+            var inputs = container.querySelectorAll('input[type="time"]:not([data-fp-24h])');
+            inputs.forEach(function(el) {
+                el.setAttribute('data-fp-24h', '1');
+                if (el.value && el.value.length > 5) {
+                    el.value = el.value.slice(0, 5);
+                }
+                el.setAttribute('type', 'text');
+                el.setAttribute('autocomplete', 'off');
+                if (!el.getAttribute('placeholder')) {
+                    el.setAttribute('placeholder', 'HH:MM');
+                }
+                el.classList.add('timepicker-24h');
+
+                if (el.disabled || el.readOnly) {
+                    return;
+                }
+
+                flatpickr(el, {
+                    enableTime: true,
+                    noCalendar: true,
+                    dateFormat: 'H:i',
+                    time_24hr: true,
+                    minuteIncrement: 1,
+                    allowInput: true,
+                    disableMobile: true,
+                    onChange: function() {
+                        el.dispatchEvent(new Event('input', { bubbles: true }));
+                        el.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                });
+            });
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            window.initTimePickers24h(document);
+
+            // Dukung modal dinamis & konten AJAX
+            document.addEventListener('shown.bs.modal', function(e) {
+                window.initTimePickers24h(e.target);
+            });
+
+            if (typeof MutationObserver !== 'undefined') {
+                var observer = new MutationObserver(function(mutations) {
+                    mutations.forEach(function(m) {
+                        m.addedNodes.forEach(function(node) {
+                            if (node.nodeType === 1) {
+                                if (node.matches && node.matches('input[type="time"]')) {
+                                    window.initTimePickers24h(node.parentElement || document);
+                                } else if (node.querySelector && node.querySelector('input[type="time"]')) {
+                                    window.initTimePickers24h(node);
+                                }
+                            }
+                        });
+                    });
+                });
+                observer.observe(document.body, { childList: true, subtree: true });
+            }
+        });
+    </script>
 
     <script>
         // Global DataTables Default Settings: Preserve Page & State Across Entire App
