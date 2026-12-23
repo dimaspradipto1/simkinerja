@@ -260,9 +260,10 @@
                                                         style="width: 32px; height: 32px; min-width: 32px;"
                                                         data-slug="{{ $sesi->legacy_slug ?? 'sesi-' . $sesi->id }}"
                                                         data-token="{{ $sesi->token }}"
+                                                        data-jenis="{{ $sesi->jenis_absen ?: 'datang_pulang' }}"
                                                         data-scan-url="{{ $qrProcessUrl }}"
                                                         data-title="{{ $sesi->nama_sesi }}"
-                                                        data-url="{{ $qrProcessUrl }}"
+                                                        data-url="{{ $targetUrl }}"
                                                         data-active="{{ $sesi->is_active ? '1' : '0' }}"
                                                         onclick="window.openBarcodeModal(this)"
                                                         title="Tampilkan Barcode QR Sesi Ini">

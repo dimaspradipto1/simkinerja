@@ -89,9 +89,10 @@
                         <button type="button" class="btn btn-light btn-sm text-dark border d-inline-flex align-items-center gap-1.5 shadow-sm fw-semibold rounded-2 px-3 py-1.5 btn-barcode-absensi"
                                 data-slug="{{ $sesi->legacy_slug ?? 'sesi-' . $sesi->id }}"
                                 data-token="{{ $sesi->token }}"
+                                data-jenis="{{ $sesi->jenis_absen ?: 'datang_pulang' }}"
                                 data-scan-url="{{ route('presensi.scan-proses', ['token' => $sesi->token]) }}"
                                 data-title="{{ $sesi->nama_sesi }}"
-                                data-url="{{ route('presensi.scan-proses', ['token' => $sesi->token]) }}"
+                                data-url="{{ route('presensi.sesi.show', $sesi->id) }}"
                                 onclick="window.openBarcodeModal(this)">
                             <i class="bi bi-qr-code"></i> Barcode Absensi
                         </button>

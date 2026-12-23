@@ -136,7 +136,8 @@ class UniversalPresensiController extends Controller
         $modeRecorded = 'datang';
 
         if ($sessionType === 'datang_pulang') {
-            // Smart Single QR: Scan 1 = Datang, Scan 2 = Pulang
+            $requestedSession = $request->query('session'); // 'datang', 'pulang', atau null (auto-detect)
+
             if ($alreadyDatang && $alreadyPulang) {
                 $msg = 'Kehadiran Anda untuk "' . $sesi->nama_sesi . '" sudah lengkap (Datang: ' . ($presensi->waktu_datang ?? '-') . ' WIB, Pulang: ' . ($presensi->waktu_pulang ?? '-') . ' WIB).';
                 if ($isAjax) {
@@ -146,7 +147,19 @@ class UniversalPresensiController extends Controller
                 return redirect($targetRedirect);
             }
 
-            if (!$alreadyDatang) {
+            // Jika barcode khusus Waktu Pulang di-scan, atau user sudah absen datang pada QR otomatis
+            $shouldRecordPulang = ($requestedSession === 'pulang') || (empty($requestedSession) && $alreadyDatang);
+
+            if ($requestedSession === 'datang' && $alreadyDatang) {
+                $msg = 'Anda sudah absen datang pada pukul ' . ($presensi->waktu_datang ?? '-') . ' WIB. Silakan scan barcode Waktu Pulang saat jam pulang.';
+                if ($isAjax) {
+                    return response()->json(['success' => false, 'message' => $msg]);
+                }
+                Alert::info('Sudah Absen Datang', $msg);
+                return redirect($targetRedirect);
+            }
+
+            if (!$shouldRecordPulang) {
                 $mulaiDatang = $parseWindowTime($sesi->waktu_mulai_datang);
                 $selesaiDatang = $parseWindowTime($sesi->waktu_selesai_datang);
 
@@ -171,10 +184,19 @@ class UniversalPresensiController extends Controller
                     $msg = 'Absensi Datang untuk "' . $sesi->nama_sesi . '" berhasil dicatat pada pukul ' . $currentTime . ' WIB.';
                 }
             } else {
-                // Sudah absen datang -> proses absen pulang
+                // Proses absen pulang
+                if ($alreadyPulang) {
+                    $msg = 'Anda sudah melakukan absensi pulang sebelumnya pada pukul ' . ($presensi->waktu_pulang ?? '-') . ' WIB.';
+                    if ($isAjax) {
+                        return response()->json(['success' => false, 'message' => $msg]);
+                    }
+                    Alert::info('Sudah Absen Pulang', $msg);
+                    return redirect($targetRedirect);
+                }
+
                 $mulaiPulang = $parseWindowTime($sesi->waktu_mulai_pulang);
                 if ($mulaiPulang && $now->lt($mulaiPulang)) {
-                    $msg = 'Anda sudah absen datang (' . ($presensi->waktu_datang ?? '-') . ' WIB). Absensi Pulang baru dibuka pukul ' . $mulaiPulang->format('H:i') . ' WIB.';
+                    $msg = 'Absensi Pulang baru dibuka pukul ' . $mulaiPulang->format('H:i') . ' WIB.';
                     if ($isAjax) {
                         return response()->json(['success' => false, 'message' => $msg], 400);
                     }

@@ -854,14 +854,28 @@
             currentBarcodeToken = btn.data('token') || '';
             currentBarcodeScanUrl = btn.data('scan-url') || '';
             currentBarcodeUrl = btn.data('url') || (currentBarcodeScanUrl || ("{{ url('') }}/" + currentBarcodeSlug));
+            const jenisAbsen = String(btn.data('jenis') || 'datang_pulang');
 
             $('#modalBarcodeAbsensiLabel').text(sessionTitle);
-            $('#btn-visit-absensi').attr('href', currentBarcodeScanUrl || currentBarcodeUrl);
+            $('#btn-visit-absensi').attr('href', currentBarcodeUrl || currentBarcodeScanUrl);
 
-            activeBarcodeSession = 'datang';
-            $('#btn-barcode-datang').removeClass('btn-outline-success').addClass('btn-success');
-            $('#btn-barcode-pulang').removeClass('btn-primary').addClass('btn-outline-primary');
-            $('#barcode-session-indicator').text('Sesi: Waktu Datang');
+            if (jenisAbsen === 'rapat' || jenisAbsen === 'datang') {
+                // Mode 1 Kali Scan (Sekali Absen): sembunyikan toggle Datang / Pulang
+                $('#barcode-session-toggle-wrap').addClass('d-none');
+                activeBarcodeSession = jenisAbsen;
+                $('#barcode-session-indicator').text('Mode: 1 Kali Scan (Sekali Absen)');
+            } else if (jenisAbsen === 'pulang') {
+                $('#barcode-session-toggle-wrap').addClass('d-none');
+                activeBarcodeSession = 'pulang';
+                $('#barcode-session-indicator').text('Mode: Absen Pulang');
+            } else {
+                // Mode 2 Kali Scan (Datang & Pulang): tampilkan toggle Datang & Pulang
+                $('#barcode-session-toggle-wrap').removeClass('d-none');
+                activeBarcodeSession = 'datang';
+                $('#btn-barcode-datang').removeClass('btn-outline-success').addClass('btn-success');
+                $('#btn-barcode-pulang').removeClass('btn-primary').addClass('btn-outline-primary');
+                $('#barcode-session-indicator').text('2 Kali Scan — Waktu Datang');
+            }
 
             refreshBarcodeQr();
             startBarcodeTimer();
@@ -882,7 +896,7 @@
             activeBarcodeSession = 'datang';
             $(this).removeClass('btn-outline-success').addClass('btn-success');
             $('#btn-barcode-pulang').removeClass('btn-primary').addClass('btn-outline-primary');
-            $('#barcode-session-indicator').text('Sesi: Waktu Datang');
+            $('#barcode-session-indicator').text('2 Kali Scan — Waktu Datang');
             refreshBarcodeQr();
         });
 
@@ -890,7 +904,7 @@
             activeBarcodeSession = 'pulang';
             $(this).removeClass('btn-outline-primary').addClass('btn-primary');
             $('#btn-barcode-datang').removeClass('btn-success').addClass('btn-outline-success');
-            $('#barcode-session-indicator').text('Sesi: Waktu Pulang');
+            $('#barcode-session-indicator').text('2 Kali Scan — Waktu Pulang');
             refreshBarcodeQr();
         });
 
@@ -2032,7 +2046,7 @@
                 </div>
                 <div class="modal-body text-center px-4 pb-4 pt-3">
                     <!-- Session Toggle Buttons -->
-                    <div class="d-flex justify-content-center gap-2 mb-3">
+                    <div id="barcode-session-toggle-wrap" class="d-flex justify-content-center gap-2 mb-3">
                         <button type="button" id="btn-barcode-datang" class="btn btn-sm btn-success d-inline-flex align-items-center gap-1 rounded-pill px-3 py-1 fw-bold shadow-sm">
                             <i class="bi bi-sun-fill"></i> Waktu Datang
                         </button>
