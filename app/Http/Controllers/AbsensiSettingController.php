@@ -57,7 +57,7 @@ class AbsensiSettingController extends Controller
         $this->checkAdmin();
         KepanitiaanSesiAbsensi::deleteWithoutKepanitiaan();
 
-        $activeSessions = KepanitiaanSesiAbsensi::with(['kepanitiaan', 'presensis'])
+        $activeSessions = KepanitiaanSesiAbsensi::with(['kepanitiaan', 'presensis', 'periodeAkademik'])
             ->where('is_active', true)
             ->orderByDesc('tanggal')
             ->orderByDesc('created_at')
@@ -74,8 +74,10 @@ class AbsensiSettingController extends Controller
     {
         $this->checkAdmin();
         $allKepanitiaans = Kepanitiaan::orderBy('id', 'desc')->get(['id', 'uraian_tugas', 'estimasi_tanggal_mulai']);
+        $periodeAkademiks = \App\Models\PeriodeAkademik::getAllOrdered();
+        $activePeriode = $periodeAkademiks->firstWhere('is_active', true) ?? $periodeAkademiks->first();
 
-        return view('pages.pengaturan-absensi.create', compact('allKepanitiaans'));
+        return view('pages.pengaturan-absensi.create', compact('allKepanitiaans', 'periodeAkademiks', 'activePeriode'));
     }
 
     /**
@@ -90,6 +92,9 @@ class AbsensiSettingController extends Controller
             'nama_sesi' => ['required', 'string', 'max:255'],
             'jenis_absen' => ['required', 'in:datang_pulang,datang,pulang,rapat'],
             'tanggal' => ['required', 'date'],
+            'tipe_periode' => ['nullable', 'in:otomatis,akademik,kalender'],
+            'periode_akademik_id' => ['nullable', 'integer', 'exists:periode_akademiks,id'],
+            'tahun_kalender' => ['nullable', 'integer', 'min:2020', 'max:2040'],
             'waktu_mulai_datang' => ['nullable', 'string', 'max:10'],
             'waktu_selesai_datang' => ['nullable', 'string', 'max:10'],
             'waktu_mulai_pulang' => ['nullable', 'string', 'max:10'],
@@ -97,7 +102,26 @@ class AbsensiSettingController extends Controller
             'is_active' => ['nullable', 'boolean'],
         ]);
 
-        $sesi = KepanitiaanSesiAbsensi::create([
+        // Penentuan periode otomatis (meringkas langkah pengguna)
+        $tipePeriode = $validated['tipe_periode'] ?? 'otomatis';
+        $periodeAkademikId = null;
+        $tahunKalender = null;
+
+        if ($tipePeriode === 'kalender') {
+            $tahunKalender = !empty($validated['tahun_kalender'])
+                ? (int) $validated['tahun_kalender']
+                : (int) \Carbon\Carbon::parse($validated['tanggal'])->format('Y');
+        } elseif ($tipePeriode === 'akademik' && !empty($validated['periode_akademik_id'])) {
+            $periodeAkademikId = (int) $validated['periode_akademik_id'];
+        } else {
+            // Default otomatis: gunakan Periode Akademik yang sedang aktif
+            $activePeriode = \App\Models\PeriodeAkademik::where('is_active', true)->first()
+                ?? \App\Models\PeriodeAkademik::orderByDesc('id')->first();
+            $periodeAkademikId = $activePeriode?->id;
+            $tahunKalender = (int) \Carbon\Carbon::parse($validated['tanggal'])->format('Y');
+        }
+
+        $createData = [
             'kepanitiaan_id' => $validated['kepanitiaan_id'],
             'nama_sesi' => trim($validated['nama_sesi']),
             'jenis_absen' => $validated['jenis_absen'],
@@ -108,7 +132,14 @@ class AbsensiSettingController extends Controller
             'waktu_selesai_pulang' => $validated['waktu_selesai_pulang'] ?? null,
             'is_active' => $request->boolean('is_active', true),
             'token' => \Illuminate\Support\Str::random(24),
-        ]);
+        ];
+
+        if (\Illuminate\Support\Facades\Schema::hasColumn('kepanitiaan_sesi_absensis', 'periode_akademik_id')) {
+            $createData['periode_akademik_id'] = $periodeAkademikId;
+            $createData['tahun_kalender'] = $tahunKalender;
+        }
+
+        $sesi = KepanitiaanSesiAbsensi::create($createData);
 
         Alert::success('Berhasil', 'Sesi absensi "' . $sesi->nama_sesi . '" berhasil dibuat dan siap digunakan untuk scan barcode.');
 

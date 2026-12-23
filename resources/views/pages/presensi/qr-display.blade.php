@@ -78,7 +78,12 @@
                         Universitas Ibnu Sina &bull; SIM Kinerja
                     </div>
                     <h4 class="fw-bold mb-0 text-white">{{ $sesi->nama_sesi }}</h4>
-                    <div class="small text-white-50 mt-0.5">{{ $sesi->kepanitiaan?->uraian_tugas ?? 'Kepanitiaan' }}</div>
+                    <div class="small text-white-50 mt-0.5">
+                        {{ $sesi->kepanitiaan?->uraian_tugas ?? 'Kepanitiaan' }}
+                        @if($sesi->periode_label)
+                            &bull; {{ $sesi->periode_label }}
+                        @endif
+                    </div>
                 </div>
             </div>
             <div class="text-end">

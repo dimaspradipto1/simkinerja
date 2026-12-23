@@ -70,6 +70,11 @@
                                     <div class="small text-muted mt-0.5" style="font-size: 0.76rem;">
                                         <i class="bi bi-bookmark-check-fill text-success me-1"></i>{{ $sesi->kepanitiaan?->uraian_tugas ?? 'Kepanitiaan' }}
                                     </div>
+                                    @if($sesi->periode_label)
+                                        <span class="badge bg-light text-secondary border mt-1" style="font-size: 0.68rem;">
+                                            <i class="bi bi-calendar-range me-1"></i>{{ $sesi->periode_label }}
+                                        </span>
+                                    @endif
                                 </td>
                                 <td class="text-center">
                                     <span class="badge border px-2.5 py-1 fw-semibold {{ $modeBadge[1] }}" style="font-size: 0.74rem;">

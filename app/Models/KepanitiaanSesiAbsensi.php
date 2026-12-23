@@ -15,6 +15,8 @@ class KepanitiaanSesiAbsensi extends Model
 
     protected $fillable = [
         'kepanitiaan_id',
+        'periode_akademik_id',
+        'tahun_kalender',
         'nama_sesi',
         'jenis_absen',
         'tanggal',
@@ -68,6 +70,28 @@ class KepanitiaanSesiAbsensi extends Model
     public function kepanitiaan()
     {
         return $this->belongsTo(Kegiatan::class, 'kepanitiaan_id');
+    }
+
+    public function periodeAkademik()
+    {
+        return $this->belongsTo(PeriodeAkademik::class, 'periode_akademik_id');
+    }
+
+    /**
+     * Label periode ringkas: Tahun Akademik (Gasal/Genap) atau Tahun Kalender Biasa.
+     */
+    public function getPeriodeLabelAttribute(): ?string
+    {
+        if ($this->periodeAkademik) {
+            return $this->periodeAkademik->formatted_ta ?? $this->periodeAkademik->nama_periode;
+        }
+        if (!empty($this->tahun_kalender)) {
+            return 'Tahun ' . $this->tahun_kalender;
+        }
+        if ($this->tanggal) {
+            return 'Tahun ' . $this->tanggal->format('Y');
+        }
+        return null;
     }
 
     public function presensis()

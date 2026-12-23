@@ -96,6 +96,47 @@
                             </select>
                         </div>
 
+                        <!-- Periode Otomatis (Opsional: Tahun Akademik Gasal/Genap atau Tahun Biasa) -->
+                        <div class="col-12">
+                            <div class="p-3 rounded-3 border bg-light-subtle">
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                    <label class="form-label fw-bold text-dark small mb-0 d-inline-flex align-items-center gap-1.5">
+                                        <i class="bi bi-calendar-range text-success"></i>
+                                        <span>Periode Kegiatan</span>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold" style="font-size: 0.7rem;">Otomatis &bull; Opsional</span>
+                                    </label>
+                                    <small class="text-muted" style="font-size: 0.74rem;">
+                                        Default otomatis mengikuti <strong>{{ $activePeriode ? ($activePeriode->formatted_ta ?? $activePeriode->nama_periode) : ('Tahun ' . date('Y')) }}</strong>
+                                    </small>
+                                </div>
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-md-5">
+                                        <select name="tipe_periode" id="tipe_periode" class="form-select form-select-sm">
+                                            <option value="otomatis" {{ old('tipe_periode', 'otomatis') === 'otomatis' ? 'selected' : '' }}>Otomatis (Ikut T.A. Aktif)</option>
+                                            <option value="akademik" {{ old('tipe_periode') === 'akademik' ? 'selected' : '' }}>Pilih Tahun Akademik (Gasal / Genap)</option>
+                                            <option value="kalender" {{ old('tipe_periode') === 'kalender' ? 'selected' : '' }}>Tahun Biasa (Kalender)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-7 d-none" id="wrap_periode_akademik">
+                                        <select name="periode_akademik_id" id="periode_akademik_id" class="form-select form-select-sm">
+                                            @foreach(($periodeAkademiks ?? collect()) as $pa)
+                                                <option value="{{ $pa->id }}" {{ old('periode_akademik_id', $activePeriode?->id) == $pa->id ? 'selected' : '' }}>
+                                                    {{ $pa->formatted_ta ?? $pa->nama_periode }} {{ $pa->is_active ? '★ (Aktif)' : '' }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-7 d-none" id="wrap_tahun_kalender">
+                                        <select name="tahun_kalender" id="tahun_kalender" class="form-select form-select-sm">
+                                            @for($y = now()->year - 1; $y <= now()->year + 3; $y++)
+                                                <option value="{{ $y }}" {{ old('tahun_kalender', date('Y')) == $y ? 'selected' : '' }}>Tahun {{ $y }}</option>
+                                            @endfor
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Rentang Jam Datang -->
                         <div class="col-md-6" id="create_wrapper_jam_datang">
                             <div class="p-3 rounded-3 border bg-light h-100">
@@ -202,6 +243,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
     modeSelect.addEventListener('change', syncTimeMode);
     syncTimeMode();
+
+    // Toggle opsi Periode Otomatis / Tahun Akademik / Tahun Biasa
+    const tipePeriodeEl = document.getElementById('tipe_periode');
+    const wrapAkademik = document.getElementById('wrap_periode_akademik');
+    const wrapKalender = document.getElementById('wrap_tahun_kalender');
+    function syncPeriodeUI() {
+        const val = tipePeriodeEl.value;
+        wrapAkademik.classList.toggle('d-none', val !== 'akademik');
+        wrapKalender.classList.toggle('d-none', val !== 'kalender');
+    }
+    tipePeriodeEl.addEventListener('change', syncPeriodeUI);
+    syncPeriodeUI();
 
     // Tambah & Hapus Manual Pilihan Kegiatan Kepanitiaan
     const kepSelect = document.getElementById('kepanitiaan_id');
