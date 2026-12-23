@@ -1,17 +1,6 @@
 @extends('layouts.dashboard.template')
 
 @section('content')
-<div class="pagetitle">
-    <h1 class="fw-bold text-dark">Buat Sesi Absensi Kepanitiaan</h1>
-    <nav>
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('pengaturan-absensi.index') }}">Kelola Presensi</a></li>
-            <li class="breadcrumb-item active">Buat Sesi Absensi</li>
-        </ol>
-    </nav>
-</div>
-
 <section class="section">
     <div class="row justify-content-center">
         <div class="col-lg-10 col-xl-9">
