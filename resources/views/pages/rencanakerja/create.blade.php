@@ -41,7 +41,7 @@
                         <input type="hidden" name="user_id" value="{{ auth()->id() }}">
                         @endif
 
-                        <div class="col-md-4">
+                        <div class="col-md-4 d-none">
                             <label class="form-label fw-semibold text-dark d-flex align-items-center justify-content-between">
                                 <span>Periode Akademik <span class="text-danger">*</span></span>
                                 <span class="badge bg-success-subtle text-success border border-success-subtle py-0.5 px-2" style="font-size: 0.72rem;">
@@ -59,7 +59,7 @@
                             <div class="form-text text-muted small mt-1"><i class="bi bi-info-circle me-1"></i>Otomatis diset sesuai Periode Akademik yang sedang aktif.</div>
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="col-md-6">
                             <label for="kategori" class="form-label fw-semibold">Kategori <span class="text-danger">*</span></label>
                             <select class="form-select @error('kategori') is-invalid @enderror" id="kategori" name="kategori" required>
                                 <option value="" disabled {{ old('kategori') ? '' : 'selected' }}>-- Pilih Kategori --</option>
@@ -83,7 +83,7 @@
                             @enderror
                         </div>
 
-                        <div class="col-md-4">
+                        <div class="col-md-6">
                             <label for="hari" class="form-label fw-semibold">Hari Pelaksanaan</label>
                             <select class="form-select @error('hari') is-invalid @enderror" id="hari" name="hari">
                                 <option value="" {{ old('hari') ? '' : 'selected' }}>-- Pilih Hari --</option>
