@@ -85,7 +85,7 @@
                             </li>
                             <li>
                                 <a class="dropdown-item {{ (request()->routeIs('rutinitas.*') || request()->is('rutinitas*') || (request()->routeIs('rencana-kerja.index') && !request()->filled('jabatan') && request('from') !== 'layanan')) ? 'active' : '' }}" href="{{ route('rutinitas.index') }}">
-                                    <span>Rutinitas</span>
+                                    <span>Kegiatan</span>
                                 </a>
                             </li>
                             <li>
