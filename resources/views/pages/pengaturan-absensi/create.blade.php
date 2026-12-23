@@ -45,16 +45,29 @@
                             <label for="kepanitiaan_id" class="form-label fw-bold text-dark small mb-1">
                                 Pilih Kegiatan Kepanitiaan <span class="text-danger">*</span>
                             </label>
-                            <select name="kepanitiaan_id" id="kepanitiaan_id" class="form-select @error('kepanitiaan_id') is-invalid @enderror" required>
-                                <option value="">-- Pilih Kegiatan Kepanitiaan --</option>
-                                @foreach($allKepanitiaans as $kp)
-                                    <option value="{{ $kp->id }}" {{ old('kepanitiaan_id') == $kp->id ? 'selected' : '' }}>
-                                        {{ $kp->uraian_tugas }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            <div class="d-flex align-items-stretch gap-2">
+                                <select name="kepanitiaan_id" id="kepanitiaan_id" class="form-select @error('kepanitiaan_id') is-invalid @enderror" required>
+                                    <option value="">-- Pilih Kegiatan Kepanitiaan --</option>
+                                    @foreach($allKepanitiaans as $kp)
+                                        <option value="{{ $kp->id }}" {{ old('kepanitiaan_id') == $kp->id ? 'selected' : '' }}>
+                                            {{ $kp->uraian_tugas }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <button type="button" id="btnQuickAddKepanitiaan" class="btn btn-outline-success fw-semibold text-nowrap px-3 d-inline-flex align-items-center gap-1" title="Tambah pilihan kegiatan kepanitiaan baru secara manual">
+                                    <i class="bi bi-plus-circle"></i>
+                                    <span>Tambah</span>
+                                </button>
+                                <button type="button" id="btnQuickDeleteKepanitiaan" class="btn btn-outline-danger fw-semibold text-nowrap px-3 d-inline-flex align-items-center gap-1" title="Hapus pilihan kegiatan kepanitiaan yang sedang dipilih" disabled>
+                                    <i class="bi bi-trash"></i>
+                                    <span>Hapus</span>
+                                </button>
+                            </div>
+                            <div class="form-text text-muted small mt-1">
+                                Jika kegiatan kepanitiaan belum ada di daftar, klik <strong>+ Tambah</strong> untuk menambahkan manual, atau pilih item lalu klik <strong>Hapus</strong> untuk menghapusnya.
+                            </div>
                             @error('kepanitiaan_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -206,6 +219,108 @@ document.addEventListener('DOMContentLoaded', function () {
 
     modeSelect.addEventListener('change', syncTimeMode);
     syncTimeMode();
+
+    // Tambah & Hapus Manual Pilihan Kegiatan Kepanitiaan
+    const kepSelect = document.getElementById('kepanitiaan_id');
+    const btnAddKep = document.getElementById('btnQuickAddKepanitiaan');
+    const btnDelKep = document.getElementById('btnQuickDeleteKepanitiaan');
+
+    function syncDeleteButtonState() {
+        btnDelKep.disabled = !kepSelect.value;
+    }
+    kepSelect.addEventListener('change', syncDeleteButtonState);
+    syncDeleteButtonState();
+
+    btnAddKep.addEventListener('click', function () {
+        Swal.fire({
+            title: 'Tambah Kegiatan Kepanitiaan',
+            input: 'text',
+            inputLabel: 'Nama Kegiatan Kepanitiaan Baru',
+            inputPlaceholder: 'Contoh: PANITIA WISUDA KE-16 UNIVERSITAS IBNU SINA',
+            inputValidator: (value) => {
+                if (!value || value.trim().length < 3) {
+                    return 'Nama kegiatan kepanitiaan minimal 3 karakter.';
+                }
+            },
+            showCancelButton: true,
+            confirmButtonColor: '#046B26',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Simpan & Pilih',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.post('{{ route("pengaturan-absensi.kepanitiaan.store") }}', {
+                    _token: '{{ csrf_token() }}',
+                    uraian_tugas: result.value.trim()
+                }).done(function (res) {
+                    if (res.success && res.data) {
+                        const opt = new Option(res.data.uraian_tugas, res.data.id, true, true);
+                        kepSelect.insertBefore(opt, kepSelect.options[1] || null);
+                        kepSelect.value = String(res.data.id);
+                        syncDeleteButtonState();
+                        Swal.fire({
+                            toast: true,
+                            position: 'top-end',
+                            icon: 'success',
+                            title: res.message,
+                            showConfirmButton: false,
+                            timer: 2500
+                        });
+                    }
+                }).fail(function (xhr) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal Menambahkan',
+                        text: xhr.responseJSON?.message || 'Terjadi kesalahan saat menambahkan kepanitiaan.'
+                    });
+                });
+            }
+        });
+    });
+
+    btnDelKep.addEventListener('click', function () {
+        const selectedId = kepSelect.value;
+        if (!selectedId) return;
+        const selectedText = kepSelect.options[kepSelect.selectedIndex]?.text || '';
+
+        Swal.fire({
+            title: 'Hapus Kegiatan Kepanitiaan?',
+            html: 'Anda yakin ingin menghapus <strong>' + $('<div>').text(selectedText).html() + '</strong> dari daftar pilihan?<br><small class="text-danger">Seluruh sesi presensi di bawah kepanitiaan ini juga akan ikut terhapus.</small>',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Ya, Hapus',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: '{{ url("pengaturan-absensi/kepanitiaan") }}/' + selectedId,
+                    type: 'DELETE',
+                    data: { _token: '{{ csrf_token() }}' }
+                }).done(function (res) {
+                    const optToRemove = kepSelect.querySelector('option[value="' + selectedId + '"]');
+                    if (optToRemove) optToRemove.remove();
+                    kepSelect.value = '';
+                    syncDeleteButtonState();
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'success',
+                        title: res.message || 'Berhasil dihapus.',
+                        showConfirmButton: false,
+                        timer: 2500
+                    });
+                }).fail(function (xhr) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal Menghapus',
+                        text: xhr.responseJSON?.message || 'Terjadi kesalahan saat menghapus kepanitiaan.'
+                    });
+                });
+            }
+        });
+    });
 });
 </script>
 @endpush

@@ -276,6 +276,8 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::get('pengaturan-absensi', [AbsensiSettingController::class, 'index'])->name('pengaturan-absensi.index');
     Route::get('pengaturan-absensi/create', [AbsensiSettingController::class, 'create'])->name('pengaturan-absensi.create');
     Route::post('pengaturan-absensi', [AbsensiSettingController::class, 'store'])->name('pengaturan-absensi.store');
+    Route::post('pengaturan-absensi/kepanitiaan', [AbsensiSettingController::class, 'storeQuickKepanitiaan'])->name('pengaturan-absensi.kepanitiaan.store');
+    Route::delete('pengaturan-absensi/kepanitiaan/{id}', [AbsensiSettingController::class, 'destroyQuickKepanitiaan'])->name('pengaturan-absensi.kepanitiaan.destroy');
     Route::post('pengaturan-absensi/{slug}/toggle', [AbsensiSettingController::class, 'toggle'])->name('pengaturan-absensi.toggle');
 
     // Universal Presensi Kepanitiaan (Dynamic Attendance Engine)

@@ -101,6 +101,62 @@ class AbsensiSettingController extends Controller
     }
 
     /**
+     * Tambah nama kegiatan kepanitiaan baru secara cepat (AJAX) dari dropdown Buat Sesi Absensi.
+     */
+    public function storeQuickKepanitiaan(Request $request)
+    {
+        $this->checkAdmin();
+
+        $validated = $request->validate([
+            'uraian_tugas' => ['required', 'string', 'min:3', 'max:255'],
+        ]);
+
+        $activePeriode = \App\Models\PeriodeAkademik::where('is_active', true)->first()
+            ?? \App\Models\PeriodeAkademik::orderByDesc('id')->first();
+
+        $kepanitiaan = Kepanitiaan::create([
+            'user_id' => Auth::id(),
+            'periode_akademik_id' => $activePeriode?->id,
+            'kategori' => 'Kepanitiaan',
+            'uraian_tugas' => trim($validated['uraian_tugas']),
+            'estimasi_tanggal_mulai' => now()->toDateString(),
+            'estimasi_tanggal_selesai' => now()->addDays(7)->toDateString(),
+            'status' => 'Proses',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Kegiatan kepanitiaan "' . $kepanitiaan->uraian_tugas . '" berhasil ditambahkan.',
+            'data' => [
+                'id' => $kepanitiaan->id,
+                'uraian_tugas' => $kepanitiaan->uraian_tugas,
+            ],
+        ]);
+    }
+
+    /**
+     * Hapus pilihan kegiatan kepanitiaan secara manual (AJAX) dari dropdown Buat Sesi Absensi.
+     */
+    public function destroyQuickKepanitiaan($id)
+    {
+        $this->checkAdmin();
+
+        $kepanitiaan = Kepanitiaan::with('sesiAbsensis')->findOrFail($id);
+        $nama = $kepanitiaan->uraian_tugas;
+
+        // Hapus sesi absensi terkait secara bersih melalui model event
+        foreach ($kepanitiaan->sesiAbsensis as $sesi) {
+            $sesi->delete();
+        }
+        $kepanitiaan->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Kegiatan kepanitiaan "' . $nama . '" berhasil dihapus.',
+        ]);
+    }
+
+    /**
      * Toggle the active status of an attendance session.
      */
     public function toggle(Request $request, $slug)
