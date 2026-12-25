@@ -60,14 +60,72 @@ trait HasRoleChecks
     }
 
     /**
-     * Check if user is Superadmin
+     * Apakah user yang sedang login sedang berperan sebagai role non-admin (jabatan/pegawai)
+     * yang dipilih dari halaman Portal Modul.
      */
-    public function isSuperAdmin(): bool
+    public function isActingAsNonAdminRole(): bool
+    {
+        try {
+            if (!auth()->check() || auth()->id() !== $this->id) {
+                return false;
+            }
+            return session('active_role_mode') === 'jabatan';
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Cek hak akses SuperAdmin asli (mengabaikan mode switch role di session).
+     */
+    public function hasActualSuperAdminPrivilege(): bool
     {
         if (in_array(strtolower(trim($this->email ?? '')), ['admin@gmail.com', 'superadmin@uis.ac.id']) || strtolower(trim($this->name ?? '')) === 'superadmin') {
             return true;
         }
         return $this->hasAnyRole(['SUPER ADMIN', 'SUPERADMIN']) || str_contains(strtoupper($this->jabatan ?? ''), 'SUPERADMIN');
+    }
+
+    /**
+     * Cek hak akses Admin/SuperAdmin asli (mengabaikan mode switch role di session).
+     */
+    public function hasActualAdminPrivilege(): bool
+    {
+        if ($this->hasActualSuperAdminPrivilege()) {
+            return true;
+        }
+        if (in_array(strtolower(trim($this->email ?? '')), ['admin@uis.ac.id', 'admin@gmail.com', 'superadmin@uis.ac.id']) || in_array(strtolower(trim($this->name ?? '')), ['admin', 'superadmin'])) {
+            return true;
+        }
+        return $this->hasAnyRole(['SUPER ADMIN', 'ADMIN ICT', 'ADMIN LPTI', 'SUPERADMIN', 'ADMIN'])
+            || in_array(strtoupper(trim($this->jabatan ?? '')), ['ADMIN', 'SUPERADMIN', 'ADMIN ICT', 'ADMIN LPTI']);
+    }
+
+    /**
+     * Label role aktif yang sedang dipakai pada session saat ini.
+     */
+    public function getActiveRoleLabelAttribute(): string
+    {
+        try {
+            if (auth()->check() && auth()->id() === $this->id && session()->filled('active_role_label')) {
+                return (string) session('active_role_label');
+            }
+        } catch (\Throwable $e) {
+            // fallback below
+        }
+
+        return $this->jabatan ?: ($this->roles ?: 'Pegawai');
+    }
+
+    /**
+     * Check if user is Superadmin
+     */
+    public function isSuperAdmin(): bool
+    {
+        if ($this->isActingAsNonAdminRole()) {
+            return false;
+        }
+        return $this->hasActualSuperAdminPrivilege();
     }
 
     /**
@@ -329,6 +387,10 @@ trait HasRoleChecks
      */
     public function isSystemAdmin(): bool
     {
+        if ($this->isActingAsNonAdminRole()) {
+            return false;
+        }
+
         $email = strtolower(trim($this->email ?? ''));
         $name = strtolower(trim($this->name ?? ''));
         $jabatan = strtoupper(trim($this->jabatan ?? ''));
@@ -349,10 +411,10 @@ trait HasRoleChecks
      */
     public function isAdmin(): bool
     {
-        if (in_array(strtolower(trim($this->email ?? '')), ['admin@uis.ac.id', 'admin@gmail.com', 'superadmin@uis.ac.id']) || in_array(strtolower(trim($this->name ?? '')), ['admin', 'superadmin'])) {
-            return true;
+        if ($this->isActingAsNonAdminRole()) {
+            return false;
         }
-        return $this->hasAnyRole(['SUPER ADMIN', 'ADMIN ICT', 'ADMIN LPTI', 'SUPERADMIN', 'ADMIN']) || in_array(strtoupper(trim($this->jabatan ?? '')), ['ADMIN', 'SUPERADMIN', 'ADMIN ICT', 'ADMIN LPTI']);
+        return $this->hasActualAdminPrivilege();
     }
 
     /**
@@ -364,7 +426,7 @@ trait HasRoleChecks
             return true;
         }
 
-        if ($this->hasAnyRole(['pimpinan rektorat', 'REKTOR', 'WAKIL REKTOR I', 'WAKIL REKTOR II', 'WAKIL REKTOR III', 'SUPER ADMIN', 'ADMIN'])) {
+        if ($this->hasAnyRole(['pimpinan rektorat', 'REKTOR', 'WAKIL REKTOR I', 'WAKIL REKTOR II', 'WAKIL REKTOR III'])) {
             return true;
         }
 

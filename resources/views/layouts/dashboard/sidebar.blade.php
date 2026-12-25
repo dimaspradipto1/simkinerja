@@ -210,16 +210,18 @@
                                     <span>Kegiatan</span>
                                 </a>
                             </li>
-                            <li>
-                                <a class="dropdown-item {{ request()->routeIs('pemantauan-staff.*') ? 'active' : '' }}" href="{{ route('pemantauan-staff.index') }}">
-                                    <span>Pemantauan Staff</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item {{ request()->routeIs('analisis-keterlambatan.*') ? 'active' : '' }}" href="{{ route('analisis-keterlambatan.index') }}">
-                                    <span>Analisis Keterlambatan</span>
-                                </a>
-                            </li>
+                            @if($isAdmin || $isRektorat || $isPimpinanUnit || ($u && $u->subordinates()->exists()))
+                                <li>
+                                    <a class="dropdown-item {{ request()->routeIs('pemantauan-staff.*') ? 'active' : '' }}" href="{{ route('pemantauan-staff.index') }}">
+                                        <span>Pemantauan Staff</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item {{ request()->routeIs('analisis-keterlambatan.*') ? 'active' : '' }}" href="{{ route('analisis-keterlambatan.index') }}">
+                                        <span>Analisis Keterlambatan</span>
+                                    </a>
+                                </li>
+                            @endif
                         </ul>
                     </li>
                 @endif
@@ -246,7 +248,7 @@
                                     (str_contains($uUnit, 'LPTI') && !str_contains($uUnit, 'PRODI')) || 
                                     str_contains($uUnit, 'TEKNIK INFORMASI');
 
-                    $isSuperAdmin = $u && ($u->isSuperAdmin() || $u->hasRole('Super Admin') || ($u->role ?? '') === 'Super Admin');
+                    $isSuperAdmin = $u && $u->isSuperAdmin();
 
                     // Layanan LPTI hanya muncul untuk Super Admin atau anggota/staf unit LPTI
                     $showLayananLpti = ($isSuperAdmin || $isMemberLpti) && !$isOnlyPanitia;

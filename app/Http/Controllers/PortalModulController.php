@@ -21,8 +21,8 @@ class PortalModulController extends Controller
 
         KepanitiaanSesiAbsensi::deleteWithoutKepanitiaan();
 
-        $canAccessKinerja = $user->canAccessKinerja();
-        $canAccessKepanitiaan = $user->canAccessAbsensi();
+        $canAccessKinerja = $user->canAccessKinerja() || $user->hasActualAdminPrivilege();
+        $canAccessKepanitiaan = $user->canAccessAbsensi() || $user->hasActualAdminPrivilege();
 
         // Ambil sesi absensi kepanitiaan yang sedang aktif (is_active = true), terbaru -> lama
         $activeKepanitiaanSessions = collect();
@@ -45,32 +45,35 @@ class PortalModulController extends Controller
             }
         }
 
-        // Susun daftar role SIM Kinerja untuk sisi kanan saat card SIM Kinerja dipilih
+        // Susun daftar role SIM Kinerja (memisahkan role Admin Sistem dan role Jabatan/Pegawai)
         $kinerjaRoles = [];
         if ($canAccessKinerja) {
             $unitLabel = $user->unit ?: 'Universitas Ibnu Sina';
 
-            if ($user->isSuperAdmin()) {
+            if ($user->hasActualSuperAdminPrivilege()) {
                 $kinerjaRoles[] = [
                     'title' => 'Super Admin',
-                    'subtitle' => $unitLabel,
-                    'url' => route('dashboard'),
+                    'subtitle' => $unitLabel . ' • Akses Penuh Sistem',
+                    'mode' => 'admin',
+                    'url' => route('portal.select-role', ['mode' => 'admin', 'label' => 'Super Admin']),
                 ];
-            } elseif ($user->isAdmin()) {
+            } elseif ($user->hasActualAdminPrivilege()) {
                 $kinerjaRoles[] = [
                     'title' => 'Administrator',
-                    'subtitle' => $unitLabel,
-                    'url' => route('dashboard'),
+                    'subtitle' => $unitLabel . ' • Akses Pengelola Sistem',
+                    'mode' => 'admin',
+                    'url' => route('portal.select-role', ['mode' => 'admin', 'label' => 'Administrator']),
                 ];
             }
 
             if (!empty($user->jabatan) && $user->jabatan !== '-') {
                 $jabUpper = strtoupper(trim($user->jabatan));
-                if (!in_array($jabUpper, ['SUPERADMIN', 'ADMIN'], true)) {
+                if (!in_array($jabUpper, ['SUPERADMIN', 'ADMIN', 'ADMIN ICT', 'ADMIN LPTI'], true)) {
                     $kinerjaRoles[] = [
                         'title' => $user->jabatan,
-                        'subtitle' => $unitLabel,
-                        'url' => route('dashboard'),
+                        'subtitle' => $unitLabel . ' • Akses Jabatan / Pegawai',
+                        'mode' => 'jabatan',
+                        'url' => route('portal.select-role', ['mode' => 'jabatan', 'label' => $user->jabatan]),
                     ];
                 }
             }
@@ -79,7 +82,8 @@ class PortalModulController extends Controller
                 $kinerjaRoles[] = [
                     'title' => 'Staff / Pegawai',
                     'subtitle' => $unitLabel,
-                    'url' => route('dashboard'),
+                    'mode' => 'jabatan',
+                    'url' => route('portal.select-role', ['mode' => 'jabatan', 'label' => 'Staff / Pegawai']),
                 ];
             }
         }
@@ -98,5 +102,35 @@ class PortalModulController extends Controller
             'userPresensiMap',
             'defaultModule'
         ));
+    }
+
+    /**
+     * Aktifkan role terpilih (admin vs jabatan/non-admin) di session lalu masuk ke Dashboard.
+     */
+    public function selectRole(Request $request)
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        $mode = $request->query('mode', 'jabatan');
+        $label = trim((string) $request->query('label', ''));
+
+        if ($mode === 'admin' && $user->hasActualAdminPrivilege()) {
+            session([
+                'active_role_mode' => 'admin',
+                'active_role_label' => $label !== '' ? $label : ($user->hasActualSuperAdminPrivilege() ? 'Super Admin' : 'Administrator'),
+                'active_module' => 'simkinerja',
+            ]);
+        } else {
+            session([
+                'active_role_mode' => 'jabatan',
+                'active_role_label' => $label !== '' ? $label : ($user->jabatan ?: 'Staff / Pegawai'),
+                'active_module' => 'simkinerja',
+            ]);
+        }
+
+        return redirect()->route('dashboard');
     }
 }

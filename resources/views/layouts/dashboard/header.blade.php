@@ -140,7 +140,7 @@
                   <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow profile">
                       <li class="dropdown-header">
                           <h6>{{ Auth::check() ? Auth::user()->name : 'User' }}</h6>
-                          <span>{{ Auth::check() ? (Auth::user()->jabatan ?: (Auth::user()->roles ?: 'Pegawai')) : 'Staff' }}</span>
+                          <span>{{ Auth::check() ? Auth::user()->active_role_label : 'Staff' }}</span>
                       </li>
                       <li>
                           <hr class="dropdown-divider">
@@ -149,7 +149,7 @@
                       <li>
                           <a class="dropdown-item d-flex align-items-center" href="{{ route('portal.modul') }}">
                               <i class="bi bi-grid-fill text-success"></i>
-                              <span>Portal Modul</span>
+                              <span>Ganti Role / Portal Modul</span>
                           </a>
                       </li>
                       <li>
