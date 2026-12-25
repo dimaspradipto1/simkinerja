@@ -129,8 +129,13 @@
                         </li>
                     @endif
 
-                    <!-- SK Kepanitiaan (Admin) -->
+                    <!-- SK Kepanitiaan & Master Kegiatan Kepanitiaan (Admin) -->
                     @if($isAdmin)
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('master-kegiatan-kepanitiaan.*') ? 'active' : '' }}" href="{{ route('master-kegiatan-kepanitiaan.index') }}">
+                                <span>Kegiatan Kepanitiaan</span>
+                            </a>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('sk-kepanitiaan.*') ? 'active' : '' }}" href="{{ route('sk-kepanitiaan.index') }}">
                                 <span>SK Kepanitiaan</span>
@@ -555,6 +560,7 @@
                                             request()->routeIs('kategori.*') ||
                                             request()->routeIs('hirarki.*') ||
                                             request()->routeIs('sk-kepanitiaan.*') ||
+                                            request()->routeIs('master-kegiatan-kepanitiaan.*') ||
                                             request()->routeIs('pengaturan-pesan-whatsapp.*') ||
                                             request()->routeIs('database-backup.*');
                     @endphp
@@ -564,6 +570,7 @@
                             <span>Pengaturan Sistem</span>
                              <i class="bi bi-chevron-down dropdown-chevron"></i></a>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="pengaturanDropdown">
+                            <li><a class="dropdown-item {{ request()->routeIs('master-kegiatan-kepanitiaan.*') ? 'active' : '' }}" href="{{ route('master-kegiatan-kepanitiaan.index') }}"><span>Kegiatan Kepanitiaan</span></a></li>
                             <li><a class="dropdown-item {{ request()->routeIs('sk-kepanitiaan.*') ? 'active' : '' }}" href="{{ route('sk-kepanitiaan.index') }}"><span>SK Kepanitiaan</span></a></li>
                             <li><a class="dropdown-item {{ request()->routeIs('user.*') ? 'active' : '' }}" href="{{ route('user.index') }}"><span>Kelola Pengguna</span></a></li>
                             <li><a class="dropdown-item {{ request()->routeIs('periode-akademik.*') ? 'active' : '' }}" href="{{ route('periode-akademik.index') }}"><span>Periode Akademik</span></a></li>

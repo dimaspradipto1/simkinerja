@@ -97,6 +97,12 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::post('database-backup/storage-public/import', [\App\Http\Controllers\DatabaseBackupController::class, 'importPublicStorage'])
         ->name('database-backup.storage-public.import');
 
+    // Master Kegiatan Kepanitiaan (Pengaturan Sistem - Sinkron dengan Buat Sesi Absensi)
+    Route::get('master-kegiatan-kepanitiaan', [\App\Http\Controllers\MasterKegiatanKepanitiaanController::class, 'index'])->name('master-kegiatan-kepanitiaan.index');
+    Route::post('master-kegiatan-kepanitiaan', [\App\Http\Controllers\MasterKegiatanKepanitiaanController::class, 'store'])->name('master-kegiatan-kepanitiaan.store');
+    Route::put('master-kegiatan-kepanitiaan/{id}', [\App\Http\Controllers\MasterKegiatanKepanitiaanController::class, 'update'])->name('master-kegiatan-kepanitiaan.update');
+    Route::delete('master-kegiatan-kepanitiaan/{id}', [\App\Http\Controllers\MasterKegiatanKepanitiaanController::class, 'destroy'])->name('master-kegiatan-kepanitiaan.destroy');
+
     // SK Kepanitiaan (Upload & Ekstraksi Personel - Superadmin & Admin)
     Route::post('sk-kepanitiaan/{id}/link-user', [SkKepanitiaanController::class, 'linkUser'])->name('sk-kepanitiaan.link-user');
     Route::post('sk-kepanitiaan/{id}/unlink-user', [SkKepanitiaanController::class, 'unlinkUser'])->name('sk-kepanitiaan.unlink-user');

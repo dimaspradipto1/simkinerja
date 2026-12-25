@@ -52,8 +52,11 @@
                                     <span>Hapus</span>
                                 </button>
                             </div>
-                            <div class="form-text text-muted small mt-1">
-                                Jika kegiatan kepanitiaan belum ada di daftar, klik <strong>+ Tambah</strong> untuk menambahkan manual, atau pilih item lalu klik <strong>Hapus</strong> untuk menghapusnya.
+                            <div class="form-text text-muted small mt-1 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <span>Jika kegiatan kepanitiaan belum ada di daftar, klik <strong>+ Tambah</strong> untuk menambahkan manual, atau pilih item lalu klik <strong>Hapus</strong> untuk menghapusnya.</span>
+                                <a href="{{ route('master-kegiatan-kepanitiaan.index') }}" class="text-success fw-semibold text-decoration-none">
+                                    <i class="bi bi-gear me-1"></i>Kelola di Pengaturan Sistem &rarr;
+                                </a>
                             </div>
                             @error('kepanitiaan_id')
                                 <div class="invalid-feedback d-block">{{ $message }}</div>
