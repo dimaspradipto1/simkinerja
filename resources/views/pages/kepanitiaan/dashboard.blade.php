@@ -2,6 +2,55 @@
 
 @section('content')
 <div class="container-fluid px-0">
+    @php
+        $defaultSession = $activeSessions->first();
+    @endphp
+    <!-- Quick Scan Absensi Kehadiran Kepanitiaan -->
+    <div class="card shadow-sm border-0 mb-3" style="background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%); border: 1px solid #bbf7d0 !important; border-radius: 14px;">
+        <div class="card-body p-3">
+            <div class="row align-items-center g-2">
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fs-5 shadow-sm" style="width: 42px; height: 42px; min-width: 42px; background: linear-gradient(135deg, #198754 0%, #20c997 100%);">
+                            <i class="bi bi-qr-code-scan"></i>
+                        </div>
+                        <div>
+                            <div class="d-flex align-items-center gap-2">
+                                <h6 class="fw-bold m-0 fs-6 text-dark">Scan Absensi Kehadiran</h6>
+                                @if($defaultSession)
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill" style="font-size: 0.68rem;">Sesi Aktif</span>
+                                @endif
+                            </div>
+                            <p class="m-0 text-muted small" style="font-size: 0.78rem;">
+                                @if($defaultSession)
+                                    Sesi: <strong>{{ $defaultSession->nama_sesi }}</strong> ({{ $defaultSession->kepanitiaan->uraian_tugas ?? 'Kepanitiaan' }}).
+                                @else
+                                    Scan QR Code untuk mencatat kehadiran Anda pada sesi kepanitiaan yang aktif.
+                                @endif
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <button type="button"
+                            class="btn btn-success btn-sm rounded-pill shadow-sm btn-scan-barcode-modal d-inline-flex align-items-center justify-content-center px-3 py-1.5 fw-semibold"
+                            @if($defaultSession)
+                                data-title="{{ $defaultSession->nama_sesi }}"
+                                data-slug="{{ $defaultSession->legacy_slug ?? 'sesi-' . $defaultSession->id }}"
+                                data-token="{{ $defaultSession->token }}"
+                            @else
+                                data-title="Absensi Kehadiran"
+                            @endif
+                            data-active="1"
+                            onclick="window.openScanBarcodeModal(this)">
+                        <i class="bi bi-camera-fill me-2"></i>
+                        <span>Scan Sekarang</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Ringkasan Statistik Kepanitiaan -->
     <div class="row g-3 mb-4">
         <div class="col-12 col-sm-6 col-xl-3">

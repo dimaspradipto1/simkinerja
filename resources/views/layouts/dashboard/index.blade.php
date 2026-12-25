@@ -726,56 +726,8 @@
         </div>
     </div>
 
-    <!-- SISI KANAN: col-lg-8 (Scan Hub & Tabel Kegiatan) -->
+    <!-- SISI KANAN: col-lg-8 (Tabel Kegiatan) -->
     <div class="col-lg-8">
-        @unless(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isSuperAdmin()))
-        <!-- Quick Scan Absensi Card for Regular Users -->
-        <div class="card shadow-sm border-0 mb-3" style="background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%); border: 1px solid #bbf7d0 !important;">
-            <div class="card-body p-3">
-                <div class="row align-items-center g-2">
-                    <div class="col-md-8">
-                        <div class="d-flex align-items-center gap-2.5">
-                            <div class="rounded-circle d-flex align-items-center justify-content-center text-white fs-5 shadow-sm" style="width: 42px; height: 42px; min-width: 42px; background: linear-gradient(135deg, #198754 0%, #20c997 100%);">
-                                <i class="bi bi-qr-code-scan"></i>
-                            </div>
-                            <div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <h6 class="fw-bold m-0 fs-6 text-dark">Scan Absensi Kehadiran</h6>
-                                    @if($defaultSession)
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill" style="font-size: 0.68rem;">Sesi Aktif</span>
-                                    @endif
-                                </div>
-                                <p class="m-0 text-muted small" style="font-size: 0.78rem;">
-                                    @if($defaultSession)
-                                        Sesi: <strong>{{ $defaultSession->nama_sesi }}</strong> ({{ $defaultSession->kepanitiaan->uraian_tugas ?? 'Kepanitiaan' }}).
-                                    @else
-                                        Scan QR Code untuk mencatat kehadiran Anda pada sesi kegiatan yang aktif.
-                                    @endif
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4 text-md-end">
-                        <button type="button" 
-                                class="btn btn-success btn-sm rounded-pill shadow-sm btn-scan-barcode-modal d-inline-flex align-items-center justify-content-center px-3 py-1.5 fw-semibold"
-                                @if($defaultSession)
-                                    data-title="{{ $defaultSession->nama_sesi }}"
-                                    data-slug="{{ $defaultSession->legacy_slug ?? 'sesi-' . $defaultSession->id }}"
-                                    data-token="{{ $defaultSession->token }}"
-                                @else
-                                    data-title="Absensi Kehadiran"
-                                @endif
-                                data-active="1"
-                                onclick="window.openScanBarcodeModal(this)">
-                            <i class="bi bi-camera-fill me-1.5"></i>
-                            <span>Scan Sekarang</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-        @endunless
-
         <!-- ============================================================== -->
         <!-- Unified Table: Gabungan Rutinitas, Kepanitiaan & Insidentil     -->
         <!-- ============================================================== -->
