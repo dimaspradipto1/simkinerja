@@ -22,6 +22,7 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'username',
         'email',
         'foto',
         'nomor_wa',
@@ -58,6 +59,71 @@ class User extends Authenticatable
             'password' => 'hashed',
             'jabatan_kepanitiaan' => 'array',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $user) {
+            if (empty(trim((string) $user->username))) {
+                $user->username = self::generateUniqueUsername($user->name, $user->email);
+            } else {
+                $user->username = strtolower(trim($user->username));
+            }
+        });
+    }
+
+    /**
+     * Bentuk dasar username bersih dari nama (tanpa gelar depan/belakang) atau prefix email.
+     */
+    public static function buildBaseUsername(?string $name, ?string $email = null): string
+    {
+        $raw = trim((string) $name);
+        // Ambil bagian sebelum koma pertama (hilangkan gelar belakang seperti S.Kom., M.Kom, dll.)
+        if (str_contains($raw, ',')) {
+            $raw = trim(explode(',', $raw, 2)[0]);
+        }
+
+        // Hilangkan gelar depan umum (Prof., Dr., Ir., H., Hj., Drs., Dra., Ns., Apt.)
+        $raw = preg_replace('/^(prof|dr|drs|dra|ir|h|hj|ns|apt|kh|ust)\.?\s+/i', '', $raw);
+        $raw = preg_replace('/^(prof|dr|drs|dra|ir|h|hj|ns|apt|kh|ust)\.?\s+/i', '', $raw);
+
+        // Bersihkan karakter selain huruf/angka/spasi, lalu gabungkan dengan titik
+        $clean = strtolower(trim((string) preg_replace('/[^a-zA-Z0-9\s]+/', ' ', $raw)));
+        $parts = array_values(array_filter(explode(' ', $clean)));
+
+        if (count($parts) >= 2) {
+            $base = $parts[0] . '.' . $parts[1];
+        } elseif (count($parts) === 1) {
+            $base = $parts[0];
+        } elseif (!empty($email) && str_contains($email, '@')) {
+            $base = strtolower((string) preg_replace('/[^a-zA-Z0-9._-]+/', '', explode('@', $email, 2)[0]));
+        } else {
+            $base = 'user';
+        }
+
+        $base = trim($base, '._-');
+        return $base !== '' ? substr($base, 0, 50) : 'user';
+    }
+
+    /**
+     * Generate username unik di tabel users.
+     */
+    public static function generateUniqueUsername(?string $name, ?string $email = null, ?int $ignoreId = null): string
+    {
+        $base = self::buildBaseUsername($name, $email);
+        $candidate = $base;
+        $counter = 2;
+
+        while (
+            self::whereRaw('LOWER(username) = ?', [$candidate])
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $candidate = $base . $counter;
+            $counter++;
+        }
+
+        return $candidate;
     }
 
     public function getAvatarUrlAttribute(): string

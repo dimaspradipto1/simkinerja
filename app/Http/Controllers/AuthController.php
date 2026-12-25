@@ -25,15 +25,17 @@ class AuthController extends Controller
             'username' => 'required|string',
             'password' => 'required|string',
         ], [
-            'username.required' => 'Email atau NUP wajib diisi.',
+            'username.required' => 'Username, Email, atau NUP wajib diisi.',
             'password.required' => 'Password wajib diisi.',
         ]);
 
         $login = trim((string) $request->input('username'));
+        $loginLower = strtolower($login);
 
-        // Cari user berdasarkan NUP atau Email
-        $user = User::where('nidn', $login)
-            ->orWhereRaw('LOWER(TRIM(email)) = ?', [strtolower($login)])
+        // Cari user berdasarkan Username, NUP/NIDN, atau Email
+        $user = User::whereRaw('LOWER(TRIM(username)) = ?', [$loginLower])
+            ->orWhere('nidn', $login)
+            ->orWhereRaw('LOWER(TRIM(email)) = ?', [$loginLower])
             ->first();
 
         if ($user && Hash::check($request->input('password'), $user->password)) {
@@ -55,13 +57,13 @@ class AuthController extends Controller
             return redirect()->intended(route('portal.modul'));
         }
 
-        Alert::error('Login Gagal', 'Email/NUP atau Password salah')
+        Alert::error('Login Gagal', 'Username/Email/NUP atau Password salah')
             ->toToast()
             ->autoClose(4000)
             ->timerProgressBar();
 
         return back()->withErrors([
-            'login_error' => 'Email/NUP atau Password yang Anda masukkan salah.',
+            'login_error' => 'Username, Email, NUP, atau Password yang Anda masukkan salah.',
         ])->withInput();
     }
 

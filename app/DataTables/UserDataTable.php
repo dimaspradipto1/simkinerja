@@ -169,6 +169,7 @@ class UserDataTable extends DataTable
                 ->width('4%')
                 ->addClass('text-center align-middle'),
             Column::make('name')->title('Nama Pegawai')->addClass('text-nowrap align-middle'),
+            Column::make('username')->title('Username')->addClass('text-nowrap align-middle')->defaultContent('-'),
             Column::make('email')->title('Email')->addClass('text-nowrap align-middle'),
             Column::make('nomor_wa')->title('Nomor WhatsApp')->addClass('text-nowrap align-middle')->defaultContent('-'),
             Column::make('nidn')->title('NUP')->addClass('text-nowrap align-middle')->defaultContent('-'),

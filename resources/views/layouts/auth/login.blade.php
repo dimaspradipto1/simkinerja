@@ -436,12 +436,12 @@
                         <form action="{{ route('login.proses') }}" method="POST" class="needs-validation" novalidate>
                             @csrf
 
-                            <!-- Email / NUP -->
+                            <!-- Username / Email / NUP -->
                             <div class="form-group-custom">
-                                <label for="yourUsername" class="form-label-custom">Your Email</label>
+                                <label for="yourUsername" class="form-label-custom">Username / Email / NUP</label>
                                 <input type="text" name="username"
                                     class="form-control-custom @error('username') is-invalid @enderror" id="yourUsername"
-                                    value="{{ old('username') }}" placeholder="Enter your email id here" required
+                                    value="{{ old('username') }}" placeholder="Masukkan username, email, atau NUP" required
                                     autocomplete="username" autofocus>
                                 @error('username')
                                     <div class="text-danger small mt-1" style="font-size: 0.78rem;">
