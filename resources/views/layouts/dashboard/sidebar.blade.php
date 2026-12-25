@@ -22,7 +22,129 @@
                             ->orderBy('id', 'asc')
                             ->get();
                     }
+
+                    $isKepanitiaanModule = session('active_module') === 'kepanitiaan'
+                        || request()->routeIs('dashboard.kepanitiaan')
+                        || $isOnlyPanitia;
                 @endphp
+
+                @if($isKepanitiaanModule)
+                    <!-- ========== MENU KHUSUS MODUL KEPANITIAAN (ABSENSI HINGGA LPJ) ========== -->
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('dashboard.kepanitiaan') ? 'active' : '' }}" href="{{ route('dashboard.kepanitiaan') }}">
+                            <span>Dashboard Kepanitiaan</span>
+                        </a>
+                    </li>
+
+                    <!-- Sesi Presensi Aktif -->
+                    @if($activeSessions->isNotEmpty() || $isAdmin)
+                        <li class="nav-item dropdown" id="sidebar-presensi-active-item" style="{{ $activeSessions->isEmpty() ? 'display: none;' : '' }}">
+                            <a class="nav-link dropdown-toggle {{ request()->routeIs('presensi.*') ? 'active' : '' }}" href="#" id="presensiAktifDropdown" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                                <span>Sesi Presensi Aktif</span>
+                                <span class="badge bg-success rounded-pill ms-2 px-2 py-0" id="sidebar-active-sessions-badge" style="font-size: 10px;">{{ $activeSessions->count() }}</span>
+                                <i class="bi bi-chevron-down dropdown-chevron"></i>
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="presensiAktifDropdown" id="presensi-kepanitiaan-nav">
+                                @foreach($activeSessions as $activeSess)
+                                    <li id="sidebar-sesi-item-{{ $activeSess->id }}">
+                                        <a class="dropdown-item {{ request()->routeIs('presensi.sesi.show') && request()->route('id') == $activeSess->id ? 'active' : '' }}" href="{{ route('presensi.sesi.show', $activeSess->id) }}" title="{{ $activeSess->nama_sesi }}">
+                                            <span class="text-truncate">{{ $activeSess->nama_sesi }}</span>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </li>
+                    @endif
+
+                    <!-- Kelola Presensi (Admin) / Riwayat Presensi (User) -->
+                    @if($isAdmin)
+                        @php
+                            $isPresensiAdminActive = request()->routeIs('pengaturan-absensi.*') || request()->routeIs('rekapitulasi-absensi.*');
+                        @endphp
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle {{ $isPresensiAdminActive ? 'active' : '' }}" href="#" id="kelolaPresensiDropdown" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                                <span>Kelola Presensi</span>
+                                <i class="bi bi-chevron-down dropdown-chevron"></i>
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="kelolaPresensiDropdown">
+                                <li>
+                                    <a class="dropdown-item {{ request()->routeIs('pengaturan-absensi.create') ? 'active' : '' }}" href="{{ route('pengaturan-absensi.create') }}">
+                                        <span>Buat Sesi Absensi</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item {{ request()->routeIs('pengaturan-absensi.active') ? 'active' : '' }}" href="{{ route('pengaturan-absensi.active') }}">
+                                        <span>Sesi Absensi Aktif</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item {{ request()->routeIs('pengaturan-absensi.index') ? 'active' : '' }}" href="{{ route('pengaturan-absensi.index') }}">
+                                        <span>Status Sesi Absensi</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item {{ request()->routeIs('rekapitulasi-absensi.*') ? 'active' : '' }}" href="{{ route('rekapitulasi-absensi.index') }}">
+                                        <span>Rekapitulasi Absensi</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    @else
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('rekapitulasi-absensi.*') ? 'active' : '' }}" href="{{ route('rekapitulasi-absensi.index') }}">
+                                <span>Riwayat Presensi Saya</span>
+                            </a>
+                        </li>
+                    @endif
+
+                    <!-- Laporan LPJ (Aktif & Tampil di Modul Kepanitiaan) -->
+                    @if ($u && $u->canAccessLpj())
+                        @php
+                            $isLpjActive = request()->routeIs('lpj.*');
+                        @endphp
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle {{ $isLpjActive ? 'active' : '' }}" href="#" id="lpjDropdown" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                                <span>Laporan LPJ</span>
+                                <i class="bi bi-chevron-down dropdown-chevron"></i>
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="lpjDropdown">
+                                <li>
+                                    <a class="dropdown-item {{ request()->routeIs('lpj.index') ? 'active' : '' }}" href="{{ route('lpj.index') }}">
+                                        <span>Daftar LPJ</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item {{ request()->routeIs('lpj.create') ? 'active' : '' }}" href="{{ route('lpj.create') }}">
+                                        <span>Tambah LPJ</span>
+                                    </a>
+                                </li>
+                                @if ($isAdmin || ($u && $u->isTimEvaluasi()))
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs('lpj.template*') ? 'active' : '' }}" href="{{ route('lpj.template') }}">
+                                            <span>Template LPJ</span>
+                                        </a>
+                                    </li>
+                                @endif
+                            </ul>
+                        </li>
+                    @endif
+
+                    <!-- SK Kepanitiaan (Admin) -->
+                    @if($isAdmin)
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('sk-kepanitiaan.*') ? 'active' : '' }}" href="{{ route('sk-kepanitiaan.index') }}">
+                                <span>SK Kepanitiaan</span>
+                            </a>
+                        </li>
+                    @endif
+
+                    <!-- Rekapitulasi Kepanitiaan -->
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('rekapitulasi-kepanitiaan.*') ? 'active' : '' }}" href="{{ route('rekapitulasi-kepanitiaan.index') }}">
+                            <span>Rekapitulasi Kepanitiaan</span>
+                        </a>
+                    </li>
+                @else
 
                 <!-- 1. DASHBOARD UTAMA -->
                 <li class="nav-item">
@@ -451,6 +573,8 @@
                         </ul>
                     </li>
                 @endif
+
+                @endif {{-- End @if($isKepanitiaanModule) --}}
 
             </ul>
         </div>

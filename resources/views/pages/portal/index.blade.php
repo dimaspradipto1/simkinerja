@@ -361,25 +361,33 @@
                         <div class="module-desc">Dashboard, Rutinitas, Absensi &amp; Pemantauan</div>
                     </button>
 
-                    <!-- Card 2: Kepanitiaan -->
-                    <button type="button"
-                            id="cardModulKepanitiaan"
-                            class="module-card {{ $defaultModule === 'kepanitiaan' ? 'is-active' : '' }} {{ !$canAccessKepanitiaan ? 'is-disabled' : '' }}"
-                            data-module="kepanitiaan"
-                            {{ !$canAccessKepanitiaan ? 'disabled' : '' }}>
-                        <span class="module-badge {{ !$canAccessKepanitiaan ? 'inactive' : '' }}">
-                            @if($canAccessKepanitiaan)
+                    <!-- Card 2: Kepanitiaan (Langsung masuk ke Dashboard Kepanitiaan: Absensi hingga LPJ) -->
+                    @if($canAccessKepanitiaan)
+                        <a href="{{ route('dashboard.kepanitiaan') }}"
+                           id="cardModulKepanitiaan"
+                           class="module-card text-decoration-none {{ $defaultModule === 'kepanitiaan' ? 'is-active' : '' }}">
+                            <span class="module-badge">
                                 {{ $activeKepanitiaanSessions->count() > 0 ? $activeKepanitiaanSessions->count() . ' Aktif' : 'Aktif' }}
-                            @else
-                                Terkunci
-                            @endif
-                        </span>
-                        <div class="module-icon-box module-icon-kepanitiaan">
-                            <i class="bi bi-qr-code-scan"></i>
-                        </div>
-                        <div class="module-title">Kepanitiaan</div>
-                        <div class="module-desc">Absensi Kepanitiaan Aktif &amp; Scan Barcode</div>
-                    </button>
+                            </span>
+                            <div class="module-icon-box module-icon-kepanitiaan">
+                                <i class="bi bi-qr-code-scan"></i>
+                            </div>
+                            <div class="module-title">Kepanitiaan</div>
+                            <div class="module-desc">Dashboard Kepanitiaan, Absensi Barcode &amp; LPJ</div>
+                        </a>
+                    @else
+                        <button type="button"
+                                id="cardModulKepanitiaan"
+                                class="module-card is-disabled"
+                                disabled>
+                            <span class="module-badge inactive">Terkunci</span>
+                            <div class="module-icon-box module-icon-kepanitiaan">
+                                <i class="bi bi-qr-code-scan"></i>
+                            </div>
+                            <div class="module-title">Kepanitiaan</div>
+                            <div class="module-desc">Dashboard Kepanitiaan, Absensi Barcode &amp; LPJ</div>
+                        </button>
+                    @endif
                 </div>
 
                 <!-- Identitas Pengguna Login -->

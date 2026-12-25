@@ -52,6 +52,8 @@ Route::controller(AuthController::class)->group(function () {
 Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::get('/portal-modul', [\App\Http\Controllers\PortalModulController::class, 'index'])
         ->name('portal.modul');
+    Route::get('/dashboard-kepanitiaan', [\App\Http\Controllers\DashboardKepanitiaanController::class, 'index'])
+        ->name('dashboard.kepanitiaan');
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
     Route::get('/dashboard/attendance-data', [DashboardController::class, 'getAttendanceData'])

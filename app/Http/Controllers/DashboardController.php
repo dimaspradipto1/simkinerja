@@ -17,6 +17,7 @@ class DashboardController extends Controller
     {
         $request = $request ?? request();
         $user = auth()->user();
+        session(['active_module' => 'simkinerja']);
 
         // Auto-stop seluruh tugas (Rutinitas, Kepanitiaan, Insidentil) yang telah mencapai/melewati batas estimasi waktu
         \App\Models\Kegiatan::autoStopExpiredTasks();

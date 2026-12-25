@@ -1,12 +1,15 @@
+  @php
+      $isKepanitiaanModuleHeader = session('active_module') === 'kepanitiaan' || request()->routeIs('dashboard.kepanitiaan');
+  @endphp
   <header id="header" class="header fixed-top d-flex align-items-center">
 
       <div class="d-flex align-items-center gap-3">
-          <a href="{{ route('dashboard') }}" class="logo header-brand-link d-flex align-items-center text-decoration-none">
+          <a href="{{ $isKepanitiaanModuleHeader ? route('dashboard.kepanitiaan') : route('dashboard') }}" class="logo header-brand-link d-flex align-items-center text-decoration-none">
               <div class="header-logo-wrap">
                   <img src="{{ asset('assets/img/logouis.png') }}" alt="Logo UIS">
               </div>
               <div class="header-brand-text">
-                  <div class="header-brand-title">SIM KINERJA</div>
+                  <div class="header-brand-title">{{ $isKepanitiaanModuleHeader ? 'MODUL KEPANITIAAN' : 'SIM KINERJA' }}</div>
                   <div class="header-brand-sub d-none d-sm-block">Universitas Ibnu Sina Batam</div>
               </div>
           </a>
@@ -64,7 +67,7 @@
                           @endif
 
                           @if($canAccessKepanitiaanHeader)
-                              <a href="{{ route('portal.modul', ['modul' => 'kepanitiaan']) }}" class="module-switcher-tile">
+                              <a href="{{ route('dashboard.kepanitiaan') }}" class="module-switcher-tile">
                                   <div class="module-switcher-icon icon-kepanitiaan">
                                       <i class="bi bi-qr-code-scan"></i>
                                       @if($activeKepanitiaanCountHeader > 0)
