@@ -163,19 +163,24 @@ class RekapitulasiController extends Controller
     private function calculateRekapStats($query)
     {
         $nowStr = now()->format('Y-m-d');
+        $selesaiStatuses = ['Disetujui', 'Selesai', 'Menunggu Validasi', 'Menunggu'];
+        $prosesStatuses = ['Proses', 'Berjalan', 'Di-pause', 'Perlu Revisi'];
+
         $total = (clone $query)->count();
         $belum = (clone $query)->where(function($q) {
             $q->whereNull('status')->orWhere('status', 'Belum Dimulai');
         })->count();
-        $proses = (clone $query)->whereIn('status', ['Proses', 'Berjalan', 'Di-pause'])->count();
-        $selesai = (clone $query)->whereIn('status', ['Disetujui', 'Selesai'])->count();
-        $terlambat = (clone $query)->where(function ($q) use ($nowStr) {
-            $q->where(function ($sub) use ($nowStr) {
-                $sub->whereNotIn('status', ['Disetujui', 'Selesai'])
+        $proses = (clone $query)->whereIn('status', $prosesStatuses)->count();
+        $selesai = (clone $query)->whereIn('status', $selesaiStatuses)->count();
+        $terlambat = (clone $query)->where(function ($q) use ($nowStr, $selesaiStatuses) {
+            $q->where(function ($sub) use ($nowStr, $selesaiStatuses) {
+                $sub->where(function ($s) use ($selesaiStatuses) {
+                        $s->whereNull('status')->orWhereNotIn('status', $selesaiStatuses);
+                    })
                     ->whereNotNull('estimasi_tanggal_selesai')
                     ->where('estimasi_tanggal_selesai', '<', $nowStr);
-            })->orWhere(function ($sub) {
-                $sub->whereIn('status', ['Disetujui', 'Selesai'])
+            })->orWhere(function ($sub) use ($selesaiStatuses) {
+                $sub->whereIn('status', $selesaiStatuses)
                     ->whereNotNull('estimasi_tanggal_selesai')
                     ->whereNotNull('tanggal_selesai')
                     ->whereColumn('tanggal_selesai', '>', 'estimasi_tanggal_selesai');

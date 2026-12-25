@@ -1459,30 +1459,39 @@ class KegiatanController extends Controller
             $query->where('kategori', $request->kategori);
         }
 
+        $selesaiStatuses = ['Selesai', 'Disetujui', 'Menunggu Validasi', 'Menunggu'];
+        $prosesStatuses = ['Proses', 'Berjalan', 'Di-pause', 'Perlu Revisi'];
+
         if ($request->filled('status_filter')) {
             $st = $request->status_filter;
             if ($st === 'belum_selesai') {
-                $query->where('status', '!=', 'Selesai');
+                $query->where(function ($q) use ($selesaiStatuses) {
+                    $q->whereNull('status')->orWhereNotIn('status', $selesaiStatuses);
+                });
             } elseif ($st === 'terlambat') {
                 $nowStr = now()->format('Y-m-d');
-                $query->where(function ($q) use ($nowStr) {
-                    $q->where(function ($sub) use ($nowStr) {
-                        $sub->where('status', '!=', 'Selesai')
+                $query->where(function ($q) use ($nowStr, $selesaiStatuses) {
+                    $q->where(function ($sub) use ($nowStr, $selesaiStatuses) {
+                        $sub->where(function ($s) use ($selesaiStatuses) {
+                                $s->whereNull('status')->orWhereNotIn('status', $selesaiStatuses);
+                            })
                             ->whereNotNull('estimasi_tanggal_selesai')
                             ->where('estimasi_tanggal_selesai', '<', $nowStr);
-                    })->orWhere(function ($sub) {
-                        $sub->where('status', 'Selesai')
+                    })->orWhere(function ($sub) use ($selesaiStatuses) {
+                        $sub->whereIn('status', $selesaiStatuses)
                             ->whereNotNull('estimasi_tanggal_selesai')
                             ->whereNotNull('tanggal_selesai')
                             ->whereColumn('tanggal_selesai', '>', 'estimasi_tanggal_selesai');
                     });
                 });
             } elseif ($st === 'proses') {
-                $query->whereIn('status', ['Proses', 'Berjalan']);
+                $query->whereIn('status', $prosesStatuses);
             } elseif ($st === 'belum_dimulai') {
-                $query->where('status', 'Belum Dimulai');
+                $query->where(function ($q) {
+                    $q->whereNull('status')->orWhere('status', 'Belum Dimulai');
+                });
             } elseif ($st === 'selesai') {
-                $query->where('status', 'Selesai');
+                $query->whereIn('status', $selesaiStatuses);
             }
         }
 
@@ -1503,16 +1512,20 @@ class KegiatanController extends Controller
 
         $nowStr = now()->format('Y-m-d');
         $total = (clone $query)->count();
-        $belum = (clone $query)->where('status', 'Belum Dimulai')->count();
-        $proses = (clone $query)->whereIn('status', ['Proses', 'Berjalan'])->count();
-        $selesai = (clone $query)->where('status', 'Selesai')->count();
-        $terlambat = (clone $query)->where(function ($q) use ($nowStr) {
-            $q->where(function ($sub) use ($nowStr) {
-                $sub->where('status', '!=', 'Selesai')
+        $belum = (clone $query)->where(function ($q) {
+            $q->whereNull('status')->orWhere('status', 'Belum Dimulai');
+        })->count();
+        $proses = (clone $query)->whereIn('status', $prosesStatuses)->count();
+        $selesai = (clone $query)->whereIn('status', $selesaiStatuses)->count();
+        $terlambat = (clone $query)->where(function ($q) use ($nowStr, $selesaiStatuses) {
+            $q->where(function ($sub) use ($nowStr, $selesaiStatuses) {
+                $sub->where(function ($s) use ($selesaiStatuses) {
+                        $s->whereNull('status')->orWhereNotIn('status', $selesaiStatuses);
+                    })
                     ->whereNotNull('estimasi_tanggal_selesai')
                     ->where('estimasi_tanggal_selesai', '<', $nowStr);
-            })->orWhere(function ($sub) {
-                $sub->where('status', 'Selesai')
+            })->orWhere(function ($sub) use ($selesaiStatuses) {
+                $sub->whereIn('status', $selesaiStatuses)
                     ->whereNotNull('estimasi_tanggal_selesai')
                     ->whereNotNull('tanggal_selesai')
                     ->whereColumn('tanggal_selesai', '>', 'estimasi_tanggal_selesai');
