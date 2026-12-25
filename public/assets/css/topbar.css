@@ -91,10 +91,10 @@ a:hover {
 }
 
 /*--------------------------------------------------------------
-# Header Custom Height (120px) & UIS Emerald Striped Theme
+# Header Compact Ratio (76px Desktop) & UIS Emerald Striped Theme
 --------------------------------------------------------------*/
 .header {
-  height: 120px !important;
+  height: 76px !important;
   background:
     repeating-linear-gradient(
       -45deg,
@@ -104,27 +104,27 @@ a:hover {
       transparent 28px
     ),
     linear-gradient(135deg, #0b3b1e 0%, #046B26 58%, #15432D 100%) !important;
-  box-shadow: 0 4px 20px rgba(4, 59, 30, 0.22) !important;
+  box-shadow: 0 4px 18px rgba(4, 59, 30, 0.2) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .header .header-brand-link {
   width: auto !important;
   min-width: auto !important;
-  gap: 14px;
-  margin-right: 12px !important;
+  gap: 12px;
+  margin-right: 10px !important;
 }
 
 .header .header-logo-wrap {
-  width: 52px;
-  height: 52px;
-  border-radius: 13px;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
   background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  padding: 5px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
   flex-shrink: 0;
 }
 
@@ -140,31 +140,31 @@ a:hover {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  line-height: 1.2;
+  line-height: 1.18;
 }
 
 .header .header-brand-title {
   font-family: "Plus Jakarta Sans", "Nunito", system-ui, -apple-system, sans-serif;
-  font-size: 1.3rem;
+  font-size: 1.14rem;
   font-weight: 800;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.35px;
   color: #ffffff;
   margin: 0;
 }
 
 .header .header-brand-sub {
   font-family: "Plus Jakarta Sans", "Nunito", system-ui, -apple-system, sans-serif;
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   font-weight: 400;
   color: rgba(255, 255, 255, 0.84);
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .header .toggle-sidebar-btn {
   color: rgba(255, 255, 255, 0.92) !important;
-  font-size: 26px !important;
-  padding: 6px 9px !important;
-  border-radius: 10px;
+  font-size: 22px !important;
+  padding: 6px 8px !important;
+  border-radius: 9px;
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.18);
   line-height: 1;
@@ -433,16 +433,16 @@ a:hover {
 --------------------------------------------------------------*/
 .topbar-nav {
   position: fixed;
-  top: 120px;
+  top: 76px;
   left: 0;
   right: 0;
   width: 100%;
   background-color: #ffffff;
   z-index: 996;
-  box-shadow: 0px 2px 15px rgba(1, 41, 112, 0.08);
+  box-shadow: 0px 2px 12px rgba(1, 41, 112, 0.07);
   border-bottom: 1px solid #eef2f7;
   transition: all 0.3s ease;
-  height: 54px;
+  height: 44px;
   overflow: visible !important;
 }
 
@@ -454,7 +454,7 @@ a:hover {
 .topbar-wrapper {
   display: flex;
   align-items: center;
-  height: 54px;
+  height: 44px;
   overflow: visible !important;
 }
 
@@ -642,10 +642,12 @@ a:hover {
   }
 }
 
-/* Override Main Layout & Margins (Header 120px + Topbar 54px) */
+/* Override Main Layout & Margins (Header 76px + Topbar 44px) */
 #main {
-  margin-top: 185px !important;
+  margin-top: 120px !important;
   margin-left: 0 !important;
+  padding-top: 14px !important;
+  padding-bottom: 18px !important;
   transition: all 0.3s ease;
 }
 
@@ -666,8 +668,8 @@ a:hover {
   .topbar-nav .topbar-container,
   #main,
   #footer {
-    padding-left: 103px !important;
-    padding-right: 103px !important;
+    padding-left: 48px !important;
+    padding-right: 48px !important;
   }
 }
 
@@ -683,8 +685,12 @@ a:hover {
 
 /* Mobile & Tablet behaviors (< 992px) */
 @media (max-width: 991px) {
+  .header {
+    height: 68px !important;
+  }
+
   .topbar-nav {
-    top: 84px !important;
+    top: 68px !important;
     height: auto;
     max-height: 0;
     overflow: hidden !important;
@@ -696,7 +702,7 @@ a:hover {
   }
 
   .toggle-sidebar .topbar-nav {
-    max-height: calc(100vh - 92px);
+    max-height: calc(100vh - 74px);
     overflow-y: auto !important;
     opacity: 1;
     pointer-events: auto;
@@ -734,21 +740,25 @@ a:hover {
   }
 
   #main {
-    margin-top: 98px !important;
+    margin-top: 72px !important;
   }
 }
 
 @media (max-width: 575.98px) {
+  .header {
+    height: 62px !important;
+  }
+
   .topbar-nav {
-    top: 72px !important;
+    top: 62px !important;
   }
 
   .toggle-sidebar .topbar-nav {
-    max-height: calc(100vh - 78px);
+    max-height: calc(100vh - 68px);
   }
 
   #main {
-    margin-top: 86px !important;
+    margin-top: 66px !important;
     padding-left: 14px !important;
     padding-right: 14px !important;
   }
@@ -763,7 +773,7 @@ a:hover {
   }
 
   .toggle-sidebar #main {
-    margin-top: 135px !important;
+    margin-top: 80px !important;
   }
 }
 

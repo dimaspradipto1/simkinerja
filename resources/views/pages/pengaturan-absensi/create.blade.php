@@ -15,9 +15,9 @@
                     </a>
                 </div>
 
-                <div class="card-body p-4">
+                <div class="card-body p-3">
                     @if ($errors->any())
-                        <div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+                        <div class="alert alert-danger alert-dismissible fade show rounded-3 py-2 mb-2" role="alert">
                             <ul class="mb-0 ps-3 small">
                                 @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>
@@ -27,7 +27,7 @@
                         </div>
                     @endif
 
-                    <form action="{{ route('pengaturan-absensi.store') }}" method="POST" class="row g-3">
+                    <form action="{{ route('pengaturan-absensi.store') }}" method="POST" class="row g-2">
                         @csrf
 
                         <div class="col-12">
@@ -85,11 +85,11 @@
                             @enderror
                         </div>
 
-                        <div class="col-12">
+                        <div class="col-md-5">
                             <label for="jenis_absen" class="form-label fw-bold text-dark small mb-1">
                                 Mode Scan Barcode <span class="text-danger">*</span>
                             </label>
-                            <select name="jenis_absen" id="jenis_absen" class="form-select @error('jenis_absen') is-invalid @enderror" required>
+                            <select name="jenis_absen" id="jenis_absen" class="form-select form-select-sm @error('jenis_absen') is-invalid @enderror" required>
                                 <option value="datang_pulang" {{ old('jenis_absen', 'datang_pulang') === 'datang_pulang' ? 'selected' : '' }}>
                                     2 Kali Scan (Datang &amp; Pulang)
                                 </option>
@@ -100,87 +100,85 @@
                         </div>
 
                         <!-- Periode Otomatis (Opsional: Tahun Akademik Gasal/Genap atau Tahun Biasa) -->
-                        <div class="col-12">
-                            <div class="p-3 rounded-3 border bg-light-subtle">
-                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                                    <label class="form-label fw-bold text-dark small mb-0 d-inline-flex align-items-center gap-1.5">
-                                        <i class="bi bi-calendar-range text-success"></i>
-                                        <span>Periode Kegiatan</span>
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold" style="font-size: 0.7rem;">Otomatis &bull; Opsional</span>
-                                    </label>
-                                    <small class="text-muted" style="font-size: 0.74rem;">
-                                        Default otomatis mengikuti <strong>{{ $activePeriode ? ($activePeriode->formatted_ta ?? $activePeriode->nama_periode) : ('Tahun ' . date('Y')) }}</strong>
-                                    </small>
+                        <div class="col-md-7">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
+                                <label class="form-label fw-bold text-dark small mb-0 d-inline-flex align-items-center gap-1">
+                                    <i class="bi bi-calendar-range text-success"></i>
+                                    <span>Periode Kegiatan</span>
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold" style="font-size: 0.65rem;">Otomatis</span>
+                                </label>
+                                <small class="text-muted" style="font-size: 0.72rem;">
+                                    Default: <strong>{{ $activePeriode ? ($activePeriode->formatted_ta ?? $activePeriode->nama_periode) : ('Tahun ' . date('Y')) }}</strong>
+                                </small>
+                            </div>
+                            <div class="row g-2 align-items-center">
+                                <div class="col-12 col-sm-6" id="wrap_tipe_periode">
+                                    <select name="tipe_periode" id="tipe_periode" class="form-select form-select-sm">
+                                        <option value="otomatis" {{ old('tipe_periode', 'otomatis') === 'otomatis' ? 'selected' : '' }}>Otomatis (Ikut T.A. Aktif)</option>
+                                        <option value="akademik" {{ old('tipe_periode') === 'akademik' ? 'selected' : '' }}>Tahun Akademik (Gasal / Genap)</option>
+                                        <option value="kalender" {{ old('tipe_periode') === 'kalender' ? 'selected' : '' }}>Tahun Biasa (Kalender)</option>
+                                    </select>
                                 </div>
-                                <div class="row g-2 align-items-center">
-                                    <div class="col-md-5">
-                                        <select name="tipe_periode" id="tipe_periode" class="form-select form-select-sm">
-                                            <option value="otomatis" {{ old('tipe_periode', 'otomatis') === 'otomatis' ? 'selected' : '' }}>Otomatis (Ikut T.A. Aktif)</option>
-                                            <option value="akademik" {{ old('tipe_periode') === 'akademik' ? 'selected' : '' }}>Pilih Tahun Akademik (Gasal / Genap)</option>
-                                            <option value="kalender" {{ old('tipe_periode') === 'kalender' ? 'selected' : '' }}>Tahun Biasa (Kalender)</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-7 d-none" id="wrap_periode_akademik">
-                                        <select name="periode_akademik_id" id="periode_akademik_id" class="form-select form-select-sm">
-                                            @foreach(($periodeAkademiks ?? collect()) as $pa)
-                                                <option value="{{ $pa->id }}" {{ old('periode_akademik_id', $activePeriode?->id) == $pa->id ? 'selected' : '' }}>
-                                                    {{ $pa->formatted_ta ?? $pa->nama_periode }} {{ $pa->is_active ? '★ (Aktif)' : '' }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div class="col-md-7 d-none" id="wrap_tahun_kalender">
-                                        <select name="tahun_kalender" id="tahun_kalender" class="form-select form-select-sm">
-                                            @for($y = now()->year - 1; $y <= now()->year + 3; $y++)
-                                                <option value="{{ $y }}" {{ old('tahun_kalender', date('Y')) == $y ? 'selected' : '' }}>Tahun {{ $y }}</option>
-                                            @endfor
-                                        </select>
-                                    </div>
+                                <div class="col-12 col-sm-6 d-none" id="wrap_periode_akademik">
+                                    <select name="periode_akademik_id" id="periode_akademik_id" class="form-select form-select-sm">
+                                        @foreach(($periodeAkademiks ?? collect()) as $pa)
+                                            <option value="{{ $pa->id }}" {{ old('periode_akademik_id', $activePeriode?->id) == $pa->id ? 'selected' : '' }}>
+                                                {{ $pa->formatted_ta ?? $pa->nama_periode }} {{ $pa->is_active ? '★ (Aktif)' : '' }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-12 col-sm-6 d-none" id="wrap_tahun_kalender">
+                                    <select name="tahun_kalender" id="tahun_kalender" class="form-select form-select-sm">
+                                        @for($y = now()->year - 1; $y <= now()->year + 3; $y++)
+                                            <option value="{{ $y }}" {{ old('tahun_kalender', date('Y')) == $y ? 'selected' : '' }}>Tahun {{ $y }}</option>
+                                        @endfor
+                                    </select>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Rentang Jam Datang -->
                         <div class="col-md-6" id="create_wrapper_jam_datang">
-                            <div class="p-3 rounded-3 border bg-light h-100">
-                                <div class="fw-bold text-success small mb-2 d-flex align-items-center gap-1.5">
+                            <div class="py-2 px-3 rounded-3 border bg-light h-100">
+                                <div class="fw-bold text-success small mb-1 d-flex align-items-center gap-1.5">
                                     <i class="bi bi-box-arrow-in-right"></i>
                                     <span id="create_label_datang">Rentang Jam Datang (Format 24 Jam)</span>
                                 </div>
                                 <div class="row g-2">
                                     <div class="col-6">
-                                        <label for="waktu_mulai_datang" class="form-label small text-muted mb-1">Mulai Dibuka</label>
+                                        <label for="waktu_mulai_datang" class="form-label small text-muted mb-0">Mulai Dibuka</label>
                                         <input type="time" name="waktu_mulai_datang" id="waktu_mulai_datang" class="form-control form-control-sm" value="{{ old('waktu_mulai_datang', '07:00') }}">
                                     </div>
                                     <div class="col-6">
-                                        <label for="waktu_selesai_datang" class="form-label small text-muted mb-1">Batas Selesai</label>
+                                        <label for="waktu_selesai_datang" class="form-label small text-muted mb-0">Batas Selesai</label>
                                         <input type="time" name="waktu_selesai_datang" id="waktu_selesai_datang" class="form-control form-control-sm" value="{{ old('waktu_selesai_datang', '09:00') }}">
                                     </div>
                                 </div>
-                                <div class="form-text mt-2" style="font-size: 0.75rem;">
-                                    Scan melewati batas selesai otomatis dicatat dengan keterangan terlambat.
+                                <div class="form-text mt-1" style="font-size: 0.72rem;">
+                                    Scan melewati batas selesai otomatis dicatat terlambat.
                                 </div>
                             </div>
                         </div>
 
                         <!-- Rentang Jam Pulang -->
                         <div class="col-md-6" id="create_wrapper_jam_pulang">
-                            <div class="p-3 rounded-3 border bg-light h-100">
-                                <div class="fw-bold text-primary small mb-2 d-flex align-items-center gap-1.5">
+                            <div class="py-2 px-3 rounded-3 border bg-light h-100">
+                                <div class="fw-bold text-primary small mb-1 d-flex align-items-center gap-1.5">
                                     <i class="bi bi-box-arrow-right"></i>
                                     <span>Rentang Jam Pulang (Format 24 Jam)</span>
                                 </div>
                                 <div class="row g-2">
                                     <div class="col-6">
-                                        <label for="waktu_mulai_pulang" class="form-label small text-muted mb-1">Mulai Dibuka</label>
+                                        <label for="waktu_mulai_pulang" class="form-label small text-muted mb-0">Mulai Dibuka</label>
                                         <input type="time" name="waktu_mulai_pulang" id="waktu_mulai_pulang" class="form-control form-control-sm" value="{{ old('waktu_mulai_pulang', '15:00') }}">
                                     </div>
                                     <div class="col-6">
-                                        <label for="waktu_selesai_pulang" class="form-label small text-muted mb-1">Batas Selesai</label>
+                                        <label for="waktu_selesai_pulang" class="form-label small text-muted mb-0">Batas Selesai</label>
                                         <input type="time" name="waktu_selesai_pulang" id="waktu_selesai_pulang" class="form-control form-control-sm" value="{{ old('waktu_selesai_pulang', '17:00') }}">
                                     </div>
                                 </div>
-                                <div class="form-text mt-2" style="font-size: 0.75rem;">
+                                <div class="form-text mt-1" style="font-size: 0.72rem;">
                                     Scan ke-2 pada QR yang sama saat jam pulang otomatis tercatat Hadir Pulang.
                                 </div>
                             </div>
