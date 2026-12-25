@@ -91,10 +91,148 @@ a:hover {
 }
 
 /*--------------------------------------------------------------
-# Header Custom Height (120px)
+# Header Custom Height (120px) & UIS Emerald Striped Theme
 --------------------------------------------------------------*/
 .header {
   height: 120px !important;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.045) 0px,
+      rgba(255, 255, 255, 0.045) 14px,
+      transparent 14px,
+      transparent 28px
+    ),
+    linear-gradient(135deg, #0b3b1e 0%, #046B26 58%, #15432D 100%) !important;
+  box-shadow: 0 4px 20px rgba(4, 59, 30, 0.22) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.header .header-brand-link {
+  width: auto !important;
+  min-width: auto !important;
+  gap: 14px;
+  margin-right: 12px !important;
+}
+
+.header .header-logo-wrap {
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+.header .header-logo-wrap img {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  margin-right: 0 !important;
+  object-fit: contain;
+}
+
+.header .header-brand-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.2;
+}
+
+.header .header-brand-title {
+  font-family: "Plus Jakarta Sans", "Nunito", system-ui, -apple-system, sans-serif;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #ffffff;
+  margin: 0;
+}
+
+.header .header-brand-sub {
+  font-family: "Plus Jakarta Sans", "Nunito", system-ui, -apple-system, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.84);
+  margin-top: 2px;
+}
+
+.header .toggle-sidebar-btn {
+  color: rgba(255, 255, 255, 0.92) !important;
+  font-size: 26px !important;
+  padding: 6px 9px !important;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  line-height: 1;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.header .toggle-sidebar-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff !important;
+}
+
+.header .header-nav .nav-icon {
+  color: rgba(255, 255, 255, 0.94) !important;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  margin-right: 16px !important;
+  transition: background 0.18s ease;
+}
+
+.header .header-nav .nav-icon:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff !important;
+}
+
+.header .header-nav .nav-icon .badge-number {
+  inset: -4px -6px auto auto !important;
+  border: 2px solid #0b3b1e;
+}
+
+.header .header-nav .nav-profile {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 5px 14px 5px 6px !important;
+  border-radius: 999px;
+  transition: background 0.18s ease;
+}
+
+.header .header-nav .nav-profile:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff !important;
+}
+
+.header .header-nav .nav-profile img {
+  border: 2px solid rgba(255, 255, 255, 0.75);
+}
+
+.header .header-nav .nav-profile span {
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+@media (max-width: 575.98px) {
+  .header .header-logo-wrap {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    padding: 4px;
+  }
+  .header .header-brand-title {
+    font-size: 1.05rem;
+  }
 }
 
 /*--------------------------------------------------------------

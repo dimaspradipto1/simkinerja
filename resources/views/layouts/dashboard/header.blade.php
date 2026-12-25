@@ -1,11 +1,16 @@
   <header id="header" class="header fixed-top d-flex align-items-center">
 
-      <div class="d-flex align-items-center justify-content-between">
-          <a href="{{ route('dashboard') }}" class="logo d-flex align-items-center">
-              <img src="{{ asset('assets/img/logouis.png') }}" alt="Logo UIS">
-              <span class="d-none d-lg-block">SIM KINERJA</span>
+      <div class="d-flex align-items-center gap-3">
+          <a href="{{ route('dashboard') }}" class="logo header-brand-link d-flex align-items-center text-decoration-none">
+              <div class="header-logo-wrap">
+                  <img src="{{ asset('assets/img/logouis.png') }}" alt="Logo UIS">
+              </div>
+              <div class="header-brand-text">
+                  <div class="header-brand-title">SIM KINERJA</div>
+                  <div class="header-brand-sub d-none d-sm-block">Universitas Ibnu Sina Batam</div>
+              </div>
           </a>
-          <i class="bi bi-list toggle-sidebar-btn"></i>
+          <i class="bi bi-list toggle-sidebar-btn" title="Tampilkan/Sembunyikan Menu"></i>
       </div>
 
       {{-- <div class="search-bar">
