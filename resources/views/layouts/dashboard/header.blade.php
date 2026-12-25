@@ -95,6 +95,16 @@
                       </li>
 
                       <li>
+                          <a class="dropdown-item d-flex align-items-center" href="{{ route('portal.modul') }}">
+                              <i class="bi bi-grid-fill text-success"></i>
+                              <span>Portal Modul</span>
+                          </a>
+                      </li>
+                      <li>
+                          <hr class="dropdown-divider">
+                      </li>
+
+                      <li>
                           <a class="dropdown-item d-flex align-items-center" href="{{ route('profile') }}">
                               <i class="bi bi-person"></i>
                               <span>My Profile</span>

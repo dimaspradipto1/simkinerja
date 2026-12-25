@@ -13,7 +13,7 @@ class AuthController extends Controller
     public function login()
     {
         if (Auth::check()) {
-            return redirect()->route('dashboard');
+            return redirect()->route('portal.modul');
         }
 
         return view('layouts.auth.login');
@@ -52,7 +52,7 @@ class AuthController extends Controller
                 ->autoClose(4000)
                 ->timerProgressBar();
 
-            return redirect()->intended(route('dashboard'));
+            return redirect()->intended(route('portal.modul'));
         }
 
         Alert::error('Login Gagal', 'Email/NUP atau Password salah')
