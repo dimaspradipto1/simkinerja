@@ -442,7 +442,7 @@ a:hover {
   box-shadow: 0px 2px 12px rgba(1, 41, 112, 0.07);
   border-bottom: 1px solid #eef2f7;
   transition: all 0.3s ease;
-  height: 44px;
+  height: 56px;
   overflow: visible !important;
 }
 
@@ -454,7 +454,7 @@ a:hover {
 .topbar-wrapper {
   display: flex;
   align-items: center;
-  height: 44px;
+  height: 56px;
   overflow: visible !important;
 }
 
@@ -642,9 +642,9 @@ a:hover {
   }
 }
 
-/* Override Main Layout & Margins (Header 76px + Topbar 44px) */
+/* Override Main Layout & Margins (Header 76px + Topbar 56px) */
 #main {
-  margin-top: 120px !important;
+  margin-top: 132px !important;
   margin-left: 0 !important;
   padding-top: 14px !important;
   padding-bottom: 18px !important;
