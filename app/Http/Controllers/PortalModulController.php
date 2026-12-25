@@ -53,14 +53,14 @@ class PortalModulController extends Controller
             if ($user->hasActualSuperAdminPrivilege()) {
                 $kinerjaRoles[] = [
                     'title' => 'Super Admin',
-                    'subtitle' => $unitLabel . ' • Akses Penuh Sistem',
+                    'subtitle' => $unitLabel,
                     'mode' => 'admin',
                     'url' => route('portal.select-role', ['mode' => 'admin', 'label' => 'Super Admin']),
                 ];
             } elseif ($user->hasActualAdminPrivilege()) {
                 $kinerjaRoles[] = [
                     'title' => 'Administrator',
-                    'subtitle' => $unitLabel . ' • Akses Pengelola Sistem',
+                    'subtitle' => $unitLabel,
                     'mode' => 'admin',
                     'url' => route('portal.select-role', ['mode' => 'admin', 'label' => 'Administrator']),
                 ];
@@ -71,7 +71,7 @@ class PortalModulController extends Controller
                 if (!in_array($jabUpper, ['SUPERADMIN', 'ADMIN', 'ADMIN ICT', 'ADMIN LPTI'], true)) {
                     $kinerjaRoles[] = [
                         'title' => $user->jabatan,
-                        'subtitle' => $unitLabel . ' • Akses Jabatan / Pegawai',
+                        'subtitle' => $unitLabel,
                         'mode' => 'jabatan',
                         'url' => route('portal.select-role', ['mode' => 'jabatan', 'label' => $user->jabatan]),
                     ];
