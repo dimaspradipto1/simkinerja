@@ -1,12 +1,12 @@
 @extends('layouts.dashboard.template')
 
 @section('content')
+@php
+    $defaultSession = $activeSessions->first();
+@endphp
 <div class="container-fluid px-0">
-    @php
-        $defaultSession = $activeSessions->first();
-    @endphp
     <!-- Quick Scan Absensi Kehadiran Kepanitiaan -->
-    <div class="card shadow-sm border-0 mb-3" style="background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%); border: 1px solid #bbf7d0 !important; border-radius: 14px;">
+    <div class="card shadow-sm border-0 mb-3" style="background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%); border: 1px solid #bbf7d0 !important; border-radius: 12px;">
         <div class="card-body p-3">
             <div class="row align-items-center g-2">
                 <div class="col-md-8">
@@ -39,7 +39,7 @@
                                 data-slug="{{ $defaultSession->legacy_slug ?? 'sesi-' . $defaultSession->id }}"
                                 data-token="{{ $defaultSession->token }}"
                             @else
-                                data-title="Absensi Kehadiran"
+                                data-title="Absensi Kehadiran Kepanitiaan"
                             @endif
                             data-active="1"
                             onclick="window.openScanBarcodeModal(this)">
