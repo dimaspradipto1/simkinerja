@@ -2,39 +2,6 @@
 
 @section('content')
 <div class="container-fluid px-0">
-    <!-- Hero Banner Modul Kepanitiaan -->
-    <div class="card border-0 shadow-sm mb-4 overflow-hidden" style="border-radius: 16px;">
-        <div class="card-body p-4 text-white"
-             style="background: repeating-linear-gradient(-45deg, rgba(255,255,255,0.045) 0px, rgba(255,255,255,0.045) 14px, transparent 14px, transparent 28px), linear-gradient(135deg, #0b3b1e 0%, #046B26 58%, #15432D 100%);">
-            <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
-                <div>
-                    <span class="badge bg-white bg-opacity-25 text-white fw-semibold px-3 py-1 rounded-pill mb-2" style="font-size: 0.75rem;">
-                        <i class="bi bi-qr-code-scan me-1"></i>Modul Kepanitiaan
-                    </span>
-                    <h4 class="fw-bold mb-1 text-white">Dashboard Kepanitiaan</h4>
-                    <p class="mb-0 text-white-50" style="font-size: 0.9rem;">
-                        Kelola seluruh siklus kepanitiaan secara terpadu: mulai dari absensi barcode, sesi aktif, rekapitulasi kehadiran, SK kepanitiaan, hingga Laporan Pertanggungjawaban (LPJ).
-                    </p>
-                </div>
-                <div class="d-flex flex-wrap gap-2">
-                    @if($isAdmin)
-                        <a href="{{ route('pengaturan-absensi.create') }}" class="btn btn-light fw-semibold text-success rounded-pill px-3 py-2" style="font-size: 0.84rem;">
-                            <i class="bi bi-plus-circle-fill me-1"></i>Buat Sesi Absensi
-                        </a>
-                    @endif
-                    @if($user->canAccessLpj())
-                        <a href="{{ route('lpj.create') }}" class="btn btn-outline-light fw-semibold rounded-pill px-3 py-2" style="font-size: 0.84rem;">
-                            <i class="bi bi-file-earmark-plus me-1"></i>Tambah LPJ
-                        </a>
-                    @endif
-                    <a href="{{ route('portal.modul') }}" class="btn btn-outline-light fw-semibold rounded-pill px-3 py-2" style="font-size: 0.84rem;">
-                        <i class="bi bi-grid-3x3-gap-fill me-1"></i>Portal Modul
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Ringkasan Statistik Kepanitiaan -->
     <div class="row g-3 mb-4">
         <div class="col-12 col-sm-6 col-xl-3">
