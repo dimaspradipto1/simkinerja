@@ -1064,10 +1064,15 @@ a:hover {
 }
 
 #main .dt-container .form-select,
+#main .dataTables_wrapper .form-select {
+  padding: 0.22rem 1.85rem 0.22rem 0.55rem !important;
+  font-size: 12px !important;
+  min-height: auto !important;
+}
+
 #main .dt-container .form-control,
-#main .dataTables_wrapper .form-select,
 #main .dataTables_wrapper .form-control {
-  padding: 0.22rem 0.5rem !important;
+  padding: 0.22rem 0.55rem !important;
   font-size: 12px !important;
   min-height: auto !important;
 }

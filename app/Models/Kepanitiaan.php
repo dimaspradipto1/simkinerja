@@ -74,11 +74,7 @@ class Kepanitiaan extends Kegiatan
 
         $posisi = $this->getUserSkPosition($user);
         if (!$posisi) {
-            // Fallback: cek apakah user pembuat kepanitiaan
-            if ((int) $this->user_id === (int) $user->id) {
-                return 'pengelola';
-            }
-            if ($user->isPimpinanRektorat() || $user->isPimpinanUnit()) {
+            if ($user->isPimpinanRektorat()) {
                 return 'pimpinan';
             }
             return 'none';
