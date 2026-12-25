@@ -290,7 +290,7 @@
                 <div class="col-6 col-lg-3">
                     <div class="card rekap-card shadow-sm border-0 border-start border-4 border-primary h-100 mb-0">
                         <div class="card-body p-3 d-flex align-items-center">
-                            <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3 text-primary d-flex align-items-center justify-content-center" style="width:48px;height:48px;">
+                            <div class="rounded-circle p-3 me-3 d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#e0f2fe;color:#0284c7;">
                                 <i class="bi bi-play-circle fs-4"></i>
                             </div>
                             <div><div class="text-secondary small fw-bold mb-0">SEDANG PROSES</div>
@@ -315,7 +315,7 @@
             <div class="row mb-4">
                 <div class="col-lg-5 mb-3 mb-lg-0">
                     <div class="card shadow-sm border-0 h-100">
-                        <div class="card-header-green"><i class="bi bi-pie-chart-fill me-1"></i> Perbandingan Status</div>
+                        <div class="card-header bg-white border-bottom py-2 fw-bold text-dark small"><i class="bi bi-pie-chart-fill text-success me-1"></i> Perbandingan Status</div>
                         <div class="card-body pt-3 d-flex flex-column justify-content-center align-items-center" style="min-height:260px;">
                             <div style="width:200px;height:200px;"><canvas id="rk-chartStatus"></canvas></div>
                             <div class="mt-2 text-center text-muted small" id="rk-chart-no-data" style="display:none;"><i class="bi bi-info-circle me-1"></i> Tidak ada data</div>
@@ -324,7 +324,7 @@
                 </div>
                 <div class="col-lg-7">
                     <div class="card shadow-sm border-0 h-100">
-                        <div class="card-header-green"><i class="bi bi-percent me-1"></i> Persentase Capaian</div>
+                        <div class="card-header bg-white border-bottom py-2 fw-bold text-dark small"><i class="bi bi-bar-chart-steps text-success me-1"></i> Persentase Capaian</div>
                         <div class="card-body pt-3 d-flex flex-column justify-content-between">
                             <div>
                                 <h6 class="fw-bold text-secondary mb-3">Persentase Capaian Kerja (Selesai vs Total)</h6>
@@ -361,7 +361,7 @@
 
             {{-- DataTable --}}
             <div class="card shadow-sm border-0">
-                <div class="card-header-green"><i class="bi bi-list-check me-1"></i> Rincian Rutinitas</div>
+                <div class="card-header bg-white border-bottom py-2 fw-bold text-dark small"><i class="bi bi-list-check text-success me-1"></i> Rincian Rutinitas</div>
                 <div class="card-body pt-3">
                     <div class="table-responsive">
                         <table id="rk-table" class="table table-hover w-100 align-middle" style="font-size:0.88rem;">
@@ -415,7 +415,7 @@
                 <div class="col-6 col-lg-3">
                     <div class="card rekap-card shadow-sm border-0 border-start border-4 border-primary h-100 mb-0">
                         <div class="card-body p-3 d-flex align-items-center">
-                            <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3 text-primary d-flex align-items-center justify-content-center" style="width:48px;height:48px;">
+                            <div class="rounded-circle p-3 me-3 d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#e0f2fe;color:#0284c7;">
                                 <i class="bi bi-play-circle fs-4"></i>
                             </div>
                             <div><div class="text-secondary small fw-bold mb-0">SEDANG PROSES</div>
@@ -440,7 +440,7 @@
             <div class="row mb-4">
                 <div class="col-lg-5 mb-3 mb-lg-0">
                     <div class="card shadow-sm border-0 h-100">
-                        <div class="card-header-green"><i class="bi bi-pie-chart-fill me-1"></i> Perbandingan Status</div>
+                        <div class="card-header bg-white border-bottom py-2 fw-bold text-dark small"><i class="bi bi-pie-chart-fill text-success me-1"></i> Perbandingan Status</div>
                         <div class="card-body pt-3 d-flex flex-column justify-content-center align-items-center" style="min-height:260px;">
                             <div style="width:200px;height:200px;"><canvas id="pan-chartStatus"></canvas></div>
                             <div class="mt-2 text-center text-muted small" id="pan-chart-no-data" style="display:none;"><i class="bi bi-info-circle me-1"></i> Tidak ada data</div>
@@ -449,7 +449,7 @@
                 </div>
                 <div class="col-lg-7">
                     <div class="card shadow-sm border-0 h-100">
-                        <div class="card-header-green"><i class="bi bi-percent me-1"></i> Persentase Capaian</div>
+                        <div class="card-header bg-white border-bottom py-2 fw-bold text-dark small"><i class="bi bi-bar-chart-steps text-success me-1"></i> Persentase Capaian</div>
                         <div class="card-body pt-3 d-flex flex-column justify-content-between">
                             <div>
                                 <h6 class="fw-bold text-secondary mb-3">Persentase Capaian Kerja (Selesai vs Total)</h6>
@@ -486,7 +486,7 @@
 
             {{-- DataTable --}}
             <div class="card shadow-sm border-0">
-                <div class="card-header-green"><i class="bi bi-list-check me-1"></i> Rincian Kegiatan Kepanitiaan</div>
+                <div class="card-header bg-white border-bottom py-2 fw-bold text-dark small"><i class="bi bi-list-check text-success me-1"></i> Rincian Kegiatan Kepanitiaan</div>
                 <div class="card-body pt-3">
                     <div class="table-responsive">
                         <table id="pan-table" class="table table-hover w-100" style="font-size:0.9rem;">
@@ -537,7 +537,7 @@
                 <div class="col-6 col-lg-3">
                     <div class="card rekap-card shadow-sm border-0 border-start border-4 border-primary h-100 mb-0">
                         <div class="card-body p-3 d-flex align-items-center">
-                            <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3 text-primary d-flex align-items-center justify-content-center" style="width:48px;height:48px;">
+                            <div class="rounded-circle p-3 me-3 d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#e0f2fe;color:#0284c7;">
                                 <i class="bi bi-play-circle fs-4"></i>
                             </div>
                             <div><div class="text-secondary small fw-bold mb-0">SEDANG PROSES</div>
@@ -562,7 +562,7 @@
             <div class="row mb-4">
                 <div class="col-lg-5 mb-3 mb-lg-0">
                     <div class="card shadow-sm border-0 h-100">
-                        <div class="card-header-green"><i class="bi bi-pie-chart-fill me-1"></i> Perbandingan Status Insidentil</div>
+                        <div class="card-header bg-white border-bottom py-2 fw-bold text-dark small"><i class="bi bi-pie-chart-fill text-success me-1"></i> Perbandingan Status Insidentil</div>
                         <div class="card-body pt-3 d-flex flex-column justify-content-center align-items-center" style="min-height:260px;">
                             <div style="width:200px;height:200px;"><canvas id="ins-chartStatus"></canvas></div>
                             <div class="mt-2 text-center text-muted small" id="ins-chart-no-data" style="display:none;"><i class="bi bi-info-circle me-1"></i> Tidak ada data</div>
@@ -571,7 +571,7 @@
                 </div>
                 <div class="col-lg-7">
                     <div class="card shadow-sm border-0 h-100">
-                        <div class="card-header-green"><i class="bi bi-percent me-1"></i> Persentase Capaian Insidentil</div>
+                        <div class="card-header bg-white border-bottom py-2 fw-bold text-dark small"><i class="bi bi-bar-chart-steps text-success me-1"></i> Persentase Capaian Insidentil</div>
                         <div class="card-body pt-3 d-flex flex-column justify-content-between">
                             <div>
                                 <h6 class="fw-bold text-secondary mb-3">Persentase Capaian Kerja (Selesai vs Total)</h6>
@@ -590,7 +590,7 @@
 
             {{-- DataTable --}}
             <div class="card shadow-sm border-0">
-                <div class="card-header-green"><i class="bi bi-list-check me-1"></i> Rincian Tugas Insidentil</div>
+                <div class="card-header bg-white border-bottom py-2 fw-bold text-dark small"><i class="bi bi-list-check text-success me-1"></i> Rincian Tugas Insidentil</div>
                 <div class="card-body pt-3">
                     <div class="table-responsive">
                         <table class="table table-striped table-hover align-middle w-100" id="ins-table">
@@ -1014,7 +1014,8 @@ $(document).ready(function() {
                     }
                 },
                 columns: [
-                    { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, className: 'text-center' },
+                    { data: null, orderable: false, searchable: false, className: 'text-center',
+                      render: function(data, type, row, meta) { return meta.row + meta.settings._iDisplayStart + 1; } },
                     { data: 'pembuat', name: 'pembuat' },
                     { data: 'uraian_tugas', name: 'uraian_tugas' },
                     { data: 'rekan_kerja', name: 'rekan_kerja' },
