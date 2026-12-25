@@ -724,48 +724,6 @@
                 @endforeach
             </div>
         </div>
-
-        <!-- Monitoring Status Card -->
-        <div class="card shadow-sm border-0 mb-4">
-            <div class="card-header bg-white py-3 border-bottom">
-                <h5 class="card-title m-0 fw-bold fs-6 text-dark">
-                    <i class="bi bi-shield-check text-primary me-2"></i>Status Kinerja Sistem
-                </h5>
-            </div>
-            <div class="card-body p-3">
-                <div class="p-3 rounded mb-3" style="background-color: #f8fafc; border: 1px solid #e2e8f0;">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="text-secondary small fw-semibold">Unit Kerja Logged-in</span>
-                        <span class="badge bg-success">{{ auth()->user()->unit ?? 'Sistem' }}</span>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="text-secondary small fw-semibold">
-                            @if(isset($isCampusWide) && $isCampusWide)
-                                Total Pegawai Sistem
-                            @else
-                                Total Pegawai (OTK)
-                            @endif
-                        </span>
-                        <span class="fw-bold text-dark">{{ $totalPegawai }} Pegawai</span>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between">
-                        <span class="text-secondary small fw-semibold">Tanggal Hari Ini</span>
-                        <span class="fw-semibold text-muted small">{{ date('d M Y') }}</span>
-                    </div>
-                </div>
-
-                <div class="p-3 rounded" style="background-color: #f0fdf4; border: 1px solid #bbf7d0;">
-                    <h6 class="fw-bold text-success mb-2" style="font-size: 0.9rem;">
-                        <i class="bi bi-lightbulb-fill me-1"></i> Petunjuk Pengisian
-                    </h6>
-                    <ul class="ps-3 mb-0 text-dark small" style="line-height: 1.6;">
-                        <li>Klik <strong>Mulai</strong> saat Anda memulai pengerjaan tugas.</li>
-                        <li>Klik <strong>Selesai</strong> setelah pekerjaan rampung.</li>
-                        <li>Sertakan berkas atau link Drive jika diperlukan.</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
     </div>
 
     <!-- SISI KANAN: col-lg-8 (Scan Hub & Tabel Kegiatan) -->
