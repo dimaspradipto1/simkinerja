@@ -822,16 +822,16 @@
         <!-- Unified Table: Gabungan Rutinitas, Kepanitiaan & Insidentil     -->
         <!-- ============================================================== -->
         <div class="card shadow-sm border-0 mb-4">
-            <div class="card-header bg-white py-3 border-bottom">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                    <h5 class="card-title m-0 fw-bold fs-6 text-dark">
+            <div class="card-header bg-white py-2 border-bottom">
+                <div class="d-flex flex-wrap flex-lg-nowrap align-items-center justify-content-between gap-2">
+                    <h5 class="card-title m-0 fw-bold fs-6 text-dark text-nowrap d-inline-flex align-items-center">
                         <i class="bi bi-journal-check text-success me-2"></i>Kegiatan
                     </h5>
 
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                        <form action="{{ route('dashboard') }}" method="GET" class="d-flex flex-wrap align-items-center gap-2 m-0">
+                    <div class="d-flex flex-wrap flex-lg-nowrap align-items-center gap-2 ms-lg-auto">
+                        <form action="{{ route('dashboard') }}" method="GET" class="d-flex flex-wrap flex-sm-nowrap align-items-center gap-2 m-0">
                             <!-- Dropdown Filter Kategori -->
-                            <select name="filter_kategori" class="form-select form-select-sm" style="width: auto; min-width: 140px;" onchange="this.form.submit()">
+                            <select name="filter_kategori" class="form-select form-select-sm" style="width: 140px; flex-shrink: 0;" onchange="this.form.submit()">
                                 <option value="all" {{ request('filter_kategori') == 'all' || !request('filter_kategori') ? 'selected' : '' }}>Semua Kategori</option>
                                 <option value="rutinitas" {{ request('filter_kategori') == 'rutinitas' ? 'selected' : '' }}>Rutinitas</option>
                                 <option value="kepanitiaan" {{ request('filter_kategori') == 'kepanitiaan' ? 'selected' : '' }}>Kepanitiaan</option>
@@ -839,7 +839,7 @@
                             </select>
 
                             <!-- Dropdown Filter Status -->
-                            <select name="filter_status" class="form-select form-select-sm" style="width: auto; min-width: 130px;" onchange="this.form.submit()">
+                            <select name="filter_status" class="form-select form-select-sm" style="width: 135px; flex-shrink: 0;" onchange="this.form.submit()">
                                 <option value="all" {{ request('filter_status') == 'all' || !request('filter_status') ? 'selected' : '' }}>Semua Status</option>
                                 <option value="Belum Dimulai" {{ request('filter_status') == 'Belum Dimulai' ? 'selected' : '' }}>Belum Dimulai</option>
                                 <option value="Proses" {{ request('filter_status') == 'Proses' ? 'selected' : '' }}>Sedang Berjalan</option>
@@ -848,20 +848,20 @@
                             </select>
 
                             <!-- Search Input -->
-                            <div class="input-group input-group-sm" style="max-width: 200px;">
+                            <div class="input-group input-group-sm" style="width: 190px; flex-shrink: 0;">
                                 <input type="text" name="search_kegiatan" class="form-control" placeholder="Cari..." value="{{ request('search_kegiatan', request('search_utama')) }}">
                                 <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
                             </div>
 
                             @if((request('filter_kategori') && request('filter_kategori') != 'all') || (request('filter_status') && request('filter_status') != 'all') || request('search_kegiatan'))
-                                <a href="{{ route('dashboard') }}" class="btn btn-sm btn-light border text-secondary" title="Reset Filter">
+                                <a href="{{ route('dashboard') }}" class="btn btn-sm btn-light border text-secondary flex-shrink-0" title="Reset Filter">
                                     <i class="bi bi-arrow-counterclockwise"></i>
                                 </a>
                             @endif
                         </form>
 
-                        <a href="{{ route('kegiatan.index') }}" class="btn btn-sm btn-outline-success fw-semibold text-nowrap">
-                            Lihat Semua <i class="bi bi-arrow-right me-1"></i>
+                        <a href="{{ route('kegiatan.index') }}" class="btn btn-sm btn-outline-success fw-semibold text-nowrap flex-shrink-0">
+                            Lihat Semua <i class="bi bi-arrow-right ms-1"></i>
                         </a>
                     </div>
                 </div>
