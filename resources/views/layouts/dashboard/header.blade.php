@@ -32,7 +32,51 @@
                   $authUser = auth()->user();
                   $notifications = \App\Http\Controllers\NotificationController::fetchData($authUser);
                   $notifCount = $notifications->count();
+                  $canAccessKinerjaHeader = $authUser ? $authUser->canAccessKinerja() : false;
+                  $canAccessKepanitiaanHeader = $authUser ? $authUser->canAccessAbsensi() : false;
+                  $activeKepanitiaanCountHeader = $canAccessKepanitiaanHeader
+                      ? \App\Models\KepanitiaanSesiAbsensi::where('is_active', true)
+                          ->whereHas('kepanitiaan', fn ($q) => $q->where('kategori', 'Kepanitiaan'))
+                          ->count()
+                      : 0;
               @endphp
+
+              <!-- Daftar Modul Switcher (9-dot grid) -->
+              <li class="nav-item dropdown" id="moduleSwitcherContainer">
+                  <a class="nav-link nav-icon" href="#" id="moduleSwitcherBtn" data-bs-toggle="dropdown" aria-expanded="false" title="Daftar Modul">
+                      <i class="bi bi-grid-3x3-gap-fill"></i>
+                  </a>
+
+                  <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow module-switcher-menu shadow-lg border-0 p-0"
+                       aria-labelledby="moduleSwitcherBtn">
+                      <div class="module-switcher-header">
+                          <span class="module-switcher-title">Daftar Modul</span>
+                          <a href="{{ route('portal.modul') }}" class="module-switcher-all">Semua</a>
+                      </div>
+                      <div class="module-switcher-grid">
+                          @if($canAccessKinerjaHeader)
+                              <a href="{{ route('dashboard') }}" class="module-switcher-tile">
+                                  <div class="module-switcher-icon icon-kinerja">
+                                      <i class="bi bi-bar-chart-line-fill"></i>
+                                  </div>
+                                  <span class="module-switcher-label">SIM Kinerja</span>
+                              </a>
+                          @endif
+
+                          @if($canAccessKepanitiaanHeader)
+                              <a href="{{ route('portal.modul', ['modul' => 'kepanitiaan']) }}" class="module-switcher-tile">
+                                  <div class="module-switcher-icon icon-kepanitiaan">
+                                      <i class="bi bi-qr-code-scan"></i>
+                                      @if($activeKepanitiaanCountHeader > 0)
+                                          <span class="module-switcher-dot" title="{{ $activeKepanitiaanCountHeader }} sesi aktif">{{ $activeKepanitiaanCountHeader }}</span>
+                                      @endif
+                                  </div>
+                                  <span class="module-switcher-label">Kepanitiaan</span>
+                              </a>
+                          @endif
+                      </div>
+                  </div>
+              </li>
 
               <li class="nav-item dropdown" id="notificationDropdownContainer">
 

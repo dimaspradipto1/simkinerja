@@ -223,15 +223,208 @@ a:hover {
   font-weight: 600;
 }
 
-@media (max-width: 575.98px) {
+/*--------------------------------------------------------------
+# Module Switcher Popover (Daftar Modul 9-Dot Grid)
+--------------------------------------------------------------*/
+.header-nav .module-switcher-menu {
+  width: 310px;
+  max-width: calc(100vw - 24px);
+  border-radius: 16px !important;
+  overflow: hidden;
+  padding: 0 !important;
+  margin-top: 10px !important;
+  background: #ffffff;
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+}
+
+.module-switcher-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 18px 13px;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.module-switcher-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.module-switcher-all {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #046B26 !important;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.module-switcher-all:hover {
+  opacity: 0.8;
+  text-decoration: underline;
+}
+
+.module-switcher-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 16px 14px 18px;
+}
+
+.module-switcher-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none !important;
+  padding: 12px 8px;
+  border-radius: 12px;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.module-switcher-tile:hover {
+  background-color: #f4f8f5;
+  transform: translateY(-2px);
+}
+
+.module-switcher-icon {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  margin-bottom: 8px;
+}
+
+.module-switcher-icon.icon-kinerja {
+  background: #ecfdf5;
+  color: #046B26;
+}
+
+.module-switcher-icon.icon-kepanitiaan {
+  background: #e0f2fe;
+  color: #0284c7;
+}
+
+.module-switcher-dot {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #046B26;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+  line-height: 1;
+}
+
+.module-switcher-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #1e293b;
+  text-align: center;
+  line-height: 1.25;
+}
+
+/*--------------------------------------------------------------
+# Responsive Header for Tablet (<= 991.98px) & Mobile (<= 575.98px)
+--------------------------------------------------------------*/
+@media (max-width: 991.98px) {
+  .header {
+    height: 84px !important;
+  }
   .header .header-logo-wrap {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    padding: 5px;
+  }
+  .header .header-brand-title {
+    font-size: 1.12rem;
+  }
+  .header .header-brand-sub {
+    font-size: 0.76rem;
+  }
+  .header .toggle-sidebar-btn {
+    font-size: 22px !important;
+    padding: 6px 8px !important;
+  }
+  .header .header-nav .nav-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 19px;
+    margin-right: 10px !important;
+  }
+  .header .header-nav .nav-item.pe-3 {
+    padding-right: 0 !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .header .header-nav .nav-profile {
+    padding: 3px !important;
+  }
+  .header .header-nav .nav-profile img {
+    width: 32px !important;
+    height: 32px !important;
+  }
+  .header-nav .module-switcher-menu,
+  .header-nav .notifications {
+    position: fixed !important;
+    top: 78px !important;
+    right: 12px !important;
+    left: auto !important;
+    transform: none !important;
+    width: min(310px, calc(100vw - 24px)) !important;
+    min-width: 0 !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .header {
+    height: 72px !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+  .header .header-brand-link {
+    gap: 10px;
+    margin-right: 4px !important;
+  }
+  .header .header-logo-wrap {
+    width: 38px;
+    height: 38px;
     border-radius: 10px;
     padding: 4px;
   }
   .header .header-brand-title {
-    font-size: 1.05rem;
+    font-size: 0.98rem;
+    letter-spacing: 0.2px;
+  }
+  .header .toggle-sidebar-btn {
+    font-size: 20px !important;
+    padding: 5px 7px !important;
+  }
+  .header .header-nav .nav-icon {
+    width: 35px;
+    height: 35px;
+    font-size: 17px;
+    margin-right: 8px !important;
+    border-radius: 9px;
+  }
+  .header-nav .module-switcher-menu,
+  .header-nav .notifications {
+    top: 70px !important;
   }
 }
 
@@ -491,7 +684,7 @@ a:hover {
 /* Mobile & Tablet behaviors (< 992px) */
 @media (max-width: 991px) {
   .topbar-nav {
-    top: 120px !important;
+    top: 84px !important;
     height: auto;
     max-height: 0;
     overflow: hidden !important;
@@ -503,7 +696,7 @@ a:hover {
   }
 
   .toggle-sidebar .topbar-nav {
-    max-height: calc(100vh - 130px);
+    max-height: calc(100vh - 92px);
     overflow-y: auto !important;
     opacity: 1;
     pointer-events: auto;
@@ -541,7 +734,23 @@ a:hover {
   }
 
   #main {
-    margin-top: 135px !important;
+    margin-top: 98px !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .topbar-nav {
+    top: 72px !important;
+  }
+
+  .toggle-sidebar .topbar-nav {
+    max-height: calc(100vh - 78px);
+  }
+
+  #main {
+    margin-top: 86px !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
   }
 }
 
