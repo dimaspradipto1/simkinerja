@@ -16,7 +16,7 @@
                         </div>
                         <div>
                             <div class="d-flex align-items-center gap-2">
-                                <h6 class="fw-bold m-0 text-dark" style="font-size: 0.9rem;">Scan Absensi Kehadiran (Wajib SK)</h6>
+                                <h6 class="fw-bold m-0 text-dark" style="font-size: 0.9rem;">Scan Absensi Kehadiran</h6>
                                 @if($defaultSession)
                                     <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">{{ $activeSessions->count() }} Sesi Aktif</span>
                                 @endif

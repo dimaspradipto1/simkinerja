@@ -64,7 +64,7 @@
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link {{ $activeTab === 'rekap' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tab-rekap" type="button" role="tab">
-                        <i class="bi bi-clipboard2-check"></i> 3. Rekap Wajib SK
+                        <i class="bi bi-clipboard2-check"></i> 3. Rekap Kehadiran
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
