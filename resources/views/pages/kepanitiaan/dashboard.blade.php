@@ -4,28 +4,28 @@
 @php
     $defaultSession = $activeSessions->first();
 @endphp
-<div class="container-fluid px-0">
-    <!-- Quick Scan Absensi Kehadiran Kepanitiaan -->
-    <div class="card shadow-sm border-0 mb-3" style="background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%); border: 1px solid #bbf7d0 !important; border-radius: 12px;">
-        <div class="card-body p-3">
+<section class="section">
+    <!-- Quick Scan Absensi Barcode (Wajib untuk Semua Personel SK) -->
+    <div class="card shadow-sm border-0 mb-3" style="background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%); border: 1px solid #bbf7d0 !important; border-radius: 10px;">
+        <div class="card-body py-2 px-3">
             <div class="row align-items-center g-2">
                 <div class="col-md-8">
                     <div class="d-flex align-items-center gap-3">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fs-5 shadow-sm" style="width: 42px; height: 42px; min-width: 42px; background: linear-gradient(135deg, #198754 0%, #20c997 100%);">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fs-5 shadow-sm" style="width: 38px; height: 38px; min-width: 38px; background: linear-gradient(135deg, #046B26 0%, #16a34a 100%);">
                             <i class="bi bi-qr-code-scan"></i>
                         </div>
                         <div>
                             <div class="d-flex align-items-center gap-2">
-                                <h6 class="fw-bold m-0 fs-6 text-dark">Scan Absensi Kehadiran</h6>
+                                <h6 class="fw-bold m-0 text-dark" style="font-size: 0.9rem;">Scan Absensi Kehadiran (Wajib SK)</h6>
                                 @if($defaultSession)
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill" style="font-size: 0.68rem;">Sesi Aktif</span>
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">{{ $activeSessions->count() }} Sesi Aktif</span>
                                 @endif
                             </div>
-                            <p class="m-0 text-muted small" style="font-size: 0.78rem;">
+                            <p class="m-0 text-muted small">
                                 @if($defaultSession)
-                                    Sesi: <strong>{{ $defaultSession->nama_sesi }}</strong> ({{ $defaultSession->kepanitiaan->uraian_tugas ?? 'Kepanitiaan' }}).
+                                    Sesi aktif: <strong>{{ $defaultSession->nama_sesi }}</strong> ({{ optional($defaultSession->kepanitiaan)->uraian_tugas ?? 'Kepanitiaan' }}).
                                 @else
-                                    Scan QR Code untuk mencatat kehadiran Anda pada sesi kepanitiaan yang aktif.
+                                    Scan QR Code untuk mencatat kehadiran Anda pada sesi rapat atau pelaksanaan kepanitiaan yang sedang aktif.
                                 @endif
                             </p>
                         </div>
@@ -33,7 +33,7 @@
                 </div>
                 <div class="col-md-4 text-md-end">
                     <button type="button"
-                            class="btn btn-success btn-sm rounded-pill shadow-sm btn-scan-barcode-modal d-inline-flex align-items-center justify-content-center px-3 py-1.5 fw-semibold"
+                            class="btn btn-success btn-sm rounded-pill shadow-sm btn-scan-barcode-modal d-inline-flex align-items-center justify-content-center px-3 py-1 fw-semibold"
                             @if($defaultSession)
                                 data-title="{{ $defaultSession->nama_sesi }}"
                                 data-slug="{{ $defaultSession->legacy_slug ?? 'sesi-' . $defaultSession->id }}"
@@ -51,74 +51,70 @@
         </div>
     </div>
 
-    <!-- Ringkasan Statistik Kepanitiaan -->
-    <div class="row g-3 mb-4">
-        <div class="col-12 col-sm-6 col-xl-3">
-            <a href="{{ $isAdmin ? route('pengaturan-absensi.active') : '#daftarSesiAktif' }}" class="text-decoration-none">
-                <div class="card border-0 shadow-sm h-100" style="border-radius: 14px;">
-                    <div class="card-body p-3 d-flex align-items-center gap-3">
+    <!-- 4 Kartu Ringkasan Sesuai Role -->
+    <div class="row g-2 mb-3">
+        <div class="col-6 col-xl-3">
+            <a href="{{ route('kepanitiaan.workspace.index') }}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body py-2 px-3 d-flex align-items-center gap-3">
                         <div class="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
-                             style="width: 52px; height: 52px; background: #ecfdf5; color: #046B26; font-size: 1.45rem;">
+                             style="width: 42px; height: 42px; background: #ecfdf5; color: #046B26; font-size: 1.25rem;">
+                            <i class="bi bi-folder2-open"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small">{{ $isAdmin ? 'Total Kepanitiaan' : 'Kepanitiaan Saya' }}</div>
+                            <div class="fw-bold text-dark fs-5 lh-sm">{{ $kepanitiaans->count() }}</div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <a href="{{ $isAdmin ? route('pengaturan-absensi.active') : '#sesiAktifCard' }}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body py-2 px-3 d-flex align-items-center gap-3">
+                        <div class="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+                             style="width: 42px; height: 42px; background: #e0f2fe; color: #0284c7; font-size: 1.25rem;">
                             <i class="bi bi-broadcast"></i>
                         </div>
                         <div>
-                            <div class="text-muted fw-semibold" style="font-size: 0.78rem;">Sesi Absensi Aktif</div>
-                            <div class="fw-bold text-dark fs-4 lh-sm">{{ $activeSessions->count() }}</div>
-                            <div class="text-success" style="font-size: 0.74rem;">Dari {{ $totalSessions }} total sesi</div>
+                            <div class="text-muted small">Sesi Absensi Aktif</div>
+                            <div class="fw-bold text-dark fs-5 lh-sm">{{ $activeSessions->count() }}</div>
                         </div>
                     </div>
                 </div>
             </a>
         </div>
 
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-6 col-xl-3">
             <a href="{{ route('rekapitulasi-absensi.index') }}" class="text-decoration-none">
-                <div class="card border-0 shadow-sm h-100" style="border-radius: 14px;">
-                    <div class="card-body p-3 d-flex align-items-center gap-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body py-2 px-3 d-flex align-items-center gap-3">
                         <div class="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
-                             style="width: 52px; height: 52px; background: #e0f2fe; color: #0284c7; font-size: 1.45rem;">
+                             style="width: 42px; height: 42px; background: #fef3c7; color: #b45309; font-size: 1.25rem;">
                             <i class="bi bi-person-check-fill"></i>
                         </div>
                         <div>
-                            <div class="text-muted fw-semibold" style="font-size: 0.78rem;">{{ $isAdmin ? 'Total Presensi Tercatat' : 'Presensi Saya' }}</div>
-                            <div class="fw-bold text-dark fs-4 lh-sm">{{ number_format($totalPresensi) }}</div>
-                            <div class="text-primary" style="font-size: 0.74rem;">Lihat rekapitulasi &rarr;</div>
+                            <div class="text-muted small">{{ $isAdmin ? 'Total Presensi Barcode' : 'Presensi Saya' }}</div>
+                            <div class="fw-bold text-dark fs-5 lh-sm">{{ number_format($totalPresensi) }}</div>
                         </div>
                     </div>
                 </div>
             </a>
         </div>
 
-        <div class="col-12 col-sm-6 col-xl-3">
-            <a href="{{ route('lpj.index') }}" class="text-decoration-none">
-                <div class="card border-0 shadow-sm h-100" style="border-radius: 14px;">
-                    <div class="card-body p-3 d-flex align-items-center gap-3">
+        <div class="col-6 col-xl-3">
+            <a href="{{ $isAdmin ? route('kepanitiaan.master-jenis.index') : route('kepanitiaan.workspace.index') }}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body py-2 px-3 d-flex align-items-center gap-3">
                         <div class="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
-                             style="width: 52px; height: 52px; background: #fef3c7; color: #b45309; font-size: 1.45rem;">
-                            <i class="bi bi-file-earmark-text-fill"></i>
+                             style="width: 42px; height: 42px; background: #f3e8ff; color: #7e22ce; font-size: 1.25rem;">
+                            <i class="bi {{ $isAdmin ? 'bi-list-ul' : 'bi-file-earmark-check' }}"></i>
                         </div>
                         <div>
-                            <div class="text-muted fw-semibold" style="font-size: 0.78rem;">Laporan LPJ</div>
-                            <div class="fw-bold text-dark fs-4 lh-sm">{{ number_format($totalLpj) }}</div>
-                            <div class="text-warning-emphasis" style="font-size: 0.74rem;">Kelola dokumen LPJ &rarr;</div>
-                        </div>
-                    </div>
-                </div>
-            </a>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <a href="{{ $isAdmin ? route('sk-kepanitiaan.index') : route('rekapitulasi-kepanitiaan.index') }}" class="text-decoration-none">
-                <div class="card border-0 shadow-sm h-100" style="border-radius: 14px;">
-                    <div class="card-body p-3 d-flex align-items-center gap-3">
-                        <div class="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
-                             style="width: 52px; height: 52px; background: #f3e8ff; color: #7e22ce; font-size: 1.45rem;">
-                            <i class="bi bi-award-fill"></i>
-                        </div>
-                        <div>
-                            <div class="text-muted fw-semibold" style="font-size: 0.78rem;">SK Kepanitiaan</div>
-                            <div class="fw-bold text-dark fs-4 lh-sm">{{ number_format($totalSk) }}</div>
-                            <div style="font-size: 0.74rem; color: #7e22ce;">{{ $isAdmin ? 'Kelola SK & personel →' : 'Rekap kepanitiaan →' }}</div>
+                            <div class="text-muted small">{{ $isAdmin ? 'Master Jenis Panitia' : 'Dokumen LPJ' }}</div>
+                            <div class="fw-bold text-dark fs-5 lh-sm">{{ $isAdmin ? $totalMasterJenis : $pendingLpjCount }}</div>
                         </div>
                     </div>
                 </div>
@@ -126,238 +122,167 @@
         </div>
     </div>
 
-    <!-- Sesi Absensi Kepanitiaan Aktif -->
-    <div class="card border-0 shadow-sm mb-4" id="daftarSesiAktif" style="border-radius: 14px;">
-        <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <div>
-                <h6 class="fw-bold mb-0 text-dark">
-                    <i class="bi bi-qr-code-scan text-success me-2"></i>Sesi Absensi Kepanitiaan Aktif
-                </h6>
-                <small class="text-muted">Urutan dari sesi terbaru ke lama yang siap digunakan untuk presensi barcode</small>
+    <!-- Sesi Absensi Aktif Hari Ini (Tampil hanya jika ada sesi aktif) -->
+    @if($activeSessions->isNotEmpty())
+        <div class="card shadow-sm border-0 mb-3" id="sesiAktifCard">
+            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
+                <h5 class="card-title m-0 fw-bold text-dark fs-6">
+                    <i class="bi bi-qr-code-scan me-2 text-success"></i>Sesi Absensi Aktif Siap Scan
+                </h5>
             </div>
-            @if($isAdmin)
-                <div class="d-flex gap-2">
-                    <a href="{{ route('pengaturan-absensi.active') }}" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold">
-                        Lihat Semua Aktif
-                    </a>
-                    <a href="{{ route('pengaturan-absensi.index') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold">
-                        Status Sesi
-                    </a>
+            <div class="card-body p-2">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Sesi &amp; Kepanitiaan</th>
+                                <th>Tanggal &amp; Jam</th>
+                                <th class="text-center">Mode</th>
+                                <th class="text-center">Status Anda</th>
+                                <th class="text-end">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($activeSessions as $sesi)
+                                @php
+                                    $myPres = $userPresensiMap->get($sesi->id);
+                                    $sudahDatang = $myPres && $myPres->hadir_datang === 'Hadir';
+                                    $sudahPulang = $myPres && $myPres->hadir_pulang === 'Hadir';
+                                    $isTwoScan = $sesi->jenis_absen === 'datang_pulang';
+                                @endphp
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold text-dark">{{ $sesi->nama_sesi }}</div>
+                                        <small class="text-muted">{{ optional($sesi->kepanitiaan)->uraian_tugas ?? 'Kepanitiaan' }}</small>
+                                    </td>
+                                    <td class="text-nowrap">
+                                        {{ $sesi->tanggal ? \Carbon\Carbon::parse($sesi->tanggal)->translatedFormat('d M Y') : '-' }}
+                                        <small class="text-muted d-block">
+                                            {{ $sesi->waktu_mulai_datang ? substr($sesi->waktu_mulai_datang, 0, 5) : '-' }}-{{ $sesi->waktu_selesai_datang ? substr($sesi->waktu_selesai_datang, 0, 5) : '-' }}
+                                        </small>
+                                    </td>
+                                    <td class="text-center"><span class="badge bg-light text-dark border">{{ $isTwoScan ? '2x Scan' : '1x Scan' }}</span></td>
+                                    <td class="text-center">
+                                        @if($sudahDatang && (!$isTwoScan || $sudahPulang))
+                                            <span class="badge bg-success">Sudah Absen</span>
+                                        @elseif($sudahDatang)
+                                            <span class="badge bg-warning text-dark">Belum Pulang</span>
+                                        @else
+                                            <span class="badge bg-danger">Belum Scan</span>
+                                        @endif
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <button type="button"
+                                                class="btn btn-success btn-sm"
+                                                data-title="{{ $sesi->nama_sesi }}"
+                                                data-slug="{{ $sesi->legacy_slug ?? 'sesi-' . $sesi->id }}"
+                                                data-token="{{ $sesi->token }}"
+                                                data-active="1"
+                                                onclick="window.openScanBarcodeModal(this)">
+                                            <i class="bi bi-camera-fill me-1"></i>Scan
+                                        </button>
+                                        <a href="{{ route('presensi.sesi.show', $sesi->id) }}" class="btn btn-outline-primary btn-sm">Detail</a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
-            @endif
+            </div>
         </div>
-        <div class="card-body p-3 p-md-4">
-            @if($activeSessions->isEmpty())
+    @endif
+
+    <!-- Daftar Workspace Kepanitiaan (DataTable 10 Baris) -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
+            <h5 class="card-title m-0 fw-bold text-dark fs-6">
+                <i class="bi bi-folder2-open me-2 text-primary"></i>{{ $isAdmin ? 'Daftar Kepanitiaan (SK → Absensi → LPJ)' : 'Kepanitiaan Saya' }}
+            </h5>
+            <a href="{{ route('kepanitiaan.workspace.index') }}" class="btn btn-primary btn-sm fw-semibold">
+                <i class="bi {{ $isAdmin ? 'bi-plus-circle' : 'bi-arrow-right-circle' }} me-1"></i>{{ $isAdmin ? 'Kelola / Buat Kepanitiaan' : 'Lihat Semua Kepanitiaan Saya' }}
+            </a>
+        </div>
+        <div class="card-body mt-2">
+            @if($kepanitiaans->isEmpty())
                 <div class="text-center py-4 text-muted">
-                    <i class="bi bi-calendar2-x fs-1 d-block mb-2 text-secondary opacity-50"></i>
-                    <div class="fw-semibold text-dark mb-1">Belum ada sesi absensi kepanitiaan yang aktif</div>
-                    <p class="small mb-3">Buat sesi baru atau aktifkan sesi yang sudah ada agar muncul di sini.</p>
-                    @if($isAdmin)
-                        <a href="{{ route('pengaturan-absensi.create') }}" class="btn btn-sm btn-success rounded-pill px-3">
-                            <i class="bi bi-plus-circle me-1"></i>Buat Sesi Absensi
-                        </a>
-                    @endif
+                    <i class="bi bi-folder-x fs-2 d-block mb-2 opacity-50"></i>
+                    <div class="fw-semibold text-dark">Belum ada kepanitiaan yang terdaftar untuk akun Anda</div>
+                    <small>Setelah Admin mengunggah SK Kepanitiaan yang memuat nama Anda, ruang kerja kepanitiaan akan otomatis tampil di sini.</small>
                 </div>
             @else
-                <div class="row g-3">
-                    @foreach($activeSessions as $sesi)
-                        @php
-                            $myPres = $userPresensiMap->get($sesi->id);
-                            $sudahDatang = $myPres && $myPres->hadir_datang === 'Hadir';
-                            $sudahPulang = $myPres && $myPres->hadir_pulang === 'Hadir';
-                            $isTwoScan = $sesi->jenis_absen === 'datang_pulang';
-                            $tglIndo = $sesi->tanggal ? \Carbon\Carbon::parse($sesi->tanggal)->translatedFormat('d F Y') : '-';
-                        @endphp
-                        <div class="col-12 col-md-6 col-xl-4">
-                            <div class="border rounded-3 p-3 h-100 d-flex flex-column justify-content-between bg-white" style="border-color: #e2e8f0 !important;">
-                                <div>
-                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1" style="font-size: 0.72rem;">
-                                            <i class="bi bi-circle-fill me-1" style="font-size: 0.45rem;"></i>Aktif &bull; {{ $isTwoScan ? '2 Kali Scan' : '1 Kali Scan' }}
-                                        </span>
-                                        <span class="badge bg-light text-dark border rounded-pill px-2 py-1" style="font-size: 0.72rem;">
-                                            <i class="bi bi-people-fill text-success me-1"></i>{{ $sesi->presensis_count }} Hadir
-                                        </span>
-                                    </div>
-
-                                    <h6 class="fw-bold text-dark mb-1">{{ $sesi->nama_sesi }}</h6>
-                                    <div class="text-muted small mb-2">
-                                        <i class="bi bi-briefcase me-1"></i>{{ optional($sesi->kepanitiaan)->nama_kegiatan ?? 'Kepanitiaan' }}
-                                        @if($sesi->periode_label)
-                                            <span class="badge bg-light text-secondary border ms-1" style="font-size: 0.68rem;">{{ $sesi->periode_label }}</span>
-                                        @endif
-                                    </div>
-
-                                    <div class="small text-secondary d-flex flex-column gap-1 mb-3">
-                                        <div><i class="bi bi-calendar-event me-1 text-success"></i>{{ $tglIndo }}</div>
-                                        <div>
-                                            <i class="bi bi-clock me-1 text-success"></i>
-                                            Datang: {{ $sesi->jam_datang_mulai ? substr($sesi->jam_datang_mulai, 0, 5) : '-' }} - {{ $sesi->jam_datang_selesai ? substr($sesi->jam_datang_selesai, 0, 5) : '-' }}
-                                            @if($isTwoScan)
-                                                &bull; Pulang: {{ $sesi->jam_pulang_mulai ? substr($sesi->jam_pulang_mulai, 0, 5) : '-' }} - {{ $sesi->jam_pulang_selesai ? substr($sesi->jam_pulang_selesai, 0, 5) : '-' }}
-                                            @endif
-                                        </div>
-                                        @if($sudahDatang)
-                                            <div class="mt-1">
-                                                @if(!$isTwoScan || $sudahPulang)
-                                                    <span class="badge bg-success text-white rounded-pill"><i class="bi bi-check-circle-fill me-1"></i>Anda Sudah Absen Lengkap</span>
-                                                @else
-                                                    <span class="badge bg-warning text-dark rounded-pill"><i class="bi bi-clock-history me-1"></i>Sudah Datang, Belum Scan Pulang</span>
-                                                @endif
-                                            </div>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <div class="d-flex gap-2 pt-2 border-top">
-                                    <a href="{{ route('presensi.sesi.show', $sesi->id) }}" class="btn btn-sm btn-success flex-grow-1 fw-semibold">
-                                        <i class="bi bi-box-arrow-in-right me-1"></i>Buka Absensi
-                                    </a>
-                                    @if($isAdmin || $user->isKoordinatorPanitia())
-                                        <a href="{{ route('presensi.sesi.qr-display', $sesi->id) }}" target="_blank" class="btn btn-sm btn-outline-dark fw-semibold" title="Tampilkan Layar QR Barcode">
-                                            <i class="bi bi-qr-code"></i>
-                                        </a>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
+                <div class="table-responsive">
+                    <table id="dashKepanitiaanTable" class="table table-striped table-bordered align-middle" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th class="text-center" style="width: 45px;">No</th>
+                                <th>Nama Kepanitiaan</th>
+                                <th>Periode</th>
+                                <th>Peran Anda di SK</th>
+                                <th class="text-center">Progress</th>
+                                <th class="text-center">Tahap</th>
+                                <th class="text-center" style="width: 100px;">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($kepanitiaans as $idx => $kp)
+                                @php
+                                    $myPos = $kp->getUserSkPosition($user) ?: ($isAdmin ? 'Administrator' : 'Peserta');
+                                    $hasSk = (bool) $kp->skKepanitiaan;
+                                    $sesiCount = $kp->sesiAbsensis->count();
+                                    $lpjCount = $kp->lpjs->count();
+                                    $tahap = $kp->tahap_label;
+                                    $tahapClass = match($tahap) {
+                                        'Selesai' => 'bg-success',
+                                        'Validasi LPJ' => 'bg-warning text-dark',
+                                        'Pelaksanaan' => 'bg-primary',
+                                        default => 'bg-secondary',
+                                    };
+                                @endphp
+                                <tr>
+                                    <td class="text-center">{{ $idx + 1 }}</td>
+                                    <td>
+                                        <div class="fw-semibold text-dark">{{ $kp->uraian_tugas }}</div>
+                                        <small class="text-muted">{{ optional($kp->jenisKepanitiaan)->nama ?? 'Kepanitiaan' }}</small>
+                                    </td>
+                                    <td class="text-nowrap">{{ $kp->periodeAkademik ? ($kp->periodeAkademik->formatted_ta ?? $kp->periodeAkademik->nama_periode) : '-' }}</td>
+                                    <td><span class="badge bg-light text-dark border">{{ $myPos }}</span></td>
+                                    <td class="text-center text-nowrap">
+                                        <span class="badge {{ $hasSk ? 'bg-success-subtle text-success border' : 'bg-light text-muted border' }}">SK {{ $hasSk ? '✓' : '—' }}</span>
+                                        <span class="badge bg-light text-dark border">{{ $sesiCount }} Sesi</span>
+                                        <span class="badge bg-light text-dark border">{{ $lpjCount }} LPJ</span>
+                                    </td>
+                                    <td class="text-center"><span class="badge {{ $tahapClass }}">{{ $tahap }}</span></td>
+                                    <td class="text-center">
+                                        <a href="{{ route('kepanitiaan.workspace.show', $kp->id) }}" class="btn btn-primary btn-sm fw-semibold">Buka</a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
             @endif
         </div>
     </div>
-
-    <!-- Baris Bawah: LPJ Terbaru & Akses Cepat Alur Kepanitiaan -->
-    <div class="row g-4">
-        <div class="col-12 col-lg-7">
-            <div class="card border-0 shadow-sm h-100" style="border-radius: 14px;">
-                <div class="card-header bg-white border-bottom py-3 px-4 d-flex align-items-center justify-content-between">
-                    <div>
-                        <h6 class="fw-bold mb-0 text-dark">
-                            <i class="bi bi-file-earmark-check text-warning me-2"></i>Laporan Pertanggungjawaban (LPJ) Terbaru
-                        </h6>
-                        <small class="text-muted">Dokumen LPJ kegiatan kepanitiaan terbaru</small>
-                    </div>
-                    <a href="{{ route('lpj.index') }}" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold">Semua LPJ</a>
-                </div>
-                <div class="card-body p-0">
-                    @if($recentLpjs->isEmpty())
-                        <div class="text-center py-5 text-muted px-3">
-                            <i class="bi bi-file-earmark-text fs-2 d-block mb-2 opacity-50"></i>
-                            <div class="fw-semibold text-dark mb-1">Belum ada data LPJ</div>
-                            <p class="small mb-3">Unggah atau buat laporan pertanggungjawaban kepanitiaan Anda di sini.</p>
-                            @if($user->canAccessLpj())
-                                <a href="{{ route('lpj.create') }}" class="btn btn-sm btn-success rounded-pill px-3">
-                                    <i class="bi bi-plus-circle me-1"></i>Tambah LPJ
-                                </a>
-                            @endif
-                        </div>
-                    @else
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th class="ps-4">Nama LPJ / Kepanitiaan</th>
-                                        <th>Tanggal</th>
-                                        <th class="text-end pe-4">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($recentLpjs as $lpj)
-                                        <tr>
-                                            <td class="ps-4">
-                                                <div class="fw-semibold text-dark">{{ $lpj->nama_lpj }}</div>
-                                                <div class="text-muted small">{{ $lpj->nama_kepanitiaan ?: (optional($lpj->kepanitiaan)->nama_kegiatan ?? '-') }}</div>
-                                            </td>
-                                            <td class="text-nowrap text-muted">
-                                                {{ $lpj->tanggal_kegiatan ? $lpj->tanggal_kegiatan->translatedFormat('d M Y') : '-' }}
-                                            </td>
-                                            <td class="text-end pe-4 text-nowrap">
-                                                <a href="{{ route('lpj.show', $lpj->id) }}" class="btn btn-sm btn-light border text-success fw-semibold">
-                                                    Detail
-                                                </a>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @endif
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-lg-5">
-            <div class="card border-0 shadow-sm h-100" style="border-radius: 14px;">
-                <div class="card-header bg-white border-bottom py-3 px-4">
-                    <h6 class="fw-bold mb-0 text-dark">
-                        <i class="bi bi-compass text-success me-2"></i>Menu Cepat Kepanitiaan
-                    </h6>
-                    <small class="text-muted">Alur kerja lengkap dari absensi hingga LPJ</small>
-                </div>
-                <div class="list-group list-group-flush">
-                    @if($isAdmin)
-                        <a href="{{ route('pengaturan-absensi.create') }}" class="list-group-item list-group-item-action px-4 py-3 d-flex align-items-center justify-content-between">
-                            <div class="d-flex align-items-center gap-3">
-                                <span class="badge bg-success-subtle text-success rounded-circle p-2"><i class="bi bi-plus-lg"></i></span>
-                                <div>
-                                    <div class="fw-semibold text-dark small">1. Buat Sesi Absensi Barcode</div>
-                                    <div class="text-muted" style="font-size: 0.76rem;">Atur nama sesi, tanggal, jam & mode 1x/2x scan</div>
-                                </div>
-                            </div>
-                            <i class="bi bi-chevron-right text-muted"></i>
-                        </a>
-                        <a href="{{ route('pengaturan-absensi.active') }}" class="list-group-item list-group-item-action px-4 py-3 d-flex align-items-center justify-content-between">
-                            <div class="d-flex align-items-center gap-3">
-                                <span class="badge bg-info-subtle text-info rounded-circle p-2"><i class="bi bi-qr-code-scan"></i></span>
-                                <div>
-                                    <div class="fw-semibold text-dark small">2. Sesi Absensi Aktif</div>
-                                    <div class="text-muted" style="font-size: 0.76rem;">Pantau sesi aktif, buka layar QR & status aktif</div>
-                                </div>
-                            </div>
-                            <i class="bi bi-chevron-right text-muted"></i>
-                        </a>
-                    @endif
-
-                    <a href="{{ route('rekapitulasi-absensi.index') }}" class="list-group-item list-group-item-action px-4 py-3 d-flex align-items-center justify-content-between">
-                        <div class="d-flex align-items-center gap-3">
-                            <span class="badge bg-primary-subtle text-primary rounded-circle p-2"><i class="bi bi-clipboard2-check"></i></span>
-                            <div>
-                                <div class="fw-semibold text-dark small">{{ $isAdmin ? '3. Rekapitulasi Absensi' : '1. Riwayat Presensi Saya' }}</div>
-                                <div class="text-muted" style="font-size: 0.76rem;">Lihat daftar hadir, izin, sakit & ekspor laporan</div>
-                            </div>
-                        </div>
-                        <i class="bi bi-chevron-right text-muted"></i>
-                    </a>
-
-                    @if($isAdmin)
-                        <a href="{{ route('sk-kepanitiaan.index') }}" class="list-group-item list-group-item-action px-4 py-3 d-flex align-items-center justify-content-between">
-                            <div class="d-flex align-items-center gap-3">
-                                <span class="badge rounded-circle p-2" style="background: #f3e8ff; color: #7e22ce;"><i class="bi bi-award"></i></span>
-                                <div>
-                                    <div class="fw-semibold text-dark small">4. SK Kepanitiaan</div>
-                                    <div class="text-muted" style="font-size: 0.76rem;">Unggah SK & kelola daftar personel panitia</div>
-                                </div>
-                            </div>
-                            <i class="bi bi-chevron-right text-muted"></i>
-                        </a>
-                    @endif
-
-                    @if($user->canAccessLpj())
-                        <a href="{{ route('lpj.index') }}" class="list-group-item list-group-item-action px-4 py-3 d-flex align-items-center justify-content-between">
-                            <div class="d-flex align-items-center gap-3">
-                                <span class="badge bg-warning-subtle text-warning-emphasis rounded-circle p-2"><i class="bi bi-file-earmark-text"></i></span>
-                                <div>
-                                    <div class="fw-semibold text-dark small">{{ $isAdmin ? '5. Laporan Pertanggungjawaban (LPJ)' : '2. Laporan Pertanggungjawaban (LPJ)' }}</div>
-                                    <div class="text-muted" style="font-size: 0.76rem;">Daftar LPJ, unggah laporan & unduh template</div>
-                                </div>
-                            </div>
-                            <i class="bi bi-chevron-right text-muted"></i>
-                        </a>
-                    @endif
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+</section>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.DataTable && document.getElementById('dashKepanitiaanTable')) {
+        $('#dashKepanitiaanTable').DataTable({
+            pageLength: 10,
+            lengthMenu: [[10, 25, 50], [10, 25, 50]],
+            ordering: true,
+            columnDefs: [{ orderable: false, targets: [0, 6] }],
+            language: {
+                search: "Cari:",
+                lengthMenu: "Tampilkan _MENU_ data",
+                info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+                paginate: { first: "Pertama", last: "Terakhir", next: "Berikutnya", previous: "Sebelumnya" }
+            }
+        });
+    }
+});
+</script>
+@endpush

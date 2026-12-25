@@ -56,6 +56,34 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
         ->name('portal.select-role');
     Route::get('/dashboard-kepanitiaan', [\App\Http\Controllers\DashboardKepanitiaanController::class, 'index'])
         ->name('dashboard.kepanitiaan');
+
+    // Workspace Modul Kepanitiaan (1 Kepanitiaan = 1 Workspace 4-Tab: SK -> Absensi -> Rekap -> LPJ)
+    Route::get('/kepanitiaan-workspace', [\App\Http\Controllers\KepanitiaanWorkspaceController::class, 'index'])
+        ->name('kepanitiaan.workspace.index');
+    Route::post('/kepanitiaan-workspace', [\App\Http\Controllers\KepanitiaanWorkspaceController::class, 'store'])
+        ->name('kepanitiaan.workspace.store');
+    Route::get('/kepanitiaan-workspace/{id}', [\App\Http\Controllers\KepanitiaanWorkspaceController::class, 'show'])
+        ->name('kepanitiaan.workspace.show');
+    Route::post('/kepanitiaan-workspace/{id}/attach-sk', [\App\Http\Controllers\KepanitiaanWorkspaceController::class, 'attachSk'])
+        ->name('kepanitiaan.workspace.attach-sk');
+    Route::post('/kepanitiaan-workspace/{id}/sesi', [\App\Http\Controllers\KepanitiaanWorkspaceController::class, 'storeSession'])
+        ->name('kepanitiaan.workspace.store-session');
+    Route::post('/kepanitiaan-workspace/{id}/sesi/{sesiId}/toggle', [\App\Http\Controllers\KepanitiaanWorkspaceController::class, 'toggleSession'])
+        ->name('kepanitiaan.workspace.toggle-session');
+    Route::post('/kepanitiaan-workspace/{id}/lpj', [\App\Http\Controllers\KepanitiaanWorkspaceController::class, 'storeLpj'])
+        ->name('kepanitiaan.workspace.store-lpj');
+    Route::post('/kepanitiaan-workspace/{id}/lpj/{lpjId}/validate', [\App\Http\Controllers\KepanitiaanWorkspaceController::class, 'validateLpj'])
+        ->name('kepanitiaan.workspace.validate-lpj');
+
+    // Master 14 Jenis Kepanitiaan Universitas Ibnu Sina
+    Route::get('/master-jenis-kepanitiaan', [\App\Http\Controllers\JenisKepanitiaanController::class, 'index'])
+        ->name('kepanitiaan.master-jenis.index');
+    Route::post('/master-jenis-kepanitiaan', [\App\Http\Controllers\JenisKepanitiaanController::class, 'store'])
+        ->name('kepanitiaan.master-jenis.store');
+    Route::put('/master-jenis-kepanitiaan/{id}', [\App\Http\Controllers\JenisKepanitiaanController::class, 'update'])
+        ->name('kepanitiaan.master-jenis.update');
+    Route::delete('/master-jenis-kepanitiaan/{id}', [\App\Http\Controllers\JenisKepanitiaanController::class, 'destroy'])
+        ->name('kepanitiaan.master-jenis.destroy');
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
     Route::get('/dashboard/attendance-data', [DashboardController::class, 'getAttendanceData'])

@@ -20,15 +20,25 @@ class Lpj extends Model
         'keterangan',
         'file_lpj',
         'link_lpj',
+        'status_validasi',
+        'catatan_validasi',
+        'validated_by',
+        'validated_at',
     ];
 
     protected $casts = [
         'tanggal_kegiatan' => 'date',
+        'validated_at' => 'datetime',
     ];
 
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function validator()
+    {
+        return $this->belongsTo(User::class, 'validated_by');
     }
 
     public function kepanitiaan()

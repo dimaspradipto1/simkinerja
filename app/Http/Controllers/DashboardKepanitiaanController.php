@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\JenisKepanitiaan;
+use App\Models\Kepanitiaan;
 use App\Models\KepanitiaanPresensi;
 use App\Models\KepanitiaanSesiAbsensi;
 use App\Models\Lpj;
-use App\Models\SkKepanitiaan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -18,7 +19,7 @@ class DashboardKepanitiaanController extends Controller
             return redirect()->route('login');
         }
 
-        if (!$user->canAccessAbsensi() && !$user->canAccessLpj()) {
+        if (!$user->canAccessAbsensi() && !$user->canAccessLpj() && !$user->hasActualAdminPrivilege()) {
             return redirect()->route('portal.modul')
                 ->with('error', 'Anda tidak memiliki akses ke Modul Kepanitiaan.');
         }
@@ -28,19 +29,34 @@ class DashboardKepanitiaanController extends Controller
         KepanitiaanSesiAbsensi::deleteWithoutKepanitiaan();
 
         $isAdmin = $user->isAdmin() || $user->isSuperAdmin();
-        $canViewAllLpj = $isAdmin || $user->isTimEvaluasi() || $user->isPimpinanRektorat();
+        $isRektorat = $user->isPimpinanRektorat();
 
-        $activeSessions = KepanitiaanSesiAbsensi::with(['kepanitiaan', 'periodeAkademik'])
+        $allKepanitiaans = Kepanitiaan::with(['jenisKepanitiaan', 'skKepanitiaan', 'periodeAkademik', 'sesiAbsensis', 'lpjs'])
+            ->orderByDesc('id')
+            ->get();
+
+        // Scope kepanitiaan sesuai role (Admin/Rektorat = semua; Staff/Ketua/Anggota = kepanitiaan di SK-nya)
+        if ($isAdmin || $isRektorat) {
+            $kepanitiaans = $allKepanitiaans;
+        } else {
+            $kepanitiaans = $allKepanitiaans->filter(fn (Kepanitiaan $kp) => $kp->resolveUserRoleTier($user) !== 'none')->values();
+        }
+
+        $myKepanitiaanIds = $kepanitiaans->pluck('id');
+
+        $activeSessionsQuery = KepanitiaanSesiAbsensi::with(['kepanitiaan', 'periodeAkademik'])
             ->withCount('presensis')
             ->where('is_active', true)
             ->whereHas('kepanitiaan', fn ($q) => $q->where('kategori', 'Kepanitiaan'))
             ->orderByDesc('tanggal')
             ->orderByDesc('created_at')
-            ->orderByDesc('id')
-            ->get();
+            ->orderByDesc('id');
 
-        $totalSessions = KepanitiaanSesiAbsensi::whereHas('kepanitiaan', fn ($q) => $q->where('kategori', 'Kepanitiaan'))
-            ->count();
+        if (!$isAdmin && !$isRektorat && $myKepanitiaanIds->isNotEmpty()) {
+            $activeSessionsQuery->whereIn('kepanitiaan_id', $myKepanitiaanIds);
+        }
+
+        $activeSessions = $activeSessionsQuery->get();
 
         $userPresensiMap = collect();
         if ($activeSessions->isNotEmpty()) {
@@ -54,25 +70,21 @@ class DashboardKepanitiaanController extends Controller
             ? KepanitiaanPresensi::count()
             : KepanitiaanPresensi::where('user_id', $user->id)->count();
 
-        $lpjQuery = Lpj::with(['user', 'kepanitiaan'])->latest();
-        if (!$canViewAllLpj) {
-            $lpjQuery->where('user_id', $user->id);
-        }
-        $totalLpj = (clone $lpjQuery)->count();
-        $recentLpjs = $lpjQuery->take(6)->get();
+        $pendingLpjCount = $isAdmin || $isRektorat
+            ? Lpj::where('status_validasi', 'Menunggu Validasi')->count()
+            : Lpj::whereIn('kepanitiaan_id', $myKepanitiaanIds)->count();
 
-        $totalSk = SkKepanitiaan::count();
+        $totalMasterJenis = JenisKepanitiaan::where('is_active', true)->count();
 
         return view('pages.kepanitiaan.dashboard', compact(
             'user',
             'isAdmin',
+            'kepanitiaans',
             'activeSessions',
-            'totalSessions',
             'userPresensiMap',
             'totalPresensi',
-            'totalLpj',
-            'recentLpjs',
-            'totalSk'
+            'pendingLpjCount',
+            'totalMasterJenis'
         ));
     }
 }

@@ -15,6 +15,10 @@ class Kegiatan extends Model
     protected $fillable = [
         'user_id',
         'periode_akademik_id',
+        'jenis_kepanitiaan_id',
+        'sk_kepanitiaan_id',
+        'tingkat_kepanitiaan',
+        'unit_pelaksana',
         'kategori',
         'source_type',
         'source_id',
