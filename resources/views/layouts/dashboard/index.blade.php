@@ -867,19 +867,13 @@
                 </div>
             </div>
             <div class="card-body p-0">
-                @php
-                    $showPegawaiCol = auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isSuperAdmin());
-                @endphp
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
                             <tr>
                                 <th width="4%" class="ps-3">No</th>
-                                <th width="{{ $showPegawaiCol ? '32%' : '50%' }}">Uraian Tugas</th>
+                                <th width="50%">Uraian Tugas</th>
                                 <th width="14%">Kategori</th>
-                                @if($showPegawaiCol)
-                                    <th width="20%">Pegawai / Jabatan</th>
-                                @endif
                                 <th width="18%">Tanggal (Estimasi &amp; Realisasi)</th>
                                 <th width="14%" class="pe-3 text-center">Status &amp; Aksi</th>
                             </tr>
@@ -910,24 +904,6 @@
                                             <i class="bi {{ $task->kategori_icon ?? 'bi-tag' }} me-1"></i>{{ $task->kategori_label ?? 'Kegiatan' }}
                                         </span>
                                     </td>
-                                    @if($showPegawaiCol)
-                                        <td>
-                                            @if($task->user)
-                                                <div class="text-dark fw-bold small">
-                                                    <i class="bi bi-person-fill text-muted me-1"></i>{{ $task->user->name ?? '-' }}
-                                                </div>
-                                                @if($task->user->jabatan)
-                                                    <div class="small mt-1">
-                                                        <span class="badge bg-light text-dark border fw-semibold me-1">
-                                                            <i class="bi bi-briefcase-fill text-secondary me-1"></i>{{ $task->user->jabatan }}
-                                                        </span>
-                                                    </div>
-                                                @endif
-                                            @else
-                                                <span class="text-muted small">-</span>
-                                            @endif
-                                        </td>
-                                    @endif
                                     <td>
                                         <div class="small">
                                             @if($task->estimasi_tanggal_mulai)
@@ -968,7 +944,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="{{ $showPegawaiCol ? 6 : 5 }}" class="text-center py-4 text-muted">
+                                    <td colspan="5" class="text-center py-4 text-muted">
                                         <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
                                         Belum ada data kegiatan.
                                     </td>
