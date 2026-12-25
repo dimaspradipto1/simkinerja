@@ -124,6 +124,50 @@ class RekapitulasiAbsensiController extends Controller
      */
     public function index(Request $request)
     {
+        $authUser = auth()->user();
+        $canViewAll = $authUser && (
+            $authUser->isSuperAdmin()
+            || $authUser->isAdmin()
+            || $authUser->hasRole('REKTOR')
+            || $authUser->hasRole('rektor')
+            || trim(strtoupper($authUser->jabatan ?? '')) === 'REKTOR'
+        );
+
+        // Untuk Staff / Panitia non-admin: tampilkan halaman Riwayat Presensi Saya yang personal & akurat
+        if (!$canViewAll && $authUser) {
+            $myPresensis = KepanitiaanPresensi::with(['sesi.kepanitiaan'])
+                ->where('user_id', $authUser->id)
+                ->orderByDesc('created_at')
+                ->get();
+
+            $totalPresensi = $myPresensis->count();
+            $totalHadir = $myPresensis->filter(fn ($p) => ($p->hadir_datang === 'Hadir' || $p->hadir_pulang === 'Hadir'))->count();
+            $totalIzinSakit = $myPresensis->filter(fn ($p) => in_array($p->hadir_datang, ['Izin', 'Sakit'], true))->count();
+
+            // Hitung sesi aktif milik kepanitiaan user (sesuai SK) yang belum di-scan
+            $myKepanitiaanIds = Kepanitiaan::with('skKepanitiaan')
+                ->get()
+                ->filter(fn (Kepanitiaan $kp) => $kp->resolveUserRoleTier($authUser) !== 'none')
+                ->pluck('id');
+
+            $scannedSesiIds = $myPresensis->pluck('kepanitiaan_sesi_absensi_id')->filter()->unique();
+            $belumScanCount = $myKepanitiaanIds->isNotEmpty()
+                ? KepanitiaanSesiAbsensi::where('is_active', true)
+                    ->whereIn('kepanitiaan_id', $myKepanitiaanIds)
+                    ->whereNotIn('id', $scannedSesiIds)
+                    ->count()
+                : 0;
+
+            return view('pages.rekapitulasi-absensi.personal', compact(
+                'authUser',
+                'myPresensis',
+                'totalPresensi',
+                'totalHadir',
+                'totalIzinSakit',
+                'belumScanCount'
+            ));
+        }
+
         // 1. Ambil kepanitiaan yang memiliki sesi absensi AKTIF
         $activeKepanitiaans = Kepanitiaan::whereHas('sesiAbsensis', function ($q) {
                 $q->where('is_active', true);
