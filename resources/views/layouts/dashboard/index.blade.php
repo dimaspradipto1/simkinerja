@@ -524,47 +524,6 @@
     </nav>
 </div>
 
-<!-- Welcome Banner -->
-<div class="card welcome-card mb-4 p-4 shadow-sm border-0">
-    <div class="row align-items-center">
-        <div class="col-lg-8 mb-3 mb-lg-0">
-            <div class="d-flex align-items-center gap-2 mb-2">
-                <span class="badge bg-white text-success fw-bold px-2.5 py-1 rounded-pill" style="font-size: 0.78rem;">
-                    <i class="bi bi-person-badge-fill me-1"></i>{{ auth()->user()->jabatan ?: (auth()->user()->roles ?? 'Pegawai') }}
-                </span>
-                <span class="badge bg-white bg-opacity-25 text-white fw-normal px-2.5 py-1 rounded-pill" style="font-size: 0.78rem;">
-                    {{ auth()->user()->unit ?? 'Universitas Ibnu Sina' }}
-                </span>
-            </div>
-            <h2 class="fw-bold fs-4 mb-2 text-white">Selamat Datang, {{ auth()->user()->name }}! 👋</h2>
-            <p class="mb-2 text-white-50" style="font-size: 0.95rem;">
-                <strong>Jabatan:</strong> {{ auth()->user()->jabatan ?? 'Pegawai' }} &nbsp;&bull;&nbsp; 
-                <strong>Unit Kerja:</strong> {{ auth()->user()->unit ?? 'Universitas Ibnu Sina' }}
-            </p>
-            <p class="mb-0 small text-white-50">
-                @if($isAdminOrLeader)
-                    Pantau kinerja seluruh pegawai unit, kelola sesi absensi aktif kepanitiaan, dan tinjau progres tugas universitas secara terpusat.
-                @else
-                    Kelola dan pantau seluruh rutinitas utama, kepanitiaan, insidentil, serta pencatatan absensi Anda secara efisien.
-                @endif
-            </p>
-        </div>
-        <div class="col-lg-4 text-lg-end d-flex flex-column align-items-lg-end gap-2 mt-3 mt-lg-0">
-            <button type="button" id="btn-voice-dashboard" class="btn btn-warning fw-bold text-dark px-3 py-2 shadow-sm btn-equal-width rounded-pill">
-                <i class="bi bi-volume-up-fill me-1 fs-6"></i> Ringkasan Suara
-            </button>
-            <a href="{{ route('rutinitas.index') }}" class="btn btn-light fw-bold text-success px-3 py-2 shadow-sm btn-equal-width rounded-pill">
-                <i class="bi bi-list-check me-1"></i> Rutinitas
-            </a>
-            @if(auth()->check() && (!auth()->user()->isPimpinanUnit() && !auth()->user()->isAdmin()))
-                <a href="{{ route('rencana-kerja.create') }}" class="btn btn-outline-light fw-bold px-3 py-2 btn-equal-width rounded-pill">
-                    <i class="bi bi-plus-lg me-1"></i> Tambah Tugas
-                </a>
-            @endif
-        </div>
-    </div>
-</div>
-
 <!-- Main Content Grid: Sisi Kiri col-lg-4 (Jadwal Minggu Ini) & Sisi Kanan col-lg-8 (Rencana Kerja & Kinerja) -->
 <div class="row g-3 mb-4">
     <!-- SISI KIRI: col-lg-4 (Jadwal Minggu Ini & Status Kinerja Sistem) -->
