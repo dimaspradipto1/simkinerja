@@ -2,58 +2,7 @@
 
 @section('page-style-class', 'menu-page-pengaturan-absensi')
 @section('content')
-<div class="pagetitle">
-    <h1 class="fw-bold text-dark">Pengaturan Status Absensi</h1>
-    <nav>
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-            <li class="breadcrumb-item">Pengaturan</li>
-            <li class="breadcrumb-item active">Status Absensi</li>
-        </ol>
-    </nav>
-</div><!-- End Page Title -->
-
 <section class="section">
-    <!-- Header Banner -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <div class="card border-0 shadow-sm" style="border-radius: 16px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #047857 100%); color: white;">
-                <div class="card-body p-4">
-                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-                        <div style="max-width: 680px;">
-                            <div class="d-flex align-items-center gap-2 mb-2">
-                                <span class="badge bg-success bg-opacity-25 text-success-light border border-success border-opacity-25 px-2.5 py-1 rounded-pill" style="font-size: 0.78rem;">
-                                    <i class="bi bi-broadcast me-1"></i> Sinkronisasi Sidebar Presensi
-                                </span>
-                                <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-10 px-2.5 py-1 rounded-pill" style="font-size: 0.78rem;">
-                                    <i class="bi bi-shield-check me-1"></i> Admin &amp; Pimpinan
-                                </span>
-                            </div>
-                            <h4 class="fw-bold mb-2 text-white"><i class="bi bi-sliders2 me-2 text-success"></i>Kontrol Sesi Presensi Kepanitiaan</h4>
-                            <p class="mb-0 text-white" style="font-size: 0.92rem; line-height: 1.55; opacity: 0.95;">
-                                Sesi presensi yang berstatus <strong class="text-white text-decoration-underline">Aktif</strong> otomatis tampil pada menu sidebar (<strong class="text-warning">Sesi Presensi Aktif</strong>) dan dapat diakses/discan oleh peserta. Sesi yang <strong class="text-white">Tutup</strong> otomatis disembunyikan dari sidebar.
-                            </p>
-                        </div>
-                        <div class="d-flex flex-wrap align-items-center" style="gap: 16px;">
-                            <div class="bg-white rounded-4 px-3 py-2 text-center shadow-sm" style="min-width: 115px; border: 1px solid rgba(255,255,255,0.8);">
-                                <div class="fs-3 fw-bolder text-success" id="stat-active-sessions" style="line-height: 1.15;">{{ $activeCount }}</div>
-                                <div class="fw-bold text-dark mt-1" style="font-size: 0.82rem; letter-spacing: 0.2px;">Aktif di Sidebar</div>
-                            </div>
-                            <div class="bg-white rounded-4 px-3 py-2 text-center shadow-sm" style="min-width: 115px; border: 1px solid rgba(255,255,255,0.8);">
-                                <div class="fs-3 fw-bolder text-secondary" id="stat-closed-sessions" style="line-height: 1.15;">{{ $closedCount }}</div>
-                                <div class="fw-bold text-dark mt-1" style="font-size: 0.82rem; letter-spacing: 0.2px;">Sesi Tutup</div>
-                            </div>
-                            <div class="bg-white rounded-4 px-3 py-2 text-center shadow-sm" style="min-width: 115px; border: 1px solid rgba(255,255,255,0.8);">
-                                <div class="fs-3 fw-bolder text-primary" id="stat-total-sessions" style="line-height: 1.15;">{{ $totalCount }}</div>
-                                <div class="fw-bold text-dark mt-1" style="font-size: 0.82rem; letter-spacing: 0.2px;">Total Sesi</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Filter Toolbar: Filter Pills & Search -->
     <div class="card border-0 shadow-sm mb-4" style="border-radius: 14px;">
         <div class="card-body p-3">
