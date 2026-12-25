@@ -983,3 +983,111 @@ a:hover {
     transform: rotate(90deg);
   }
 }
+
+/*--------------------------------------------------------------
+# Global Compact Density Ratio (Fit 10-Row DataTables & Forms Without Scroll)
+--------------------------------------------------------------*/
+#main {
+  font-size: 13px;
+}
+
+#main .pagetitle {
+  margin-bottom: 0.5rem !important;
+}
+
+#main .pagetitle h1 {
+  font-size: 1.2rem !important;
+  line-height: 1.25 !important;
+  margin-bottom: 0.15rem !important;
+}
+
+#main .pagetitle .breadcrumb {
+  font-size: 0.78rem !important;
+  margin-bottom: 0 !important;
+}
+
+#main .card {
+  margin-bottom: 0.85rem !important;
+}
+
+#main .card-header {
+  padding: 0.6rem 1rem !important;
+}
+
+#main .card-body {
+  padding: 0.75rem 1rem !important;
+}
+
+#main .table > :not(caption) > * > * {
+  padding: 0.32rem 0.55rem !important;
+  font-size: 12.5px !important;
+  line-height: 1.25 !important;
+  vertical-align: middle;
+}
+
+#main .table thead th {
+  font-size: 12px !important;
+  padding-top: 0.42rem !important;
+  padding-bottom: 0.42rem !important;
+}
+
+#main .table small,
+#main .table .small {
+  font-size: 10.5px !important;
+  line-height: 1.2 !important;
+}
+
+#main .table .btn-sm {
+  padding: 0.18rem 0.42rem !important;
+  font-size: 11.5px !important;
+  line-height: 1.2 !important;
+}
+
+#main .table .badge {
+  font-size: 10.5px !important;
+  padding: 0.28em 0.52em !important;
+}
+
+#main .dt-container .row,
+#main .dataTables_wrapper .row {
+  margin-top: 0.25rem !important;
+  margin-bottom: 0.25rem !important;
+}
+
+#main .dt-container .dt-length label,
+#main .dt-container .dt-search label,
+#main .dt-container .dt-info,
+#main .dataTables_wrapper .dataTables_length label,
+#main .dataTables_wrapper .dataTables_filter label,
+#main .dataTables_wrapper .dataTables_info {
+  font-size: 12px !important;
+}
+
+#main .dt-container .form-select,
+#main .dt-container .form-control,
+#main .dataTables_wrapper .form-select,
+#main .dataTables_wrapper .form-control {
+  padding: 0.22rem 0.5rem !important;
+  font-size: 12px !important;
+  min-height: auto !important;
+}
+
+#main .pagination {
+  margin-bottom: 0 !important;
+}
+
+#main .pagination .page-link {
+  padding: 0.22rem 0.55rem !important;
+  font-size: 12px !important;
+}
+
+#main .form-control:not(.form-control-lg),
+#main .form-select:not(.form-select-lg) {
+  font-size: 12.5px;
+  padding: 0.34rem 0.65rem;
+}
+
+#main .form-label {
+  font-size: 12.5px;
+  margin-bottom: 0.25rem;
+}
