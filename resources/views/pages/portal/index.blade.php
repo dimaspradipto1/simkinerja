@@ -389,17 +389,6 @@
                         </button>
                     @endif
                 </div>
-
-                <!-- Identitas Pengguna Login -->
-                <div class="user-greeting-strip mt-auto">
-                    <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="user-avatar-sm">
-                    <div class="lh-sm overflow-hidden">
-                        <div class="fw-bold text-dark text-truncate" style="font-size: 0.85rem;">{{ $user->name }}</div>
-                        <div class="text-muted text-truncate" style="font-size: 0.75rem;">
-                            {{ $user->jabatan ?: 'Pegawai' }} &bull; {{ $user->unit ?: 'Universitas Ibnu Sina' }}
-                        </div>
-                    </div>
-                </div>
             </div>
 
             <!-- Sisi Kanan: Panel Konten Sesuai Modul Terpilih -->
