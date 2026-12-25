@@ -107,9 +107,9 @@ class LpjDataTable extends DataTable
         $query = $model->newQuery()->with('user')->orderBy('id', 'desc');
         $user = Auth::user();
 
-        // Hanya Super Admin, Admin, dan Tim Evaluasi yang bisa melihat SEMUA jenis LPJ.
+        // Super Admin, Admin, Tim Evaluasi, dan Koordinator Panitia dapat melihat SEMUA LPJ.
         // Pengguna lain HANYA bisa melihat LPJ miliknya sendiri.
-        if (!$user || (!$user->isSuperAdmin() && !$user->isAdmin() && !$user->isTimEvaluasi())) {
+        if (!$user || (!$user->isSuperAdmin() && !$user->isAdmin() && !$user->isTimEvaluasi() && !$user->isKoordinatorPanitia())) {
             $query->where('user_id', $user?->id ?? 0);
         }
 

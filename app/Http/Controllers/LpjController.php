@@ -316,6 +316,7 @@ class LpjController extends Controller
         return $user->isSuperAdmin() ||
             $user->isAdmin() ||
             $user->isTimEvaluasi() ||
+            $user->isKoordinatorPanitia() ||
             $user->id === $lpj->user_id;
     }
 
