@@ -13,6 +13,7 @@ class Kegiatan extends Model
     protected $table = 'kegiatans';
 
     protected $fillable = [
+        'parent_id',
         'user_id',
         'periode_akademik_id',
         'jenis_kepanitiaan_id',
@@ -203,6 +204,32 @@ class Kegiatan extends Model
     public function syncToSource(): void
     {
         // No-op: Data is directly stored in the unified kegiatans table
+    }
+
+    public function parent()
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    public function subKegiatans()
+    {
+        return $this->hasMany(self::class, 'parent_id')
+            ->orderBy('estimasi_tanggal_mulai', 'asc')
+            ->orderBy('id', 'asc');
+    }
+
+    public function getSubProgressAttribute(): array
+    {
+        $subs = $this->relationLoaded('subKegiatans') ? $this->subKegiatans : $this->subKegiatans()->get(['id', 'status']);
+        $total = $subs->count();
+        $done = $subs->filter(fn ($s) => in_array($s->status, ['Selesai', 'Disetujui', 'Menunggu Validasi', 'Menunggu'], true))->count();
+        $percent = $total > 0 ? (int) round(($done / $total) * 100) : 0;
+
+        return [
+            'total' => $total,
+            'done' => $done,
+            'percent' => $percent,
+        ];
     }
 
     public function user()

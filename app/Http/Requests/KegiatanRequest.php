@@ -40,6 +40,7 @@ class KegiatanRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'parent_id' => ['nullable', 'integer', 'exists:kegiatans,id'],
             'kategori' => ['nullable', 'string', 'max:50'],
             'uraian_tugas' => ['required', 'string'],
             'periode_akademik_id' => ['nullable', 'exists:periode_akademiks,id'],

@@ -107,6 +107,28 @@
                             @enderror
                         </div>
 
+                        <!-- Induk Kegiatan / Proyek (Opsional) -->
+                        <div class="col-12">
+                            <label for="parent_id" class="form-label fw-semibold">
+                                Induk Kegiatan / Proyek <small class="text-muted fw-normal">(opsional — pilih jika ini detail/sub-kegiatan dari kegiatan utama)</small>
+                            </label>
+                            <select class="form-select @error('parent_id') is-invalid @enderror" id="parent_id" name="parent_id">
+                                <option value="">-- Kegiatan Utama (Tanpa Induk) --</option>
+                                @foreach(($parentCandidates ?? collect()) as $pc)
+                                    @php
+                                        $pcKat = $pc->kategori === 'Rencana Kerja' ? 'Rutinitas' : ($pc->kategori ?? 'Kegiatan');
+                                        $pcText = \Illuminate\Support\Str::limit(trim(strip_tags($pc->uraian_tugas)), 95);
+                                    @endphp
+                                    <option value="{{ $pc->id }}" {{ (string) old('parent_id', $kegiatan->parent_id) === (string) $pc->id ? 'selected' : '' }}>
+                                        [{{ $pcKat }}] {{ $pcText }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('parent_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
                         <!-- Sesi Presensi Dinamis (Tampil jika Kategori = Kepanitiaan) -->
                         <div class="col-md-12" id="wrapper_jenis_absensi" style="display: none;">
                             <div class="p-3 bg-light rounded-3 border border-primary-subtle shadow-2xs">

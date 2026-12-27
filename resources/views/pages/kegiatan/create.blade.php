@@ -197,6 +197,33 @@
                             @enderror
                         </div>
 
+                        <!-- Induk Kegiatan / Proyek (Opsional — untuk Sub-Kegiatan Harian) -->
+                        <div class="col-12">
+                            <label for="parent_id" class="form-label fw-semibold">
+                                Induk Kegiatan / Proyek <small class="text-muted fw-normal">(opsional — pilih jika ini detail/lanjutan dari kegiatan utama)</small>
+                            </label>
+                            <select class="form-select @error('parent_id') is-invalid @enderror" id="parent_id" name="parent_id">
+                                <option value="">-- Kegiatan Utama Baru (Tanpa Induk) --</option>
+                                @foreach(($parentCandidates ?? collect()) as $pc)
+                                    @php
+                                        $pcKat = $pc->kategori === 'Rencana Kerja' ? 'Rutinitas' : ($pc->kategori ?? 'Kegiatan');
+                                        $pcText = \Illuminate\Support\Str::limit(trim(strip_tags($pc->uraian_tugas)), 95);
+                                    @endphp
+                                    <option value="{{ $pc->id }}"
+                                            data-kategori="{{ $pc->kategori }}"
+                                            {{ (string) old('parent_id', $selectedParentId ?? '') === (string) $pc->id ? 'selected' : '' }}>
+                                        [{{ $pcKat }}] {{ $pcText }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <div class="form-text text-muted small mt-1">
+                                Contoh: Hari pertama buat kegiatan utama <strong>Membuat Sistem SIMPEG</strong>, besoknya pilih kegiatan tersebut di sini lalu tuliskan detail pekerjaan hari ini di Uraian Kegiatan.
+                            </div>
+                            @error('parent_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
                         <!-- Input Dinamis: Sesi Presensi Kepanitiaan (Tampil jika Kategori = Kepanitiaan) -->
                         <div class="col-md-12" id="wrapper_jenis_absensi" style="display: none;">
                             <div class="p-3 bg-light rounded-3 border border-primary-subtle shadow-2xs">
@@ -393,6 +420,18 @@
 
         $('input[name="kategori"]').on('change', toggleJenisAbsensi);
         toggleJenisAbsensi();
+
+        // Sinkron otomatis kategori mengikuti Induk Kegiatan jika dipilih
+        $('#parent_id').on('change', function () {
+            var opt = this.options[this.selectedIndex];
+            var parentKat = opt ? opt.getAttribute('data-kategori') : '';
+            if (parentKat) {
+                var targetRadio = $('input[name="kategori"][value="' + parentKat + '"]');
+                if (targetRadio.length) {
+                    targetRadio.prop('checked', true).trigger('change');
+                }
+            }
+        });
 
         // Tombol Pilih Semua / Batal Semua Hari Pelaksanaan
         function syncAllHariBtn() {

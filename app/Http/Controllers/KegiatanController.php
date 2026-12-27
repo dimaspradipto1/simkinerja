@@ -40,7 +40,7 @@ class KegiatanController extends Controller
         Kegiatan::autoStopExpiredTasks();
 
         if ($request->ajax()) {
-            $query = Kegiatan::with(['user', 'periodeAkademik', 'taggedUsers', 'milestones']);
+            $query = Kegiatan::with(['user', 'periodeAkademik', 'taggedUsers', 'milestones', 'parent', 'subKegiatans']);
 
             if ($request->filled('jabatan') && $request->jabatan !== '__own__') {
                 if ($request->jabatan === '__all__' || $request->jabatan === 'all') {
@@ -139,8 +139,45 @@ class KegiatanController extends Controller
                         $chips[] = '<span class="badge px-2 py-1" style="background-color: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; font-weight: 600; font-size: 0.78rem;"><i class="bi bi-calendar-day me-1"></i>' . e($row->hari) . '</span>';
                     }
 
+                    if ($row->parent) {
+                        $parentTitle = \Illuminate\Support\Str::limit(trim(strip_tags($row->parent->uraian_tugas)), 80);
+                        $chips[] = '<span class="badge px-2 py-1" style="background-color: #ecfdf5; color: #046B26; border: 1px solid #bbf7d0; font-weight: 600; font-size: 0.76rem;"><i class="bi bi-arrow-return-right me-1"></i>Induk: ' . e($parentTitle) . '</span>';
+                    }
+
                     if (!empty($chips)) {
                         $html .= '<div class="d-flex flex-wrap align-items-center gap-2 mb-1">' . implode('', $chips) . '</div>';
+                    }
+
+                    // 2.4 Sub-Kegiatan / Detail Harian (untuk Kegiatan Induk)
+                    if (!$row->parent_id) {
+                        $subs = $row->subKegiatans ?? collect();
+                        $addSubUrl = route('kegiatan.create', ['parent_id' => $row->id]);
+                        if ($subs->isNotEmpty()) {
+                            $prog = $row->sub_progress;
+                            $html .= '<div class="mt-1 p-2 px-3 bg-white rounded border" style="border-left: 3px solid #046B26 !important;">';
+                            $html .= '<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">';
+                            $html .= '<span class="small fw-bold" style="color: #046B26;"><i class="bi bi-diagram-2-fill me-1"></i>Detail / Sub-Kegiatan: ' . $prog['done'] . '/' . $prog['total'] . ' Selesai (' . $prog['percent'] . '%)</span>';
+                            $html .= '<a href="' . $addSubUrl . '" class="btn btn-outline-success btn-sm py-0 px-2 fw-semibold" style="font-size: 0.72rem;"><i class="bi bi-plus-circle me-1"></i>Tambah Detail</a>';
+                            $html .= '</div>';
+                            $html .= '<div class="d-flex flex-column gap-1">';
+                            foreach ($subs->take(5) as $sub) {
+                                $subDone = in_array($sub->status, ['Selesai', 'Disetujui', 'Menunggu Validasi', 'Menunggu'], true);
+                                $dotColor = $subDone ? '#16a34a' : ($sub->status === 'Proses' ? '#0284c7' : '#94a3b8');
+                                $subDate = $sub->estimasi_tanggal_mulai ? date('d/m/Y', strtotime($sub->estimasi_tanggal_mulai)) . ' — ' : '';
+                                $subTitle = \Illuminate\Support\Str::limit(trim(strip_tags($sub->uraian_tugas)), 90);
+                                $html .= '<div class="small text-dark d-flex align-items-center gap-2" style="font-size: 0.78rem;">'
+                                    . '<span style="width:7px;height:7px;border-radius:50%;background:' . $dotColor . ';display:inline-block;flex-shrink:0;"></span>'
+                                    . '<span class="text-muted text-nowrap">' . e($subDate) . '</span>'
+                                    . '<span class="' . ($subDone ? 'text-decoration-line-through text-muted' : 'fw-medium') . '">' . e($subTitle) . '</span>'
+                                    . '</div>';
+                            }
+                            if ($subs->count() > 5) {
+                                $html .= '<div class="small text-muted fst-italic" style="font-size: 0.73rem;">+' . ($subs->count() - 5) . ' detail lainnya</div>';
+                            }
+                            $html .= '</div></div>';
+                        } else {
+                            $html .= '<div class="mt-1"><a href="' . $addSubUrl . '" class="btn btn-outline-success btn-sm py-0 px-2 fw-semibold" style="font-size: 0.72rem;"><i class="bi bi-plus-circle me-1"></i>Tambah Detail / Sub-Kegiatan</a></div>';
+                        }
                     }
 
                     // 2.5 Special Card for Tagged Users (Rekan Kerja) - Kartu Tersendiri
@@ -503,7 +540,25 @@ class KegiatanController extends Controller
         }
         $absensiSessions = \App\Models\AbsensiSetting::getAllGrouped();
 
-        return view('pages.kegiatan.create', compact('users', 'periodeAkademiks', 'defaultPeriodeId', 'kategoris', 'pendingRequests', 'absensiSessions'));
+        $parentQuery = Kegiatan::whereNull('parent_id')->orderByDesc('id');
+        if ($authUser && !$authUser->isSystemAdmin()) {
+            $parentQuery->where('user_id', $authUser->id);
+        }
+        $parentCandidates = $parentQuery->limit(150)->get(['id', 'uraian_tugas', 'kategori', 'estimasi_tanggal_mulai']);
+        $selectedParentId = request()->query('parent_id');
+        $selectedParent = $selectedParentId ? $parentCandidates->firstWhere('id', (int) $selectedParentId) : null;
+
+        return view('pages.kegiatan.create', compact(
+            'users',
+            'periodeAkademiks',
+            'defaultPeriodeId',
+            'kategoris',
+            'pendingRequests',
+            'absensiSessions',
+            'parentCandidates',
+            'selectedParentId',
+            'selectedParent'
+        ));
     }
 
     /**
@@ -519,7 +574,7 @@ class KegiatanController extends Controller
             $validated['user_id'] = Auth::id();
         }
         $kategori = $validated['kategori'] ?? 'Rencana Kerja';
-        unset($validated['parent_id']);
+        $validated['parent_id'] = !empty($validated['parent_id']) ? (int) $validated['parent_id'] : null;
 
         if ($request->filled('jenis_absensi') && empty($validated['url_external'])) {
             $validated['url_external'] = url($request->input('jenis_absensi'));
@@ -655,7 +710,15 @@ class KegiatanController extends Controller
         $periodeAkademiks = PeriodeAkademik::orderBy('id', 'asc')->get();
         $kategoris = Kategori::orderBy('id', 'asc')->get();
 
-        return view('pages.kegiatan.edit', compact('kegiatan', 'users', 'periodeAkademiks', 'kategoris', 'estimasiLocked'));
+        $parentQuery = Kegiatan::whereNull('parent_id')
+            ->where('id', '!=', $kegiatan->id)
+            ->orderByDesc('id');
+        if ($authUser && !$authUser->isSystemAdmin()) {
+            $parentQuery->where('user_id', $kegiatan->user_id);
+        }
+        $parentCandidates = $parentQuery->limit(150)->get(['id', 'uraian_tugas', 'kategori', 'estimasi_tanggal_mulai']);
+
+        return view('pages.kegiatan.edit', compact('kegiatan', 'users', 'periodeAkademiks', 'kategoris', 'estimasiLocked', 'parentCandidates'));
     }
 
     /**
