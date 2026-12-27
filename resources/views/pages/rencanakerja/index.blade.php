@@ -67,24 +67,53 @@
         color: #03541e !important;
     }
 
-    /* Nested Sub-Kegiatan styling (solid UIS green #046B26) */
-    #rencanakerja-table tbody tr.rk-sub-row-nested td {
+    /* Dropdown Sub-Kegiatan styling (solid UIS green #046B26) */
+    .rk-btn-toggle-sub {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: #046B26;
+        background-color: #f0fdf4;
+        border: 1px solid #86efac;
+        border-radius: 6px;
+        padding: 1px 8px;
+        line-height: 1.45;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .rk-btn-toggle-sub:hover,
+    .rk-btn-toggle-sub.is-open {
+        background-color: #046B26;
+        border-color: #046B26;
+        color: #ffffff;
+    }
+    .rk-btn-toggle-sub .rk-chevron-icon {
+        display: inline-block;
+        font-size: 0.68rem;
+        transition: transform 0.18s ease;
+    }
+    .rk-btn-toggle-sub.is-open .rk-chevron-icon {
+        transform: rotate(90deg);
+    }
+    #rencanakerja-table tbody tr.rk-sub-dropdown-row {
+        display: none;
+    }
+    #rencanakerja-table tbody tr.rk-sub-dropdown-row.is-visible {
+        display: table-row;
+    }
+    #rencanakerja-table tbody tr.rk-sub-dropdown-row td {
         background-color: #f8fbf9 !important;
     }
-    #rencanakerja-table tbody tr.rk-sub-row-nested:hover td {
+    #rencanakerja-table tbody tr.rk-sub-dropdown-row:hover td {
         background-color: #f0f7f2 !important;
     }
-    #rencanakerja-table tbody tr.rk-sub-row-nested td:first-child {
+    #rencanakerja-table tbody tr.rk-sub-dropdown-row td:first-child {
         box-shadow: inset 3px 0 0 #046B26;
     }
-    #rencanakerja-table tbody tr.rk-sub-row-nested td:nth-child(4) {
+    #rencanakerja-table tbody tr.rk-sub-dropdown-row td:nth-child(4) {
         padding-left: 28px !important;
-    }
-    #rencanakerja-table tbody tr.rk-sub-row-nested .rk-sub-arrow {
-        display: inline !important;
-    }
-    #rencanakerja-table tbody tr.rk-sub-row-nested .rk-parent-ref-badge {
-        display: none !important;
     }
     .rk-btn-add-sub {
         display: inline-flex;
@@ -98,7 +127,7 @@
         border-radius: 6px;
         padding: 1px 8px;
         text-decoration: none;
-        line-height: 1.4;
+        line-height: 1.45;
         transition: all 0.15s ease;
     }
     .rk-btn-add-sub:hover {
@@ -774,41 +803,41 @@
                     }
                 });
 
-                // Susun Sub-Kegiatan langsung di bawah Kegiatan Induknya jika berada pada tanggal yang sama
-                var parentRowMap = {};
-                var lastAnchorByParent = {};
-                var childRowsToNest = [];
+                // Render seluruh Sub-Kegiatan sebagai dropdown collapsible tepat di bawah Kegiatan Induknya
+                // (meskipun tanggal sub-kegiatan berbeda-beda, tetap terikat di induknya).
+                window.rkExpandedParents = window.rkExpandedParents || new Set();
+                var activeSearch = (api.search() || '').trim();
+                var activeStatusFilter = ($('#filter-status').val() || '').trim();
 
                 api.rows({ page: 'current' }).every(function() {
                     var data = this.data();
-                    var $tr = $(this.node());
-                    var grp = data.date_group || 'Kegiatan';
-                    var rowId = data.id;
-                    var parentId = data.parent_id;
+                    var subRows = data.sub_rows || [];
+                    if (!subRows.length) return;
 
-                    $tr.removeClass('rk-sub-row-nested');
+                    var parentId = String(data.id);
+                    var $parentTr = $(this.node());
+                    var hasRunningSub = subRows.some(function(s) { return !!s.is_running; });
+                    var shouldExpand = window.rkExpandedParents.has(parentId) || activeSearch.length > 0 || activeStatusFilter.length > 0 || hasRunningSub;
 
-                    if (!parentId && rowId) {
-                        var key = grp + '::' + rowId;
-                        parentRowMap[key] = $tr;
-                        lastAnchorByParent[key] = $tr;
-                    } else if (parentId) {
-                        childRowsToNest.push({
-                            id: parseInt(rowId, 10) || 0,
-                            key: grp + '::' + parentId,
-                            $tr: $tr
-                        });
-                    }
-                });
+                    var $anchor = $parentTr;
+                    subRows.forEach(function(sub) {
+                        var $subTr = $(
+                            '<tr class="rk-sub-dropdown-row' + (shouldExpand ? ' is-visible' : '') + '" data-parent-id="' + parentId + '">' +
+                                '<td class="text-center align-middle px-1">' + (sub.checkbox || '') + '</td>' +
+                                '<td class="text-center align-middle small text-secondary text-nowrap px-2">' + (sub.jam || '-') + '</td>' +
+                                '<td class="text-center align-middle small text-dark fw-medium text-nowrap px-2">' + (sub.total_jam || '-') + '</td>' +
+                                '<td class="align-middle px-3 py-2 text-start">' + (sub.kegiatan || '') + '</td>' +
+                                '<td class="text-center align-middle px-2">' + (sub.jenis || '') + '</td>' +
+                                '<td class="text-center align-middle px-2">' + (sub.status_badge || '') + '</td>' +
+                                '<td class="text-center align-middle text-nowrap px-2">' + (sub.action || '') + '</td>' +
+                            '</tr>'
+                        );
+                        $anchor.after($subTr);
+                        $anchor = $subTr;
+                    });
 
-                // Urutkan sub-kegiatan berdasarkan ID naik agar urutan detail harian rapi dari awal ke akhir
-                childRowsToNest.sort(function(a, b) { return a.id - b.id; });
-
-                childRowsToNest.forEach(function(item) {
-                    if (parentRowMap[item.key]) {
-                        lastAnchorByParent[item.key].after(item.$tr);
-                        lastAnchorByParent[item.key] = item.$tr;
-                        item.$tr.addClass('rk-sub-row-nested');
+                    if (shouldExpand) {
+                        $parentTr.find('.rk-btn-toggle-sub').addClass('is-open').attr('aria-expanded', 'true');
                     }
                 });
 
@@ -833,6 +862,26 @@
                 $('#count-status-revisi').text(json.overall_rekap.perlu_revisi || 0);
                 $('#count-status-proses').text(json.overall_rekap.proses || 0);
                 $('#count-status-belum').text(json.overall_rekap.belum || 0);
+            }
+        });
+
+        // Toggle dropdown Sub-Kegiatan di bawah Kegiatan Induk
+        $(document).on('click', '.rk-btn-toggle-sub', function() {
+            var $btn = $(this);
+            var parentId = String($btn.data('parent-id'));
+            window.rkExpandedParents = window.rkExpandedParents || new Set();
+
+            var isOpen = $btn.hasClass('is-open');
+            var $subRows = $('#rencanakerja-table tbody tr.rk-sub-dropdown-row[data-parent-id="' + parentId + '"]');
+
+            if (isOpen) {
+                $btn.removeClass('is-open').attr('aria-expanded', 'false');
+                $subRows.removeClass('is-visible');
+                window.rkExpandedParents.delete(parentId);
+            } else {
+                $btn.addClass('is-open').attr('aria-expanded', 'true');
+                $subRows.addClass('is-visible');
+                window.rkExpandedParents.add(parentId);
             }
         });
 

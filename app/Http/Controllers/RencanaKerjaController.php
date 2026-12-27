@@ -33,7 +33,24 @@ class RencanaKerjaController extends Controller
         Kegiatan::autoStopExpiredTasks();
 
         if ($request->ajax()) {
-            $query = Kegiatan::with(['user', 'periodeAkademik', 'taggedUsers', 'milestones', 'parent', 'subKegiatans']);
+            $query = Kegiatan::with([
+                'user',
+                'periodeAkademik',
+                'taggedUsers',
+                'milestones',
+                'subKegiatans' => function ($sq) {
+                    $sq->with(['user', 'taggedUsers', 'milestones'])
+                       ->orderByRaw('COALESCE(tanggal_mulai, estimasi_tanggal_mulai, DATE(created_at)) asc')
+                       ->orderBy('id', 'asc');
+                },
+            ]);
+
+            // Hanya tampilkan Kegiatan Utama (Induk) sebagai baris utama;
+            // seluruh Sub-Kegiatan tampil di dalam dropdown induknya (meski beda tanggal).
+            $query->where(function ($q) {
+                $q->whereNull('parent_id')
+                  ->orWhereDoesntHave('parent');
+            });
 
             if ($request->filled('jabatan') && $request->jabatan !== '__own__') {
                 if ($request->jabatan === '__all__' || $request->jabatan === 'all') {
@@ -112,39 +129,33 @@ class RencanaKerjaController extends Controller
 
             if ($request->filled('status')) {
                 $statusFilter = $request->status;
-                if ($statusFilter === 'Disetujui' || $statusFilter === 'Selesai') {
-                    $query->whereIn('status', ['Disetujui', 'Selesai']);
-                } elseif ($statusFilter === 'Menunggu Validasi') {
-                    $query->where('status', 'Menunggu Validasi');
-                } elseif ($statusFilter === 'Perlu Revisi') {
-                    $query->where('status', 'Perlu Revisi');
-                } elseif ($statusFilter === 'Ditolak') {
-                    $query->where('status', 'Ditolak');
-                } elseif ($statusFilter === 'Proses') {
-                    $query->whereIn('status', ['Proses', 'Berjalan', 'Di-pause']);
-                } elseif ($statusFilter === 'Belum Dimulai') {
-                    $query->where(function($q) {
-                        $q->whereNull('status')->orWhere('status', 'Belum Dimulai');
-                    });
-                }
+                $applyStatusCondition = function ($q) use ($statusFilter) {
+                    if ($statusFilter === 'Disetujui' || $statusFilter === 'Selesai') {
+                        $q->whereIn('status', ['Disetujui', 'Selesai']);
+                    } elseif ($statusFilter === 'Menunggu Validasi') {
+                        $q->where('status', 'Menunggu Validasi');
+                    } elseif ($statusFilter === 'Perlu Revisi') {
+                        $q->where('status', 'Perlu Revisi');
+                    } elseif ($statusFilter === 'Ditolak') {
+                        $q->where('status', 'Ditolak');
+                    } elseif ($statusFilter === 'Proses') {
+                        $q->whereIn('status', ['Proses', 'Berjalan', 'Di-pause']);
+                    } elseif ($statusFilter === 'Belum Dimulai') {
+                        $q->where(function ($q2) {
+                            $q2->whereNull('status')->orWhere('status', 'Belum Dimulai');
+                        });
+                    }
+                };
+
+                $query->where(function ($q) use ($applyStatusCondition) {
+                    $q->where($applyStatusCondition)
+                      ->orWhereHas('subKegiatans', $applyStatusCondition);
+                });
             }
 
             return DataTables::of($query)
                 ->addIndexColumn()
-                ->addColumn('checkbox', function ($row) use ($authUser) {
-                    $canBulk = false;
-                    if ($authUser) {
-                        if ($authUser->isAdmin() || $authUser->isPimpinanRektorat() || $authUser->isPimpinanUnit()) {
-                            $canBulk = true;
-                        } elseif ($row->user_id === $authUser->id) {
-                            $canBulk = true;
-                        }
-                    }
-                    if ($canBulk) {
-                        return '<input type="checkbox" class="form-check-input select-row-checkbox" value="' . $row->id . '" style="cursor: pointer; width: 18px; height: 18px;">';
-                    }
-                    return '';
-                })
+                ->addColumn('checkbox', fn ($row) => $this->renderCheckboxColumn($row, $authUser))
                 ->filterColumn('kegiatan', function ($query, $keyword) {
                     $query->where(function ($q) use ($keyword) {
                         $q->where('uraian_tugas', 'like', "%{$keyword}%")
@@ -156,137 +167,24 @@ class RencanaKerjaController extends Controller
                           ->orWhereHas('taggedUsers', function ($tu) use ($keyword) {
                               $tu->where('name', 'like', "%{$keyword}%");
                           })
-                          ->orWhereHas('parent', function ($p) use ($keyword) {
-                              $p->where('uraian_tugas', 'like', "%{$keyword}%");
+                          ->orWhereHas('subKegiatans', function ($sq) use ($keyword) {
+                              $sq->where('uraian_tugas', 'like', "%{$keyword}%");
                           });
                     });
                 })
-                ->addColumn('jam', function ($row) {
-                    $hasRealMulai = !empty($row->waktu_mulai) && $row->waktu_mulai !== '00:00:00';
-                    $hasRealSelesai = !empty($row->waktu_selesai) && $row->waktu_selesai !== '00:00:00';
-                    $hasEstMulai = !empty($row->estimasi_jam_mulai) && $row->estimasi_jam_mulai !== '00:00:00';
-                    $hasEstSelesai = !empty($row->estimasi_jam_selesai) && $row->estimasi_jam_selesai !== '00:00:00';
-
-                    $estText = '';
-                    if ($hasEstMulai || $hasEstSelesai) {
-                        $estStart = $hasEstMulai ? substr($row->estimasi_jam_mulai, 0, 5) : '';
-                        $estEnd = $hasEstSelesai ? substr($row->estimasi_jam_selesai, 0, 5) : '';
-                        $estText = ($estStart && $estEnd) ? ($estStart . ' - ' . $estEnd) : ($estStart ?: 's.d ' . $estEnd);
-                    }
-
-                    // A. Jika tugas sudah distop / selesai (ada jam mulai & jam distop)
-                    if ($hasRealMulai && $hasRealSelesai) {
-                        $realStart = substr($row->waktu_mulai, 0, 5);
-                        $realEnd = substr($row->waktu_selesai, 0, 5);
-                        $realText = $realStart . ' - ' . $realEnd;
-
-                        $tooltip = 'Realisasi: ' . $realText . ' WIB';
-                        if ($estText) {
-                            $tooltip .= ' | Estimasi: ' . $estText . ' WIB';
-                        }
-
-                        $html = '<div class="fw-semibold text-dark font-monospace text-nowrap" style="font-size: 0.84rem;" title="' . e($tooltip) . '">' . e($realText) . '</div>';
-                        if ($estText) {
-                            $html .= '<div class="text-muted font-monospace text-nowrap" style="font-size: 0.72rem;" title="' . e($tooltip) . '">Est: ' . e($estText) . '</div>';
-                        }
-                        return $html;
-                    }
-
-                    // B. Jika tugas sedang berjalan / pause (ada jam mulai, belum distop)
-                    if ($hasRealMulai && !$hasRealSelesai) {
-                        $realStart = substr($row->waktu_mulai, 0, 5);
-                        $isPause = ($row->status === 'Di-pause');
-                        $badgeStatus = $isPause
-                            ? '<span class="badge bg-warning-subtle text-warning border" style="font-size: 0.68rem; padding: 1px 4px;">Pause</span>'
-                            : '<span class="badge bg-primary-subtle text-primary border" style="font-size: 0.68rem; padding: 1px 4px;">Aktif</span>';
-
-                        $tooltip = 'Mulai: ' . $realStart . ' WIB (' . ($isPause ? 'Di-pause' : 'Sedang Berjalan') . ')';
-                        if ($estText) {
-                            $tooltip .= ' | Estimasi: ' . $estText . ' WIB';
-                        }
-
-                        $html = '<div class="fw-semibold text-primary font-monospace text-nowrap" style="font-size: 0.84rem;" title="' . e($tooltip) . '">' . e($realStart) . ' - ' . $badgeStatus . '</div>';
-                        if ($estText) {
-                            $html .= '<div class="text-muted font-monospace text-nowrap" style="font-size: 0.72rem;" title="' . e($tooltip) . '">Est: ' . e($estText) . '</div>';
-                        }
-                        return $html;
-                    }
-
-                    // C. Jika belum dimulai: tampilkan waktu estimasi
-                    if ($estText) {
-                        return '<div class="fw-semibold text-secondary font-monospace text-nowrap" style="font-size: 0.84rem;" title="Estimasi: ' . e($estText) . ' WIB">' . e($estText) . '</div><div class="text-muted" style="font-size: 0.70rem;">Estimasi</div>';
-                    }
-
-                    return '<span class="text-muted small">-</span>';
-                })
-                ->addColumn('total_jam', function ($row) {
-                    $seconds = \App\Helpers\KinerjaWaktuHelper::hitungDetikRealisasi($row);
-                    $isRunning = in_array($row->status ?? '', ['Proses', 'Berjalan']);
-                    if ($seconds > 0 || $isRunning) {
-                        $h = floor($seconds / 3600);
-                        $m = floor(($seconds % 3600) / 60);
-
-                        if ($h > 0 && $m > 0) {
-                            $formatted = $h . ' jam ' . $m . ' menit';
-                        } elseif ($h > 0) {
-                            $formatted = $h . ' jam';
-                        } elseif ($m > 0) {
-                            $formatted = $m . ' menit';
-                        } else {
-                            $formatted = '< 1 menit';
-                        }
-
-                        $jamNum = round($seconds / 3600, 1);
-                        $jamDecimal = str_replace('.', ',', (string)$jamNum) . ' jam';
-                        $tooltip = $formatted . ' (setara ' . $jamDecimal . ')';
-
-                        if ($isRunning) {
-                            $grp = !empty($row->tanggal_mulai)
-                                ? \Carbon\Carbon::parse($row->tanggal_mulai)->locale('id')->translatedFormat('l, d F Y')
-                                : (!empty($row->estimasi_tanggal_mulai)
-                                    ? \Carbon\Carbon::parse($row->estimasi_tanggal_mulai)->locale('id')->translatedFormat('l, d F Y')
-                                    : 'Kegiatan');
-
-                            $targetTs = 0;
-                            if (!empty($row->estimasi_tanggal_selesai)) {
-                                $endT = $row->estimasi_jam_selesai ?: '23:59:59';
-                                $targetTs = strtotime($row->estimasi_tanggal_selesai . ' ' . $endT);
-                            }
-
-                            return '<span class="live-running-timer fw-medium text-dark small text-nowrap" data-id="' . $row->id . '" data-type="rencana-kerja" data-target-ts="' . $targetTs . '" data-base-seconds="' . $seconds . '" data-timestamp="' . time() . '" data-group-date="' . e($grp) . '" title="' . e($tooltip) . '">' . e($formatted) . '</span>';
-                        }
-
-                        return '<span class="fw-medium text-dark small text-nowrap" title="' . e($tooltip) . '">' . e($formatted) . '</span>';
-                    }
-                    return '<span class="text-muted small">-</span>';
-                })
+                ->addColumn('jam', fn ($row) => $this->renderJamColumn($row, false))
+                ->addColumn('total_jam', fn ($row) => $this->renderTotalJamColumn($row))
                 ->addColumn('durasi_detik_raw', function ($row) {
-                    return \App\Helpers\KinerjaWaktuHelper::hitungDetikRealisasi($row);
+                    $sec = \App\Helpers\KinerjaWaktuHelper::hitungDetikRealisasi($row);
+                    if ($row->subKegiatans && $row->subKegiatans->isNotEmpty()) {
+                        foreach ($row->subKegiatans as $sub) {
+                            $sec += \App\Helpers\KinerjaWaktuHelper::hitungDetikRealisasi($sub);
+                        }
+                    }
+                    return $sec;
                 })
                 ->addColumn('kegiatan', function ($row) use ($authUser) {
                     $title = e($row->uraian_tugas);
-
-                    // Jika ini adalah Sub-Kegiatan (punya parent_id)
-                    if (!empty($row->parent_id)) {
-                        $parentTitle = $row->parent
-                            ? e(\Illuminate\Support\Str::limit(trim(strip_tags($row->parent->uraian_tugas)), 75))
-                            : 'Kegiatan Utama #' . $row->parent_id;
-
-                        $html = '<div class="rk-task-title fw-semibold text-dark text-start" style="font-size: 0.85rem; line-height: 1.35;">'
-                            . '<span class="rk-sub-arrow d-none me-1" style="color: #046B26; font-weight: 700;">↳</span>'
-                            . $title
-                            . '</div>';
-
-                        $html .= '<div class="rk-parent-ref-badge mt-1 text-start">'
-                            . '<span class="badge rounded-pill border px-2 py-0.5 text-wrap text-start" style="font-size: 0.72rem; font-weight: 500; background-color: #f0fdf4; color: #046B26; border-color: #bbf7d0;">'
-                            . '<i class="bi bi-arrow-return-right me-1"></i>Induk: ' . $parentTitle
-                            . '</span>'
-                            . '</div>';
-
-                        return $html;
-                    }
-
-                    // Jika ini adalah Kegiatan Utama (Induk)
                     $subTotal = $row->subKegiatans ? $row->subKegiatans->count() : 0;
                     $subDone = $row->subKegiatans
                         ? $row->subKegiatans->whereIn('status', ['Disetujui', 'Selesai'])->count()
@@ -296,11 +194,12 @@ class RencanaKerjaController extends Controller
                     $html = '<div class="fw-bold text-dark fs-6 py-0.5 text-start" style="font-size: 0.88rem !important; line-height: 1.35;">' . $title . '</div>';
 
                     if ($subTotal > 0 || $canAddSub) {
-                        $html .= '<div class="d-flex flex-wrap align-items-center gap-2 mt-1">';
+                        $html .= '<div class="d-flex flex-wrap align-items-center gap-2 mt-1.5">';
                         if ($subTotal > 0) {
-                            $html .= '<span class="badge rounded-pill border px-2 py-0.5" style="font-size: 0.72rem; font-weight: 600; background-color: #f0fdf4; color: #046B26; border-color: #bbf7d0;" title="' . $subDone . ' dari ' . $subTotal . ' sub-kegiatan selesai">'
-                                . '<i class="bi bi-diagram-3 me-1"></i>' . $subDone . '/' . $subTotal . ' Sub'
-                                . '</span>';
+                            $html .= '<button type="button" class="rk-btn-toggle-sub" data-parent-id="' . $row->id . '" aria-expanded="false" title="Klik untuk buka/tutup daftar sub-kegiatan (' . $subDone . ' dari ' . $subTotal . ' selesai)">'
+                                . '<i class="bi bi-chevron-right rk-chevron-icon"></i>'
+                                . '<span>' . $subDone . '/' . $subTotal . ' Sub-Kegiatan</span>'
+                                . '</button>';
                         }
                         if ($canAddSub) {
                             $createSubUrl = route('kegiatan.create', ['parent_id' => $row->id]);
@@ -313,89 +212,33 @@ class RencanaKerjaController extends Controller
 
                     return $html;
                 })
-                ->addColumn('jenis', function ($row) {
-                    $kat = strtolower($row->kategori ?? 'rutin');
-                    if (str_contains($kat, 'insidentil') || str_contains($kat, 'insidental')) {
-                        return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 11px; font-weight: 500; background-color: #f8fafc; color: #334155; border-color: #cbd5e1;"><span class="me-1" style="color: #64748b; font-size: 8px;">●</span> Insidental</span>';
-                    } elseif (str_contains($kat, 'panitia') || str_contains($kat, 'kepanitiaan')) {
-                        return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 11px; font-weight: 500; background-color: #f8fafc; color: #1864ab; border-color: #cbd5e1;"><span class="me-1" style="color: #228be6; font-size: 8px;">●</span> Kepanitiaan</span>';
-                    }
-                    return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 11px; font-weight: 500; background-color: #f8fafc; color: #334155; border-color: #cbd5e1;"><span class="me-1" style="color: #64748b; font-size: 8px;">●</span> Rutinitas</span>';
-                })
-                ->addColumn('status_badge', function ($row) {
-                    $st = $row->status ?? 'Belum Dimulai';
-                    if ($st === 'Disetujui' || $st === 'Selesai') {
-                        return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 0.76rem; font-weight: 500; background-color: #ecfdf5; color: #065f46; border-color: #a7f3d0;"><i class="bi bi-patch-check-fill me-1" style="color: #059669;"></i>Disetujui</span>';
-                    } elseif ($st === 'Menunggu Validasi') {
-                        return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 0.76rem; font-weight: 600; background-color: #fffbeb; color: #b45309; border-color: #fde68a;"><i class="bi bi-clock-history me-1" style="color: #d97706;"></i>Menunggu Validasi</span>';
-                    } elseif ($st === 'Perlu Revisi') {
-                        return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 0.76rem; font-weight: 600; background-color: #fff7ed; color: #c2410c; border-color: #fed7aa;"><i class="bi bi-exclamation-circle-fill me-1" style="color: #ea580c;"></i>Perlu Revisi</span>';
-                    } elseif ($st === 'Ditolak') {
-                        return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 0.76rem; font-weight: 600; background-color: #fef2f2; color: #991b1b; border-color: #fecaca;"><i class="bi bi-x-circle-fill me-1" style="color: #dc2626;"></i>Ditolak</span>';
-                    } elseif (in_array($st, ['Proses', 'Berjalan'])) {
-                        return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 0.76rem; font-weight: 600; background-color: #eff6ff; color: #1d4ed8; border-color: #bfdbfe;"><i class="bi bi-play-circle-fill me-1" style="color: #2563eb;"></i>Berjalan</span>';
-                    } elseif ($st === 'Di-pause') {
-                        return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 0.76rem; font-weight: 600; background-color: #fef2f2; color: #991b1b; border-color: #fecaca;"><i class="bi bi-pause-circle-fill me-1" style="color: #dc2626;"></i>Di-pause</span>';
-                    } elseif ($st === 'Draft') {
-                        return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 0.76rem; font-weight: 500; background-color: #f8fafc; color: #475569; border-color: #cbd5e1;">Draft</span>';
-                    } elseif ($st === 'Terverifikasi') {
-                        return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 0.76rem; font-weight: 500; background-color: #f8fafc; color: #334155; border-color: #cbd5e1;">Terverifikasi</span>';
-                    }
-                    return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 0.76rem; font-weight: 500; background-color: #f8fafc; color: #475569; border-color: #cbd5e1;">Belum Dimulai</span>';
-                })
-                ->addColumn('action', function ($row) use ($authUser) {
-                    $html = '<div class="d-inline-flex align-items-center justify-content-center flex-nowrap" style="gap: 6px;">';
-                    
-                    // 1. Tombol Eye: Buka Modal Detail (Detail rincian, timeline milestone & box validasi)
-                    $html .= '<button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center justify-content-center btn-detail-task" data-id="' . $row->id . '" title="Tampilkan Rincian (Detail, Berkas & Validasi)" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-eye fs-6"></i></button>';
-
-                    // 2. Action buttons
-                    $st = $row->status ?? 'Belum Dimulai';
-                    $wMulai = !empty($row->waktu_mulai) && $row->waktu_mulai !== '00:00:00';
-                    $wSelesai = !empty($row->waktu_selesai) && $row->waktu_selesai !== '00:00:00';
-                    $canValidate = $authUser && $authUser->canValidateTask($row);
-                    
-                    if ($st === 'Menunggu Validasi') {
-                        if ($canValidate) {
-                            // Atasan: Quick Approve, Quick Revise, Quick Reject
-                            $html .= '<button type="button" class="btn btn-sm btn-outline-success d-inline-flex align-items-center justify-content-center" onclick="window.validateTaskQuick(' . $row->id . ', \'approve\')" title="Setujui Tugas (Validasi)" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-check-lg fs-5"></i></button>';
-                            $html .= '<button type="button" class="btn btn-sm d-inline-flex align-items-center justify-content-center btn-validation-revise" onclick="window.openReviseModal(' . $row->id . ')" title="Minta Revisi" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0; background-color: #fffbeb; border: 1.5px solid #d97706; color: #b45309;"><i class="bi bi-arrow-repeat fs-6" style="color: #d97706;"></i></button>';
-                            $html .= '<button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center" onclick="window.openRejectModal(' . $row->id . ')" title="Tolak Tugas" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-x-lg fs-6"></i></button>';
-                        } else {
-                            $html .= '<span class="badge border d-inline-flex align-items-center px-2 py-1" style="font-size: 0.72rem; height: 30px; background-color: #fffbeb; color: #b45309; border-color: #fde68a !important;" title="Menunggu validasi atasan"><i class="bi bi-hourglass-split me-1" style="color: #d97706;"></i>Menunggu</span>';
-                        }
-                    } elseif ($st === 'Perlu Revisi') {
-                        // Staf: tombol kerjakan revisi & ajukan ulang
-                        $html .= '<button type="button" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center justify-content-center" onclick="window.startTaskQuick(' . $row->id . ')" title="Kerjakan Perbaikan / Revisi" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-play-fill fs-5"></i></button>';
-                        $html .= '<button type="button" class="btn btn-sm btn-outline-success d-inline-flex align-items-center justify-content-center" onclick="window.resubmitValidationQuick(' . $row->id . ')" title="Ajukan Ulang Validasi ke Atasan" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-send-check-fill fs-6"></i></button>';
-                    } elseif ($st === 'Disetujui' || $st === 'Selesai' || $wSelesai) {
-                        // Selesai / Disetujui -> Tombol Buka Kunci jika atasan/admin
-                        if ($authUser && $authUser->canUnlockTasks()) {
-                            $html .= '<button type="button" class="btn btn-sm d-inline-flex align-items-center justify-content-center btn-validation-revise" onclick="window.reopenTaskQuick(' . $row->id . ')" title="Buka Kunci / Kerjakan Lagi" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0; background-color: #fffbeb; border: 1.5px solid #d97706; color: #b45309;"><i class="bi bi-unlock-fill fs-6" style="color: #d97706;"></i></button>';
-                        }
-                    } elseif ($st === 'Di-pause') {
-                        // Di-pause -> Tombol Lanjut (Play hijau) dan Stop (Stop merah)
-                        $html .= '<button type="button" class="btn btn-sm btn-outline-success d-inline-flex align-items-center justify-content-center" onclick="window.startTaskQuick(' . $row->id . ')" title="Lanjutkan Tugas" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-play-fill fs-5"></i></button>';
-                        $html .= '<button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center" onclick="window.stopTaskQuick(' . $row->id . ')" title="Selesaikan Tugas & Ajukan Validasi" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-stop-fill fs-5"></i></button>';
-                    } elseif (in_array($st, ['Proses', 'Berjalan']) || ($wMulai && !$wSelesai)) {
-                        // Sedang Berjalan -> Tombol Pause (Kuning) dan Tombol Stop (Merah)
-                        $html .= '<button type="button" class="btn btn-sm d-inline-flex align-items-center justify-content-center btn-validation-revise" onclick="window.pauseTaskQuick(' . $row->id . ')" title="Jeda / Pause Tugas" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0; background-color: #fffbeb; border: 1.5px solid #d97706; color: #b45309;"><i class="bi bi-pause-fill fs-5" style="color: #d97706;"></i></button>';
-                        $html .= '<button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center" onclick="window.stopTaskQuick(' . $row->id . ')" title="Selesaikan Tugas & Ajukan Validasi" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-stop-fill fs-5"></i></button>';
-                    } else {
-                        // Belum Dimulai -> Tombol Mulai (Play biru)
-                        $html .= '<button type="button" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center justify-content-center" onclick="window.startTaskQuick(' . $row->id . ')" title="Mulai Kerjakan" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-play-fill fs-5"></i></button>';
+                ->addColumn('sub_rows', function ($row) use ($authUser) {
+                    if (!$row->subKegiatans || $row->subKegiatans->isEmpty()) {
+                        return [];
                     }
 
-                    // 3. Edit & Delete
-                    $canEdit = $authUser && ($authUser->isAdmin() || $authUser->isPimpinanUnit() || $row->user_id === $authUser->id);
-                    if ($canEdit) {
-                        $html .= '<a href="' . route('rencana-kerja.edit', $row->id) . '" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center justify-content-center" title="Edit Tugas" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-pencil-square fs-6"></i></a>';
-                        $html .= '<button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center" onclick="window.deleteRencanaKerja(' . $row->id . ')" title="Hapus" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-trash fs-6"></i></button>';
-                    }
+                    return $row->subKegiatans->map(function ($sub) use ($authUser) {
+                        $subTitle = '<div class="fw-semibold text-dark text-start" style="font-size: 0.84rem; line-height: 1.35;">'
+                            . '<span class="me-1" style="color: #046B26; font-weight: 700;">↳</span>'
+                            . e($sub->uraian_tugas)
+                            . '</div>';
 
-                    $html .= '</div>';
-                    return $html;
+                        return [
+                            'id' => $sub->id,
+                            'checkbox' => $this->renderCheckboxColumn($sub, $authUser),
+                            'jam' => $this->renderJamColumn($sub, true),
+                            'total_jam' => $this->renderTotalJamColumn($sub),
+                            'kegiatan' => $subTitle,
+                            'jenis' => $this->renderJenisColumn($sub),
+                            'status_badge' => $this->renderStatusBadgeColumn($sub),
+                            'action' => $this->renderActionColumn($sub, $authUser),
+                            'is_running' => in_array($sub->status ?? '', ['Proses', 'Berjalan']),
+                        ];
+                    })->values()->all();
                 })
+                ->addColumn('jenis', fn ($row) => $this->renderJenisColumn($row))
+                ->addColumn('status_badge', fn ($row) => $this->renderStatusBadgeColumn($row))
+                ->addColumn('action', fn ($row) => $this->renderActionColumn($row, $authUser))
                 ->addColumn('date_group', function ($row) {
                     $dt = $row->tanggal_mulai ?: ($row->estimasi_tanggal_mulai ?: ($row->created_at ? $row->created_at->format('Y-m-d') : null));
                     if ($dt) {
@@ -2005,5 +1848,205 @@ class RencanaKerjaController extends Controller
     public function updateTags(Request $request, RencanaKerja $rencanaKerja)
     {
         return $this->executeUpdateTags($request, $rencanaKerja);
+    }
+
+    private function renderCheckboxColumn(Kegiatan $row, ?User $authUser): string
+    {
+        $canBulk = false;
+        if ($authUser) {
+            if ($authUser->isAdmin() || $authUser->isPimpinanRektorat() || $authUser->isPimpinanUnit()) {
+                $canBulk = true;
+            } elseif ($row->user_id === $authUser->id) {
+                $canBulk = true;
+            }
+        }
+        if ($canBulk) {
+            return '<input type="checkbox" class="form-check-input select-row-checkbox" value="' . $row->id . '" style="cursor: pointer; width: 18px; height: 18px;">';
+        }
+        return '';
+    }
+
+    private function renderJamColumn(Kegiatan $row, bool $showDate = false): string
+    {
+        $datePrefix = '';
+        if ($showDate) {
+            $dt = $row->tanggal_mulai ?: ($row->estimasi_tanggal_mulai ?: ($row->created_at ? $row->created_at->format('Y-m-d') : null));
+            if ($dt) {
+                Carbon::setLocale('id');
+                $formattedDate = Carbon::parse($dt)->translatedFormat('d M Y');
+                $datePrefix = '<div class="fw-semibold text-nowrap mb-0.5" style="font-size: 0.72rem; color: #046B26;">' . e($formattedDate) . '</div>';
+            }
+        }
+
+        $hasRealMulai = !empty($row->waktu_mulai) && $row->waktu_mulai !== '00:00:00';
+        $hasRealSelesai = !empty($row->waktu_selesai) && $row->waktu_selesai !== '00:00:00';
+        $hasEstMulai = !empty($row->estimasi_jam_mulai) && $row->estimasi_jam_mulai !== '00:00:00';
+        $hasEstSelesai = !empty($row->estimasi_jam_selesai) && $row->estimasi_jam_selesai !== '00:00:00';
+
+        $estText = '';
+        if ($hasEstMulai || $hasEstSelesai) {
+            $estStart = $hasEstMulai ? substr($row->estimasi_jam_mulai, 0, 5) : '';
+            $estEnd = $hasEstSelesai ? substr($row->estimasi_jam_selesai, 0, 5) : '';
+            $estText = ($estStart && $estEnd) ? ($estStart . ' - ' . $estEnd) : ($estStart ?: 's.d ' . $estEnd);
+        }
+
+        if ($hasRealMulai && $hasRealSelesai) {
+            $realStart = substr($row->waktu_mulai, 0, 5);
+            $realEnd = substr($row->waktu_selesai, 0, 5);
+            $realText = $realStart . ' - ' . $realEnd;
+
+            $tooltip = 'Realisasi: ' . $realText . ' WIB' . ($estText ? ' | Estimasi: ' . $estText . ' WIB' : '');
+
+            $html = $datePrefix . '<div class="fw-semibold text-dark font-monospace text-nowrap" style="font-size: 0.84rem;" title="' . e($tooltip) . '">' . e($realText) . '</div>';
+            if ($estText) {
+                $html .= '<div class="text-muted font-monospace text-nowrap" style="font-size: 0.72rem;" title="' . e($tooltip) . '">Est: ' . e($estText) . '</div>';
+            }
+            return $html;
+        }
+
+        if ($hasRealMulai && !$hasRealSelesai) {
+            $realStart = substr($row->waktu_mulai, 0, 5);
+            $isPause = ($row->status === 'Di-pause');
+            $badgeStatus = $isPause
+                ? '<span class="badge bg-warning-subtle text-warning border" style="font-size: 0.68rem; padding: 1px 4px;">Pause</span>'
+                : '<span class="badge bg-primary-subtle text-primary border" style="font-size: 0.68rem; padding: 1px 4px;">Aktif</span>';
+
+            $tooltip = 'Mulai: ' . $realStart . ' WIB (' . ($isPause ? 'Di-pause' : 'Sedang Berjalan') . ')' . ($estText ? ' | Estimasi: ' . $estText . ' WIB' : '');
+
+            $html = $datePrefix . '<div class="fw-semibold text-primary font-monospace text-nowrap" style="font-size: 0.84rem;" title="' . e($tooltip) . '">' . e($realStart) . ' - ' . $badgeStatus . '</div>';
+            if ($estText) {
+                $html .= '<div class="text-muted font-monospace text-nowrap" style="font-size: 0.72rem;" title="' . e($tooltip) . '">Est: ' . e($estText) . '</div>';
+            }
+            return $html;
+        }
+
+        if ($estText) {
+            return $datePrefix . '<div class="fw-semibold text-secondary font-monospace text-nowrap" style="font-size: 0.84rem;" title="Estimasi: ' . e($estText) . ' WIB">' . e($estText) . '</div><div class="text-muted" style="font-size: 0.70rem;">Estimasi</div>';
+        }
+
+        return $datePrefix ?: '<span class="text-muted small">-</span>';
+    }
+
+    private function renderTotalJamColumn(Kegiatan $row): string
+    {
+        $seconds = \App\Helpers\KinerjaWaktuHelper::hitungDetikRealisasi($row);
+        $isRunning = in_array($row->status ?? '', ['Proses', 'Berjalan']);
+        if ($seconds > 0 || $isRunning) {
+            $h = floor($seconds / 3600);
+            $m = floor(($seconds % 3600) / 60);
+
+            if ($h > 0 && $m > 0) {
+                $formatted = $h . ' jam ' . $m . ' menit';
+            } elseif ($h > 0) {
+                $formatted = $h . ' jam';
+            } elseif ($m > 0) {
+                $formatted = $m . ' menit';
+            } else {
+                $formatted = '< 1 menit';
+            }
+
+            $jamNum = round($seconds / 3600, 1);
+            $jamDecimal = str_replace('.', ',', (string)$jamNum) . ' jam';
+            $tooltip = $formatted . ' (setara ' . $jamDecimal . ')';
+
+            if ($isRunning) {
+                $grp = !empty($row->tanggal_mulai)
+                    ? Carbon::parse($row->tanggal_mulai)->locale('id')->translatedFormat('l, d F Y')
+                    : (!empty($row->estimasi_tanggal_mulai)
+                        ? Carbon::parse($row->estimasi_tanggal_mulai)->locale('id')->translatedFormat('l, d F Y')
+                        : 'Kegiatan');
+
+                $targetTs = 0;
+                if (!empty($row->estimasi_tanggal_selesai)) {
+                    $endT = $row->estimasi_jam_selesai ?: '23:59:59';
+                    $targetTs = strtotime($row->estimasi_tanggal_selesai . ' ' . $endT);
+                }
+
+                return '<span class="live-running-timer fw-medium text-dark small text-nowrap" data-id="' . $row->id . '" data-type="rencana-kerja" data-target-ts="' . $targetTs . '" data-base-seconds="' . $seconds . '" data-timestamp="' . time() . '" data-group-date="' . e($grp) . '" title="' . e($tooltip) . '">' . e($formatted) . '</span>';
+            }
+
+            return '<span class="fw-medium text-dark small text-nowrap" title="' . e($tooltip) . '">' . e($formatted) . '</span>';
+        }
+        return '<span class="text-muted small">-</span>';
+    }
+
+    private function renderJenisColumn(Kegiatan $row): string
+    {
+        $kat = strtolower($row->kategori ?? 'rutin');
+        if (str_contains($kat, 'insidentil') || str_contains($kat, 'insidental')) {
+            return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 11px; font-weight: 500; background-color: #f8fafc; color: #334155; border-color: #cbd5e1;"><span class="me-1" style="color: #64748b; font-size: 8px;">●</span> Insidental</span>';
+        } elseif (str_contains($kat, 'panitia') || str_contains($kat, 'kepanitiaan')) {
+            return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 11px; font-weight: 500; background-color: #f8fafc; color: #1864ab; border-color: #cbd5e1;"><span class="me-1" style="color: #228be6; font-size: 8px;">●</span> Kepanitiaan</span>';
+        }
+        return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 11px; font-weight: 500; background-color: #f8fafc; color: #334155; border-color: #cbd5e1;"><span class="me-1" style="color: #64748b; font-size: 8px;">●</span> Rutinitas</span>';
+    }
+
+    private function renderStatusBadgeColumn(Kegiatan $row): string
+    {
+        $st = $row->status ?? 'Belum Dimulai';
+        if ($st === 'Disetujui' || $st === 'Selesai') {
+            return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 0.76rem; font-weight: 500; background-color: #ecfdf5; color: #065f46; border-color: #a7f3d0;"><i class="bi bi-patch-check-fill me-1" style="color: #059669;"></i>Disetujui</span>';
+        } elseif ($st === 'Menunggu Validasi') {
+            return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 0.76rem; font-weight: 600; background-color: #fffbeb; color: #b45309; border-color: #fde68a;"><i class="bi bi-clock-history me-1" style="color: #d97706;"></i>Menunggu Validasi</span>';
+        } elseif ($st === 'Perlu Revisi') {
+            return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 0.76rem; font-weight: 600; background-color: #fff7ed; color: #c2410c; border-color: #fed7aa;"><i class="bi bi-exclamation-circle-fill me-1" style="color: #ea580c;"></i>Perlu Revisi</span>';
+        } elseif ($st === 'Ditolak') {
+            return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 0.76rem; font-weight: 600; background-color: #fef2f2; color: #991b1b; border-color: #fecaca;"><i class="bi bi-x-circle-fill me-1" style="color: #dc2626;"></i>Ditolak</span>';
+        } elseif (in_array($st, ['Proses', 'Berjalan'])) {
+            return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 0.76rem; font-weight: 600; background-color: #eff6ff; color: #1d4ed8; border-color: #bfdbfe;"><i class="bi bi-play-circle-fill me-1" style="color: #2563eb;"></i>Berjalan</span>';
+        } elseif ($st === 'Di-pause') {
+            return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 0.76rem; font-weight: 600; background-color: #fef2f2; color: #991b1b; border-color: #fecaca;"><i class="bi bi-pause-circle-fill me-1" style="color: #dc2626;"></i>Di-pause</span>';
+        } elseif ($st === 'Draft') {
+            return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 0.76rem; font-weight: 500; background-color: #f8fafc; color: #475569; border-color: #cbd5e1;">Draft</span>';
+        } elseif ($st === 'Terverifikasi') {
+            return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 0.76rem; font-weight: 500; background-color: #f8fafc; color: #334155; border-color: #cbd5e1;">Terverifikasi</span>';
+        }
+        return '<span class="badge rounded-pill border px-2.5 py-1 text-nowrap" style="font-size: 0.76rem; font-weight: 500; background-color: #f8fafc; color: #475569; border-color: #cbd5e1;">Belum Dimulai</span>';
+    }
+
+    private function renderActionColumn(Kegiatan $row, ?User $authUser): string
+    {
+        $html = '<div class="d-inline-flex align-items-center justify-content-center flex-nowrap" style="gap: 6px;">';
+
+        $html .= '<button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center justify-content-center btn-detail-task" data-id="' . $row->id . '" title="Tampilkan Rincian (Detail, Berkas & Validasi)" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-eye fs-6"></i></button>';
+
+        $st = $row->status ?? 'Belum Dimulai';
+        $wMulai = !empty($row->waktu_mulai) && $row->waktu_mulai !== '00:00:00';
+        $wSelesai = !empty($row->waktu_selesai) && $row->waktu_selesai !== '00:00:00';
+        $canValidate = $authUser && $authUser->canValidateTask($row);
+
+        if ($st === 'Menunggu Validasi') {
+            if ($canValidate) {
+                $html .= '<button type="button" class="btn btn-sm btn-outline-success d-inline-flex align-items-center justify-content-center" onclick="window.validateTaskQuick(' . $row->id . ', \'approve\')" title="Setujui Tugas (Validasi)" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-check-lg fs-5"></i></button>';
+                $html .= '<button type="button" class="btn btn-sm d-inline-flex align-items-center justify-content-center btn-validation-revise" onclick="window.openReviseModal(' . $row->id . ')" title="Minta Revisi" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0; background-color: #fffbeb; border: 1.5px solid #d97706; color: #b45309;"><i class="bi bi-arrow-repeat fs-6" style="color: #d97706;"></i></button>';
+                $html .= '<button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center" onclick="window.openRejectModal(' . $row->id . ')" title="Tolak Tugas" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-x-lg fs-6"></i></button>';
+            } else {
+                $html .= '<span class="badge border d-inline-flex align-items-center px-2 py-1" style="font-size: 0.72rem; height: 30px; background-color: #fffbeb; color: #b45309; border-color: #fde68a !important;" title="Menunggu validasi atasan"><i class="bi bi-hourglass-split me-1" style="color: #d97706;"></i>Menunggu</span>';
+            }
+        } elseif ($st === 'Perlu Revisi') {
+            $html .= '<button type="button" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center justify-content-center" onclick="window.startTaskQuick(' . $row->id . ')" title="Kerjakan Perbaikan / Revisi" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-play-fill fs-5"></i></button>';
+            $html .= '<button type="button" class="btn btn-sm btn-outline-success d-inline-flex align-items-center justify-content-center" onclick="window.resubmitValidationQuick(' . $row->id . ')" title="Ajukan Ulang Validasi ke Atasan" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-send-check-fill fs-6"></i></button>';
+        } elseif ($st === 'Disetujui' || $st === 'Selesai' || $wSelesai) {
+            if ($authUser && $authUser->canUnlockTasks()) {
+                $html .= '<button type="button" class="btn btn-sm d-inline-flex align-items-center justify-content-center btn-validation-revise" onclick="window.reopenTaskQuick(' . $row->id . ')" title="Buka Kunci / Kerjakan Lagi" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0; background-color: #fffbeb; border: 1.5px solid #d97706; color: #b45309;"><i class="bi bi-unlock-fill fs-6" style="color: #d97706;"></i></button>';
+            }
+        } elseif ($st === 'Di-pause') {
+            $html .= '<button type="button" class="btn btn-sm btn-outline-success d-inline-flex align-items-center justify-content-center" onclick="window.startTaskQuick(' . $row->id . ')" title="Lanjutkan Tugas" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-play-fill fs-5"></i></button>';
+            $html .= '<button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center" onclick="window.stopTaskQuick(' . $row->id . ')" title="Selesaikan Tugas & Ajukan Validasi" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-stop-fill fs-5"></i></button>';
+        } elseif (in_array($st, ['Proses', 'Berjalan']) || ($wMulai && !$wSelesai)) {
+            $html .= '<button type="button" class="btn btn-sm d-inline-flex align-items-center justify-content-center btn-validation-revise" onclick="window.pauseTaskQuick(' . $row->id . ')" title="Jeda / Pause Tugas" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0; background-color: #fffbeb; border: 1.5px solid #d97706; color: #b45309;"><i class="bi bi-pause-fill fs-5" style="color: #d97706;"></i></button>';
+            $html .= '<button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center" onclick="window.stopTaskQuick(' . $row->id . ')" title="Selesaikan Tugas & Ajukan Validasi" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-stop-fill fs-5"></i></button>';
+        } else {
+            $html .= '<button type="button" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center justify-content-center" onclick="window.startTaskQuick(' . $row->id . ')" title="Mulai Kerjakan" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-play-fill fs-5"></i></button>';
+        }
+
+        $canEdit = $authUser && ($authUser->isAdmin() || $authUser->isPimpinanUnit() || $row->user_id === $authUser->id);
+        if ($canEdit) {
+            $html .= '<a href="' . route('rencana-kerja.edit', $row->id) . '" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center justify-content-center" title="Edit Tugas" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-pencil-square fs-6"></i></a>';
+            $html .= '<button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center" onclick="window.deleteRencanaKerja(' . $row->id . ')" title="Hapus" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-trash fs-6"></i></button>';
+        }
+
+        $html .= '</div>';
+        return $html;
     }
 }
