@@ -45,8 +45,16 @@
     body.menu-page-rencana-kerja .card-header-green {
         background: linear-gradient(135deg, #046B26 0%, #03541e 100%) !important;
     }
+    body.menu-page-rencana-kerja .btn-filter-pill.btn-filter-pill-proyek {
+        color: #046B26;
+        border-color: #bbf7d0 !important;
+    }
+    body.menu-page-rencana-kerja .btn-filter-pill.btn-filter-pill-proyek i {
+        color: #046B26;
+    }
     body.menu-page-rencana-kerja .btn-filter-pill.active,
-    body.menu-page-rencana-kerja .btn-filter-pill.active i {
+    body.menu-page-rencana-kerja .btn-filter-pill.active i,
+    body.menu-page-rencana-kerja .btn-filter-pill.active span {
         background-color: #046B26 !important;
         border-color: #046B26 !important;
         color: #ffffff !important;
@@ -411,8 +419,8 @@
                             <button type="button" class="btn btn-sm btn-filter-pill active fw-semibold shadow-2xs" data-status="">
                                 <i class="bi bi-grid-fill me-1"></i> Semua (<span id="count-status-all">0</span>)
                             </button>
-                            <button type="button" class="btn btn-sm btn-filter-pill fw-semibold shadow-2xs bg-white border" data-status="has_sub" style="color: #046B26 !important; border-color: #bbf7d0 !important;">
-                                <i class="bi bi-diagram-3-fill me-1" style="color: #046B26 !important;"></i> Proyek / Sub-Kegiatan (<span id="count-status-hassub">0</span>)
+                            <button type="button" class="btn btn-sm btn-filter-pill btn-filter-pill-proyek fw-semibold shadow-2xs bg-white border" data-status="has_sub">
+                                <i class="bi bi-diagram-3-fill me-1"></i> Proyek / Sub-Kegiatan (<span id="count-status-hassub">0</span>)
                             </button>
                             <button type="button" class="btn btn-sm btn-filter-pill fw-semibold shadow-2xs bg-white border text-success" data-status="Disetujui">
                                 <i class="bi bi-patch-check-fill me-1 text-success"></i> Disetujui (<span id="count-status-selesai">0</span>)
