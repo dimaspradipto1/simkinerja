@@ -1,12 +1,65 @@
 @extends('layouts.dashboard.template')
 
+@push('style')
+<style>
+    .uis-choice-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+    }
+    .uis-choice-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.44rem 0.85rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background-color: #ffffff;
+        color: #334155;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        user-select: none;
+        transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+        margin: 0;
+    }
+    .uis-choice-pill:hover {
+        border-color: #046B26;
+        background-color: #f0fdf4;
+    }
+    .uis-choice-pill input[type="radio"],
+    .uis-choice-pill input[type="checkbox"] {
+        accent-color: #046B26;
+        width: 15px;
+        height: 15px;
+        margin: 0;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+    .uis-choice-pill:has(input:checked) {
+        border-color: #046B26;
+        background-color: #f0fdf4;
+        color: #046B26;
+        font-weight: 600;
+    }
+    @media (max-width: 575.98px) {
+        .uis-choice-pill {
+            padding: 0.42rem 0.68rem;
+            font-size: 0.82rem;
+            flex: 1 1 calc(50% - 0.45rem);
+            justify-content: flex-start;
+        }
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="pagetitle">
-    <h1>Edit Rutinitas</h1>
+    <h1>Edit Kegiatan</h1>
     <nav>
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('rutinitas.index') }}">Rutinitas</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('rutinitas.index') }}">Kegiatan</a></li>
             <li class="breadcrumb-item active">Edit</li>
         </ol>
     </nav>
@@ -17,7 +70,20 @@
         <div class="col-lg-12">
             <div class="card">
                 <div class="card-body">
-                    <h5 class="card-title">Form Edit Kegiatan</h5>
+                    <h5 class="card-title">
+                        {{ $rencanaKerja->parent_id ? 'Form Edit Sub-Kegiatan' : 'Form Edit Kegiatan' }}
+                    </h5>
+
+                    @if($rencanaKerja->parent_id && $rencanaKerja->parent)
+                        <div class="d-flex align-items-start gap-2 p-3 mb-3 rounded-3 border"
+                             style="background-color: #f0fdf4; border-color: #bbf7d0 !important; border-left: 4px solid #046B26 !important;">
+                            <i class="bi bi-diagram-3-fill mt-1" style="color: #046B26; font-size: 1rem;"></i>
+                            <div>
+                                <div class="small fw-semibold" style="color: #046B26;">Sub-Kegiatan dari Induk:</div>
+                                <div class="fw-bold text-dark" style="font-size: 0.92rem;">{{ trim(strip_tags($rencanaKerja->parent->uraian_tugas)) }}</div>
+                            </div>
+                        </div>
+                    @endif
 
                     <form action="{{ route('rencana-kerja.update', $rencanaKerja->id) }}" method="POST" enctype="multipart/form-data" class="row g-3">
                         @csrf
@@ -57,40 +123,51 @@
                             <div class="form-text text-muted small mt-1"><i class="bi bi-info-circle me-1"></i>Periode Akademik tidak dapat diubah.</div>
                         </div>
 
-                        <div class="col-md-4">
-                            <label for="kategori" class="form-label fw-semibold">Kategori <span class="text-danger">*</span></label>
-                            <select class="form-select @error('kategori') is-invalid @enderror" id="kategori" name="kategori" required>
-                                <option value="" disabled {{ old('kategori', $rencanaKerja->kategori) ? '' : 'selected' }}>-- Pilih Kategori --</option>
-                                @if(isset($kategoris) && $kategoris->count() > 0)
-                                    @foreach($kategoris as $k)
-                                        @php
-                                            $katLabel = $k->nama_kategori === 'Rencana Kerja' ? 'Rutinitas' : $k->nama_kategori;
-                                        @endphp
-                                        <option value="{{ $k->nama_kategori }}" {{ old('kategori', $rencanaKerja->kategori ?? 'Rencana Kerja') == $k->nama_kategori ? 'selected' : '' }}>
-                                            {{ $katLabel }}
-                                        </option>
-                                    @endforeach
-                                @else
-                                    <option value="Rencana Kerja" {{ old('kategori', $rencanaKerja->kategori ?? 'Rencana Kerja') == 'Rencana Kerja' ? 'selected' : '' }}>Rutinitas</option>
-                                    <option value="Kepanitiaan" {{ old('kategori', $rencanaKerja->kategori) == 'Kepanitiaan' ? 'selected' : '' }}>Kepanitiaan</option>
-                                    <option value="Insidentil" {{ old('kategori', $rencanaKerja->kategori) == 'Insidentil' ? 'selected' : '' }}>Insidentil</option>
-                                @endif
-                            </select>
+                        @php
+                            $katOptions = (isset($kategoris) && $kategoris->count() > 0)
+                                ? $kategoris->map(fn ($k) => [
+                                    'value' => $k->nama_kategori,
+                                    'label' => $k->nama_kategori === 'Rencana Kerja' ? 'Rutinitas' : $k->nama_kategori,
+                                ])->all()
+                                : [
+                                    ['value' => 'Rencana Kerja', 'label' => 'Rutinitas'],
+                                    ['value' => 'Kepanitiaan', 'label' => 'Kepanitiaan'],
+                                    ['value' => 'Insidentil', 'label' => 'Insidentil'],
+                                ];
+                            $selectedKat = old('kategori', $rencanaKerja->kategori ?? 'Rencana Kerja');
+                            $rawHari = old('hari', $rencanaKerja->hari ?? '');
+                            $selectedDays = is_array($rawHari)
+                                ? $rawHari
+                                : array_values(array_filter(array_map('trim', explode(',', (string) $rawHari))));
+                        @endphp
+
+                        <div class="col-12 col-lg-5">
+                            <label class="form-label fw-semibold d-block">Kategori <span class="text-danger">*</span></label>
+                            <div class="uis-choice-group" role="radiogroup" aria-label="Kategori">
+                                @foreach($katOptions as $opt)
+                                    <label class="uis-choice-pill">
+                                        <input type="radio" name="kategori" value="{{ $opt['value'] }}" {{ $selectedKat === $opt['value'] ? 'checked' : '' }} required>
+                                        <span>{{ $opt['label'] }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
                             @error('kategori')
-                                <div class="invalid-feedback">{{ $message }}</div>
+                                <div class="text-danger small mt-1">{{ $message }}</div>
                             @enderror
                         </div>
 
-                        <div class="col-md-4">
-                            <label for="hari" class="form-label fw-semibold">Hari Pelaksanaan</label>
-                            <select class="form-select @error('hari') is-invalid @enderror" id="hari" name="hari">
-                                <option value="" {{ old('hari', $rencanaKerja->hari) ? '' : 'selected' }}>-- Pilih Hari (Opsional) --</option>
+                        <div class="col-12 col-lg-7">
+                            <label class="form-label fw-semibold d-block">Hari Pelaksanaan <small class="text-muted fw-normal">(bisa pilih lebih dari 1)</small></label>
+                            <div class="uis-choice-group">
                                 @foreach(['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'] as $h)
-                                    <option value="{{ $h }}" {{ old('hari', $rencanaKerja->hari) == $h ? 'selected' : '' }}>{{ $h }}</option>
+                                    <label class="uis-choice-pill">
+                                        <input type="checkbox" name="hari[]" value="{{ $h }}" {{ in_array($h, $selectedDays, true) ? 'checked' : '' }}>
+                                        <span>{{ $h }}</span>
+                                    </label>
                                 @endforeach
-                            </select>
+                            </div>
                             @error('hari')
-                                <div class="invalid-feedback">{{ $message }}</div>
+                                <div class="text-danger small mt-1">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -296,7 +373,7 @@
                         @endif
 
                         <div class="col-12 mt-4 d-flex flex-wrap align-items-center gap-2">
-                            <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Perbarui Rutinitas</button>
+                            <button type="submit" class="btn btn-success fw-semibold" style="background-color: #046B26; border-color: #046B26;"><i class="bi bi-save me-1"></i> Perbarui Kegiatan</button>
                             <a href="{{ route('rutinitas.index') }}" class="btn btn-secondary"><i class="bi bi-arrow-left me-1"></i> Kembali</a>
                             @if($estimasiLocked)
                                 @if($rencanaKerja->estimasi_unlock_requested_at)

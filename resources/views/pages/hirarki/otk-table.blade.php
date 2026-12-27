@@ -111,7 +111,7 @@ body.menu-page-otk .otk-table .employee-name-text {
     margin: 0 !important;
     padding: 0 !important;
     flex-shrink: 0;
-    accent-color: #16a34a;
+    accent-color: #046B26;
 }
 tr.otk-row.otk-row-selected {
     background-color: #ecfdf5 !important;
@@ -133,7 +133,7 @@ tr.otk-row.otk-row-selected .employee-name-text {
     background: #ffffff;
     padding: 6px 12px;
     border-radius: 8px;
-    border: 1px solid #16a34a;
+    border: 1px solid #046B26;
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16);
     display: flex;
     align-items: center;
@@ -160,7 +160,7 @@ tr.otk-row.otk-row-selected .employee-name-text {
 }
 .otk-drag-handle:hover,
 .otk-drag-handle:active {
-    color: #15432D;
+    color: #046B26;
     cursor: grabbing;
 }
 tr.otk-row[draggable="true"] {
@@ -172,13 +172,13 @@ tr.otk-row.otk-row-dragging {
 }
 tr.otk-row.otk-drag-over {
     background-color: #dcfce7 !important;
-    outline: 2px dashed #16a34a !important;
+    outline: 2px dashed #046B26 !important;
 }
 tr.otk-row.otk-drag-over-top {
-    border-top: 2px solid #16a34a !important;
+    border-top: 2px solid #046B26 !important;
 }
 tr.otk-row.otk-drag-over-bottom {
-    border-bottom: 2px solid #16a34a !important;
+    border-bottom: 2px solid #046B26 !important;
 }
 
 /* Editable Cell Hover & Editing */
@@ -196,7 +196,7 @@ tr.otk-row.otk-drag-over-bottom {
     padding: 1px 3px !important;
     height: auto !important;
     border-radius: 3px !important;
-    border: 1px solid #16a34a !important;
+    border: 1px solid #046B26 !important;
     background-color: #ffffff !important;
     box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.25) !important;
 }
@@ -563,7 +563,7 @@ tr.otk-row.otk-drag-over-bottom {
 <div class="modal fade" id="insertOtkRowModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-            <div class="modal-header text-white" style="background: linear-gradient(135deg, #15432D 0%, #1e5c3e 100%);">
+            <div class="modal-header text-white" style="background-color: #046B26;">
                 <h5 class="modal-title fs-6 fw-bold"><i class="bi bi-plus-circle me-2"></i>Sisipkan Baris Baru di OTK</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
@@ -655,7 +655,7 @@ tr.otk-row.otk-drag-over-bottom {
             </div>
             <div class="modal-footer bg-light py-2 px-4">
                 <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-sm btn-success fw-bold px-3" id="saveInsertOtkRowBtn" style="background-color: #15432D; border-color: #15432D;">
+                <button type="button" class="btn btn-sm btn-success fw-bold px-3" id="saveInsertOtkRowBtn" style="background-color: #046B26; border-color: #046B26;">
                     <i class="bi bi-plus-circle me-1"></i>Sisipkan Baris
                 </button>
             </div>

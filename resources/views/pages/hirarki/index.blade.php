@@ -51,7 +51,7 @@
         </div>
         
         <div class="ms-auto d-flex gap-2 flex-wrap">
-            <button class="btn btn-sm btn-success fw-bold text-white shadow-sm" onclick="confirmSyncOtk()" style="background:#15432D;border-color:#15432D;">
+            <button class="btn btn-sm btn-success fw-bold text-white shadow-sm" onclick="confirmSyncOtk()" style="background:#046B26;border-color:#046B26;">
                 <i class="bi bi-arrow-repeat me-1"></i>Terapkan Standar OTK UIS
             </button>
             <button class="btn btn-sm btn-outline-danger" onclick="confirmResetAll()">
@@ -208,7 +208,7 @@
 
             <!-- CARD PANDUAN OTK -->
             <div class="card border-0 shadow-sm" style="border-radius:14px;overflow:hidden;">
-                <div class="card-header border-0" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);color:white;padding:12px 16px;">
+                <div class="card-header border-0" style="background:#046B26;color:white;padding:12px 16px;">
                     <i class="bi bi-journal-text me-2"></i><strong>Struktur Organisasi (OTK)</strong>
                 </div>
                 <div class="card-body p-3">
@@ -294,7 +294,7 @@ const csrfToken = '{{ csrf_token() }}';
 let activeCategory = 'all';
 
 function showToast(msg, type = 'success') {
-    const c = { success: '#15432D', danger: '#dc2626', warning: '#d97706' };
+    const c = { success: '#046B26', danger: '#dc2626', warning: '#d97706' };
     const ic = { success: 'check-circle-fill', danger: 'x-circle-fill', warning: 'exclamation-triangle-fill' };
     const id = 'toast-' + Date.now();
     document.getElementById('toastArea').insertAdjacentHTML('beforeend',

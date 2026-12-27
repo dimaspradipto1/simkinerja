@@ -2543,8 +2543,9 @@ class RencanaKerjaController extends Controller
 
         $canEdit = $authUser && ($authUser->isAdmin() || $authUser->isPimpinanUnit() || $row->user_id === $authUser->id);
         if ($canEdit) {
+            $subCountForDelete = ($row->relationLoaded('subKegiatans') && $row->subKegiatans) ? $row->subKegiatans->count() : 0;
             $html .= '<a href="' . route('rencana-kerja.edit', $row->id) . '" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center justify-content-center" title="Edit Tugas" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-pencil-square fs-6"></i></a>';
-            $html .= '<button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center" onclick="window.deleteRencanaKerja(' . $row->id . ')" title="Hapus" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-trash fs-6"></i></button>';
+            $html .= '<button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center" onclick="window.deleteRencanaKerja(' . $row->id . ', ' . $subCountForDelete . ')" title="Hapus" style="width: 32px; height: 32px; padding: 0; border-radius: 6px; flex-shrink: 0;"><i class="bi bi-trash fs-6"></i></button>';
         }
 
         $html .= '</div>';

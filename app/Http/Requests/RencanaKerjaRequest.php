@@ -25,6 +25,11 @@ class RencanaKerjaRequest extends FormRequest
                 $this->merge(['periode_akademik_id' => $active->id]);
             }
         }
+
+        if (is_array($this->hari)) {
+            $cleanDays = array_values(array_filter(array_map('trim', $this->hari)));
+            $this->merge(['hari' => !empty($cleanDays) ? implode(', ', $cleanDays) : null]);
+        }
     }
 
     /**
@@ -39,7 +44,7 @@ class RencanaKerjaRequest extends FormRequest
             'uraian_tugas' => ['required', 'string'],
             'periode_akademik_id' => ['nullable', 'exists:periode_akademiks,id'],
             'user_id' => ['nullable', 'exists:users,id'],
-            'hari' => ['nullable', 'string', 'max:50'],
+            'hari' => ['nullable', 'string', 'max:100'],
             'estimasi_jam_mulai' => ['nullable'],
             'estimasi_jam_selesai' => ['nullable'],
             'estimasi_tanggal_mulai' => ['nullable', 'date'],

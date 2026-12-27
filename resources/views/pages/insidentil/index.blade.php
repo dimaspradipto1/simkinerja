@@ -211,7 +211,7 @@
                     </div>
 
                     <!-- Toolbar Pilih Semua (Select All) & Hapus Terpilih -->
-                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-2 px-3 mb-3 rounded-3 border border-light-subtle shadow-2xs" id="selectAllToolbarInsidentil" style="background: #f8fafc; border-left: 4px solid #15432d !important;">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-2 px-3 mb-3 rounded-3 border border-light-subtle shadow-2xs" id="selectAllToolbarInsidentil" style="background: #f8fafc; border-left: 4px solid #046B26 !important;">
                         <div class="d-flex align-items-center gap-2">
                             <input type="checkbox" id="check-all" class="form-check-input my-0" style="cursor: pointer; width: 19px; height: 19px;" title="Pilih Semua">
                             <label for="check-all" class="form-check-label fw-bold text-dark user-select-none mb-0 cursor-pointer" style="cursor: pointer; font-size: 0.88rem;">
@@ -253,7 +253,7 @@
 <div class="modal fade" id="modalExportExcel" tabindex="-1" aria-labelledby="modalExportExcelLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
-            <div class="modal-header text-white" style="background-color: #15432d;">
+            <div class="modal-header text-white" style="background-color: #046B26;">
                 <h5 class="modal-title fw-bold" id="modalExportExcelLabel">
                     <i class="bi bi-file-earmark-arrow-down-fill me-2"></i> Export Laporan Insidentil
                 </h5>
@@ -310,7 +310,7 @@
                 </div>
                 <div class="modal-footer bg-light d-flex justify-content-between">
                     <button type="button" class="btn btn-secondary px-3" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-success px-4 text-white fw-bold" style="background-color: #15432d; border-color: #15432d;">
+                    <button type="submit" class="btn btn-success px-4 text-white fw-bold" style="background-color: #046B26; border-color: #046B26;">
                         <i class="bi bi-download me-1"></i> Download Laporan
                     </button>
                 </div>
@@ -367,7 +367,7 @@
                 </div>
                 <div class="modal-footer bg-light">
                     <button type="button" class="btn btn-secondary px-3" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-success px-4 text-white fw-bold" style="background-color: #15432d; border-color: #15432d;">
+                    <button type="submit" class="btn btn-success px-4 text-white fw-bold" style="background-color: #046B26; border-color: #046B26;">
                         <i class="bi bi-cloud-arrow-up-fill me-1"></i> Import
                     </button>
                 </div>
@@ -380,7 +380,7 @@
 <div class="modal fade" id="modalQuickTag" tabindex="-1" aria-labelledby="modalQuickTagLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
-            <div class="modal-header text-white" style="background-color: #15432d;">
+            <div class="modal-header text-white" style="background-color: #046B26;">
                 <h5 class="modal-title fw-bold" id="modalQuickTagLabel">
                     <i class="bi bi-person-plus-fill me-2"></i> Tag Rekan Kerja
                 </h5>
@@ -409,7 +409,7 @@
                 </div>
                 <div class="modal-footer bg-light d-flex justify-content-between">
                     <button type="button" class="btn btn-secondary px-3" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-success px-4 text-white fw-bold btn-save-quick-tag" style="background-color: #15432d; border-color: #15432d; height: 38px;">
+                    <button type="submit" class="btn btn-success px-4 text-white fw-bold btn-save-quick-tag" style="background-color: #046B26; border-color: #046B26; height: 38px;">
                         <i class="bi bi-save me-1"></i> Simpan
                     </button>
                 </div>

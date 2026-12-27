@@ -201,7 +201,7 @@
                                             <div class="fw-bold text-dark lh-sm text-nowrap" style="font-size: 0.85rem; white-space: nowrap;">
                                                 {{ $row['user']->name }}
                                             </div>
-                                            <div class="text-dark fw-semibold mt-1 text-uppercase text-nowrap" style="font-size: 0.73rem; color: #15432D !important; line-height: 1.25; white-space: nowrap;">
+                                            <div class="text-dark fw-semibold mt-1 text-uppercase text-nowrap" style="font-size: 0.73rem; color: #046B26 !important; line-height: 1.25; white-space: nowrap;">
                                                 {{ $row['user']->jabatan ?: 'Staff' }}
                                             </div>
                                             <div class="text-muted mt-0.5 text-nowrap" style="font-size: 0.70rem; white-space: nowrap;">
@@ -532,7 +532,7 @@
         <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
             <form action="{{ route('pengajuan-izin.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
-                <div class="modal-header text-white px-4 py-3" style="background: linear-gradient(135deg, #046B26 0%, #15432D 100%);">
+                <div class="modal-header text-white px-4 py-3" style="background-color: #046B26;">
                     <h5 class="modal-title fw-bold fs-6 d-flex align-items-center gap-2" id="modalAjukanIzinLabel">
                         <i class="bi bi-file-earmark-medical"></i>
                         <span>Ajukan Izin / Sakit / Cuti / Dinas Luar</span>
@@ -606,7 +606,7 @@
         <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
             <form action="{{ route('absensi-kinerja.manual') }}" method="POST" enctype="multipart/form-data">
                 @csrf
-                <div class="modal-header text-white px-4 py-3" style="background: linear-gradient(135deg, #15432D 0%, #1e5c3e 100%);">
+                <div class="modal-header text-white px-4 py-3" style="background-color: #046B26;">
                     <h5 class="modal-title fw-bold fs-6 d-flex align-items-center gap-2" id="modalIsiAbsenManualLabel">
                         <i class="bi bi-pencil-square"></i>
                         <span>Isi Absen Manual (Sakit / Izin / Alfa / Hadir)</span>
@@ -675,7 +675,7 @@
                 </div>
                 <div class="modal-footer bg-light px-4 py-3 d-flex justify-content-between">
                     <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-sm btn-success fw-bold px-3" style="background-color: #15432D; border-color: #15432D;">
+                    <button type="submit" class="btn btn-sm btn-success fw-bold px-3" style="background-color: #046B26; border-color: #046B26;">
                         <i class="bi bi-save me-1"></i>Simpan Absensi
                     </button>
                 </div>
@@ -690,7 +690,7 @@
 <div class="modal fade" id="modalExportAbsensi" tabindex="-1" aria-labelledby="modalExportAbsensiLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
-            <div class="modal-header text-white px-4 py-3" style="background-color: #15432d;">
+            <div class="modal-header text-white px-4 py-3" style="background-color: #046B26;">
                 <h5 class="modal-title fw-bold fs-6 d-flex align-items-center gap-2" id="modalExportAbsensiLabel">
                     <i class="bi bi-file-earmark-arrow-down-fill"></i>
                     <span>Export Absensi Kinerja</span>
@@ -965,7 +965,7 @@
                             icon: 'warning',
                             title: 'Periode belum dipilih',
                             text: 'Pilih periode akademik untuk melanjutkan export.',
-                            confirmButtonColor: '#15432d'
+                            confirmButtonColor: '#046B26'
                         });
                     }
                     return;
@@ -981,7 +981,7 @@
                             icon: 'warning',
                             title: 'Rentang tanggal tidak valid',
                             text: 'Tanggal dari tidak boleh melewati tanggal sampai.',
-                            confirmButtonColor: '#15432d'
+                            confirmButtonColor: '#046B26'
                         });
                     }
                     return;
