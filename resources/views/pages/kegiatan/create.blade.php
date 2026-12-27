@@ -421,6 +421,20 @@
         $('input[name="kategori"]').on('change', toggleJenisAbsensi);
         toggleJenisAbsensi();
 
+        // Jadikan dropdown Induk Kegiatan bisa dicari (Select2)
+        if ($.fn.select2 && $('#parent_id').length) {
+            $('#parent_id').select2({
+                theme: 'bootstrap-5',
+                width: '100%',
+                placeholder: '-- Kegiatan Utama Baru (Tanpa Induk) --',
+                allowClear: true,
+                language: {
+                    noResults: function () { return 'Kegiatan induk tidak ditemukan'; },
+                    searching: function () { return 'Mencari...'; }
+                }
+            });
+        }
+
         // Sinkron otomatis kategori mengikuti Induk Kegiatan jika dipilih
         $('#parent_id').on('change', function () {
             var opt = this.options[this.selectedIndex];
