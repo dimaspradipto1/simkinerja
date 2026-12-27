@@ -433,12 +433,13 @@ class HierarchyController extends Controller
         }
 
         try {
-            Artisan::call('db:seed', ['--class' => 'Database\\Seeders\\HierarchyOtkSeeder']);
+            Artisan::call('otk:sync-2024-2029', ['--force' => true]);
             $assignedCount = User::whereNotNull('supervisor_id')->count();
+            $otkCount = DB::table('otk_members')->count();
 
             return response()->json([
                 'success' => true,
-                'message' => "Struktur OTK berhasil disinkronisasi sesuai OTK UIS 2024-2029! ({$assignedCount} pegawai terhubung).",
+                'message' => "Struktur OTK 2024-2029 (Update) berhasil disinkronisasi bebas duplikat! ({$otkCount} personel OTK, {$assignedCount} terhubung hirarki).",
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -853,12 +854,25 @@ class HierarchyController extends Controller
         }
 
         DB::transaction(function () use ($userId) {
-            DB::table('otk_members')->where('user_id', $userId)->delete();
+            // Hapus HANYA 1 baris saja (agar jika ada baris ganda, tidak ikut terhapus semuanya)
+            DB::table('otk_members')
+                ->where('user_id', $userId)
+                ->orderByDesc('sort_order')
+                ->limit(1)
+                ->delete();
 
-            // Normalisasi urutan sekuensial
+            // Normalisasi urutan sekuensial berdasarkan urutan terbaru
             $all = DB::table('otk_members')->orderBy('sort_order', 'asc')->get();
             foreach ($all as $idx => $m) {
-                DB::table('otk_members')->where('user_id', $m->user_id)->update(['sort_order' => $idx]);
+                if (isset($m->id)) {
+                    DB::table('otk_members')->where('id', $m->id)->update(['sort_order' => $idx]);
+                } else {
+                    DB::table('otk_members')
+                        ->where('user_id', $m->user_id)
+                        ->where('sort_order', $m->sort_order)
+                        ->limit(1)
+                        ->update(['sort_order' => $idx]);
+                }
             }
         });
 

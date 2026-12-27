@@ -24,10 +24,12 @@ class SyncOtkPegawai extends Command
         $otkRows = self::getMasterOtkRows();
         $existingUsers = User::query()->get();
         $matchedUserIds = [];
+        $orderedOtkUserIds = [];
+        $keptByNormName = [];
         $createdCount = 0;
         $updatedCount = 0;
 
-        DB::transaction(function () use ($otkRows, $existingUsers, &$matchedUserIds, &$createdCount, &$updatedCount) {
+        DB::transaction(function () use ($otkRows, $existingUsers, &$matchedUserIds, &$orderedOtkUserIds, &$keptByNormName, &$createdCount, &$updatedCount) {
             foreach ($otkRows as $row) {
                 $user = $this->findExistingUser($row['name'], $row['nidn'], $existingUsers, $matchedUserIds);
                 $defaultRole = $this->inferRole($row['jabatan']);
@@ -52,6 +54,8 @@ class SyncOtkPegawai extends Command
 
                     $user->update($updateData);
                     $matchedUserIds[$user->id] = true;
+                    $orderedOtkUserIds[] = $user->id;
+                    $keptByNormName[HierarchyOtkSeeder::normalizeName($row['name'])] = $user->id;
                     $updatedCount++;
                 } else {
                     $username = User::generateUniqueUsername($row['name']);
@@ -70,12 +74,14 @@ class SyncOtkPegawai extends Command
                         'status' => 'Aktif',
                     ]);
                     $matchedUserIds[$created->id] = true;
+                    $orderedOtkUserIds[] = $created->id;
+                    $keptByNormName[HierarchyOtkSeeder::normalizeName($row['name'])] = $created->id;
                     $existingUsers->push($created);
                     $createdCount++;
                 }
             }
 
-            // Hapus akun yang TIDAK ada di OTK terbaru (kecuali akun sistem murni superadmin/admin)
+            // Hapus akun duplikat & akun yang TIDAK ada di OTK terbaru (kecuali akun sistem murni superadmin/admin)
             $protectedEmails = ['admin@uis.ac.id', 'admin@gmail.com', 'superadmin@uis.ac.id'];
             $protectedNames = ['admin', 'superadmin'];
 
@@ -88,15 +94,62 @@ class SyncOtkPegawai extends Command
                     return !in_array($email, $protectedEmails, true) && !in_array($name, $protectedNames, true);
                 });
 
+            // Pindahkan riwayat tugas/absensi dari akun duplikat ke akun utama yang dipertahankan sebelum dihapus
+            foreach ($usersToDelete as $del) {
+                $normDel = HierarchyOtkSeeder::normalizeName($del->name);
+                $targetUserId = $keptByNormName[$normDel] ?? null;
+                if ($targetUserId && $targetUserId !== $del->id) {
+                    if (\Illuminate\Support\Facades\Schema::hasTable('kegiatans')) {
+                        DB::table('kegiatans')->where('user_id', $del->id)->update(['user_id' => $targetUserId]);
+                    }
+                    if (\Illuminate\Support\Facades\Schema::hasTable('lpjs')) {
+                        DB::table('lpjs')->where('user_id', $del->id)->update(['user_id' => $targetUserId]);
+                    }
+                    if (\Illuminate\Support\Facades\Schema::hasTable('kepanitiaan_presensis')) {
+                        DB::table('kepanitiaan_presensis')->where('user_id', $del->id)->update(['user_id' => $targetUserId]);
+                    }
+                    if (\Illuminate\Support\Facades\Schema::hasTable('absensi_kinerjas')) {
+                        DB::table('absensi_kinerjas')->where('user_id', $del->id)->update(['user_id' => $targetUserId]);
+                    }
+                }
+            }
+
             $deleteIds = $usersToDelete->pluck('id')->all();
             if (!empty($deleteIds)) {
                 User::whereIn('supervisor_id', $deleteIds)->update(['supervisor_id' => null]);
+                if (\Illuminate\Support\Facades\Schema::hasTable('otk_members')) {
+                    DB::table('otk_members')->whereIn('user_id', $deleteIds)->delete();
+                }
                 User::whereIn('id', $deleteIds)->delete();
+            }
+
+            // Bangun ulang tabel otk_members secara bersih (100% bebas duplikat, urut persis sesuai Excel)
+            if (\Illuminate\Support\Facades\Schema::hasTable('otk_members')) {
+                DB::table('otk_members')->delete();
+                $now = now();
+                $uniqueOrdered = array_values(array_unique($orderedOtkUserIds));
+                $insertRows = [];
+                foreach ($uniqueOrdered as $idx => $uid) {
+                    $insertRows[] = [
+                        'user_id' => $uid,
+                        'sort_order' => $idx,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ];
+                }
+                if (!empty($insertRows)) {
+                    DB::table('otk_members')->insert($insertRows);
+                }
+            }
+
+            if (\Illuminate\Support\Facades\Schema::hasTable('otk_sync_state')) {
+                DB::table('otk_sync_state')->updateOrInsert(['id' => 1], ['synced_at' => now()]);
             }
 
             $this->info("Akun diperbarui : {$updatedCount}");
             $this->info("Akun baru dibuat: {$createdCount}");
             $this->info('Akun dihapus    : ' . count($deleteIds));
+            $this->info('Total OTK unik  : ' . count(array_unique($orderedOtkUserIds)));
             foreach ($usersToDelete as $del) {
                 $this->line("  - Dihapus: {$del->name} ({$del->jabatan})");
             }

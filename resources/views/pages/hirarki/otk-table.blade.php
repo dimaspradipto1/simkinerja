@@ -1405,6 +1405,43 @@ tr.otk-row.otk-drag-over-bottom {
             draggedRows.forEach(r => r.classList.add('otk-row-dragging'));
         });
 
+        // === AUTO-SCROLL HALUS KE ATAS / BAWAH SAAT DRAG BARIS ===
+        let dragScrollSpeed = 0;
+        let dragScrollRaf = null;
+        const stopDragAutoScroll = () => {
+            dragScrollSpeed = 0;
+            if (dragScrollRaf) {
+                cancelAnimationFrame(dragScrollRaf);
+                dragScrollRaf = null;
+            }
+        };
+        const runDragAutoScroll = () => {
+            if (dragScrollSpeed !== 0) {
+                window.scrollBy(0, dragScrollSpeed);
+                dragScrollRaf = requestAnimationFrame(runDragAutoScroll);
+            } else {
+                dragScrollRaf = null;
+            }
+        };
+
+        document.addEventListener('dragover', (e) => {
+            if (!draggedRows || draggedRows.length === 0) return;
+            const topEdge = 190; // area dekat header + topbar tetap
+            const bottomEdge = window.innerHeight - 130;
+
+            if (e.clientY < topEdge) {
+                const ratio = Math.max(0.25, (topEdge - e.clientY) / topEdge);
+                dragScrollSpeed = -Math.round(10 + ratio * 18);
+                if (!dragScrollRaf) dragScrollRaf = requestAnimationFrame(runDragAutoScroll);
+            } else if (e.clientY > bottomEdge) {
+                const ratio = Math.max(0.25, (e.clientY - bottomEdge) / 130);
+                dragScrollSpeed = Math.round(10 + ratio * 18);
+                if (!dragScrollRaf) dragScrollRaf = requestAnimationFrame(runDragAutoScroll);
+            } else {
+                stopDragAutoScroll();
+            }
+        });
+
         table.addEventListener('dragover', (e) => {
             e.preventDefault();
             e.dataTransfer.dropEffect = 'move';
@@ -1426,6 +1463,7 @@ tr.otk-row.otk-drag-over-bottom {
         });
 
         table.addEventListener('dragend', () => {
+            stopDragAutoScroll();
             document.querySelectorAll('tr.otk-row.otk-row-dragging').forEach(r => r.classList.remove('otk-row-dragging'));
             document.querySelectorAll('tr.otk-row.otk-drag-over').forEach(r => r.classList.remove('otk-drag-over'));
             draggedRows = [];
@@ -1433,6 +1471,7 @@ tr.otk-row.otk-drag-over-bottom {
 
         table.addEventListener('drop', async (e) => {
             e.preventDefault();
+            stopDragAutoScroll();
             const targetRow = e.target.closest('tr.otk-row');
             document.querySelectorAll('tr.otk-row.otk-drag-over').forEach(r => r.classList.remove('otk-drag-over'));
             document.querySelectorAll('tr.otk-row.otk-row-dragging').forEach(r => r.classList.remove('otk-row-dragging'));
