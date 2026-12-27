@@ -302,28 +302,57 @@ SIMKINERJA_API_KEY={{ $app->api_key }}</code></pre>
 </section>
 @endsection
 
-@push('script')
+@push('scripts')
 <script>
-    $(function() {
-        $('.btn-toggle-secret').on('click', function() {
-            const $code = $(this).siblings('.secret-mask');
-            const full = String($code.data('full') || '');
-            const shown = $code.data('shown') === true;
-            if (shown) {
-                $code.text(full.substring(0, 8) + '••••••••').data('shown', false);
-                $(this).find('i').removeClass('bi-eye-slash').addClass('bi-eye');
-            } else {
-                $code.text(full).data('shown', true);
-                $(this).find('i').removeClass('bi-eye').addClass('bi-eye-slash');
-            }
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.btn-toggle-secret').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var wrap = btn.parentElement;
+                var codeEl = wrap ? wrap.querySelector('.secret-mask') : null;
+                if (!codeEl) return;
+
+                var full = String(codeEl.getAttribute('data-full') || '');
+                var isShown = codeEl.getAttribute('data-shown') === '1';
+                var icon = btn.querySelector('i');
+
+                if (isShown) {
+                    codeEl.textContent = full.substring(0, 8) + '••••••••';
+                    codeEl.setAttribute('data-shown', '0');
+                    if (icon) {
+                        icon.classList.remove('bi-eye-slash');
+                        icon.classList.add('bi-eye');
+                    }
+                } else {
+                    codeEl.textContent = full;
+                    codeEl.setAttribute('data-shown', '1');
+                    if (icon) {
+                        icon.classList.remove('bi-eye');
+                        icon.classList.add('bi-eye-slash');
+                    }
+                }
+            });
         });
 
-        $('.btn-copy-text').on('click', function() {
-            const txt = String($(this).data('copy') || '');
-            if (!txt) return;
-            navigator.clipboard.writeText(txt).then(() => {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Disalin ke clipboard', showConfirmButton: false, timer: 1800 });
+        function showCopiedToast() {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Disalin ke clipboard', showConfirmButton: false, timer: 1800 });
+            }
+        }
+
+        document.querySelectorAll('.btn-copy-text').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var txt = String(btn.getAttribute('data-copy') || '');
+                if (!txt) return;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(txt).then(showCopiedToast);
+                } else {
+                    var ta = document.createElement('textarea');
+                    ta.value = txt;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    showCopiedToast();
                 }
             });
         });
