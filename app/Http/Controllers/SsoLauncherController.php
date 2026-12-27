@@ -15,13 +15,11 @@ class SsoLauncherController extends Controller
     public function launch(string $app): RedirectResponse
     {
         $appKey = strtolower(trim($app));
-        $apps = config('uis_integrations.apps', []);
+        $appConfig = \App\Models\ExternalApp::findActiveByCode($appKey);
 
-        if (!isset($apps[$appKey]) || empty($apps[$appKey]['enabled'])) {
+        if (!$appConfig) {
             abort(404, 'Aplikasi eksternal tidak ditemukan atau sedang nonaktif.');
         }
-
-        $appConfig = $apps[$appKey];
         $baseUrl = rtrim((string) ($appConfig['url'] ?? ''), '/');
         if ($baseUrl === '') {
             abort(404, 'URL aplikasi belum dikonfigurasi.');

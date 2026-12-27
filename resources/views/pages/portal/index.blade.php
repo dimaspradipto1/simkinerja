@@ -382,11 +382,10 @@
                     </button>
 
                     @php
-                        $externalUisApps = collect(config('uis_integrations.apps', []))
-                            ->filter(fn ($app) => !empty($app['enabled']));
+                        $externalUisApps = \App\Models\ExternalApp::getActiveApps();
                     @endphp
-                    @foreach($externalUisApps as $appKey => $extApp)
-                        <a href="{{ route('sso.launch', $appKey) }}"
+                    @foreach($externalUisApps as $extApp)
+                        <a href="{{ route('sso.launch', $extApp['code']) }}"
                            target="_blank"
                            rel="noopener noreferrer"
                            class="module-card text-decoration-none">

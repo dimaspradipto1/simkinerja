@@ -18,9 +18,8 @@ class ExternalActivityController extends Controller
      */
     public function health(): JsonResponse
     {
-        $apps = collect(config('uis_integrations.apps', []))
-            ->filter(fn ($app) => !empty($app['enabled']))
-            ->keys()
+        $apps = \App\Models\ExternalApp::getActiveApps()
+            ->pluck('code')
             ->values();
 
         return response()->json([
@@ -38,16 +37,14 @@ class ExternalActivityController extends Controller
     public function store(Request $request): JsonResponse
     {
         $sourceApp = strtolower(trim((string) $request->input('source_app', '')));
-        $apps = config('uis_integrations.apps', []);
+        $appConfig = \App\Models\ExternalApp::findActiveByCode($sourceApp);
 
-        if ($sourceApp === '' || !isset($apps[$sourceApp]) || empty($apps[$sourceApp]['enabled'])) {
+        if ($sourceApp === '' || !$appConfig) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Aplikasi sumber (source_app) tidak terdaftar atau nonaktif.',
             ], 403);
         }
-
-        $appConfig = $apps[$sourceApp];
         $expectedKey = (string) ($appConfig['api_key'] ?? '');
         $providedKey = (string) ($request->header('X-API-Key') ?: $request->bearerToken() ?: '');
 

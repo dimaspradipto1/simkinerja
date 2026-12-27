@@ -56,6 +56,16 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
         ->name('portal.select-role');
     Route::get('/sso/launch/{app}', [\App\Http\Controllers\SsoLauncherController::class, 'launch'])
         ->name('sso.launch');
+
+    // Pengaturan Integrasi Sistem (SSO & API Ekosistem UIS) - Admin / Superadmin
+    Route::middleware(['checkrole:admin,superadmin'])->prefix('integrasi-sistem')->name('integrasi-sistem.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\IntegrasiSistemController::class, 'index'])->name('index');
+        Route::post('/', [\App\Http\Controllers\IntegrasiSistemController::class, 'store'])->name('store');
+        Route::put('/{integrasiSistem}', [\App\Http\Controllers\IntegrasiSistemController::class, 'update'])->name('update');
+        Route::post('/{integrasiSistem}/toggle', [\App\Http\Controllers\IntegrasiSistemController::class, 'toggle'])->name('toggle');
+        Route::post('/{integrasiSistem}/regenerate-keys', [\App\Http\Controllers\IntegrasiSistemController::class, 'regenerateKeys'])->name('regenerate');
+        Route::delete('/{integrasiSistem}', [\App\Http\Controllers\IntegrasiSistemController::class, 'destroy'])->name('destroy');
+    });
     Route::get('/dashboard-kepanitiaan', [\App\Http\Controllers\DashboardKepanitiaanController::class, 'index'])
         ->name('dashboard.kepanitiaan');
 

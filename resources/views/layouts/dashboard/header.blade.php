@@ -78,8 +78,8 @@
                               </a>
                           @endif
 
-                          @foreach(collect(config('uis_integrations.apps', []))->filter(fn ($app) => !empty($app['enabled'])) as $appKey => $extApp)
-                              <a href="{{ route('sso.launch', $appKey) }}" target="_blank" rel="noopener noreferrer" class="module-switcher-tile" title="Buka {{ $extApp['name'] }}">
+                          @foreach(\App\Models\ExternalApp::getActiveApps() as $extApp)
+                              <a href="{{ route('sso.launch', $extApp['code']) }}" target="_blank" rel="noopener noreferrer" class="module-switcher-tile" title="Buka {{ $extApp['name'] }}">
                                   <div class="module-switcher-icon" style="background: {{ $extApp['icon_bg'] ?? '#e6f6ec' }}; color: {{ $extApp['icon_color'] ?? '#046B26' }};">
                                       <i class="bi {{ $extApp['icon'] ?? 'bi-box-arrow-up-right' }}"></i>
                                   </div>

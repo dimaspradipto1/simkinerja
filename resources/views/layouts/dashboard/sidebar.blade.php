@@ -587,6 +587,7 @@
                                             request()->routeIs('sk-kepanitiaan.*') ||
                                             request()->routeIs('master-kegiatan-kepanitiaan.*') ||
                                             request()->routeIs('pengaturan-pesan-whatsapp.*') ||
+                                            request()->routeIs('integrasi-sistem.*') ||
                                             request()->routeIs('database-backup.*');
                     @endphp
                     <li class="nav-item dropdown">
@@ -603,6 +604,7 @@
                             <li><a class="dropdown-item {{ request()->routeIs('kategori.*') ? 'active' : '' }}" href="{{ route('kategori.index') }}"><span>Kategori Kegiatan</span></a></li>
                             <li><a class="dropdown-item {{ request()->routeIs('pengaturan-pesan-whatsapp.*') ? 'active' : '' }}" href="{{ route('pengaturan-pesan-whatsapp.create') }}"><span>Pesan WhatsApp</span></a></li>
                             <li><a class="dropdown-item {{ request()->routeIs('hirarki.*') ? 'active' : '' }}" href="{{ route('hirarki.index') }}"><span>Struktur OTK</span></a></li>
+                            <li><a class="dropdown-item {{ request()->routeIs('integrasi-sistem.*') ? 'active' : '' }}" href="{{ route('integrasi-sistem.index') }}"><span>Integrasi Sistem (SSO &amp; API)</span></a></li>
                             <li><a class="dropdown-item {{ request()->routeIs('database-backup.*') ? 'active' : '' }}" href="{{ route('database-backup.index') }}"><span>Backup Database &amp; Storage</span></a></li>
                         </ul>
                     </li>
