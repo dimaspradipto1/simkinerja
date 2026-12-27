@@ -105,10 +105,31 @@
         <div class="col-lg-12">
             <div class="card shadow-sm border-0">
                 <div class="card-body">
-                    <h5 class="card-title fw-bold">Form Input Kegiatan</h5>
+                    <h5 class="card-title fw-bold">
+                        {{ !empty($selectedParent) ? 'Form Tambah Detail / Sub-Kegiatan' : 'Form Input Kegiatan' }}
+                    </h5>
+
+                    @if(!empty($selectedParent))
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 mb-3 rounded-3 border"
+                             style="background-color: #f0fdf4; border-color: #bbf7d0 !important; border-left: 4px solid #046B26 !important;">
+                            <div class="d-flex align-items-start gap-2">
+                                <i class="bi bi-diagram-3-fill mt-1" style="color: #046B26; font-size: 1.05rem;"></i>
+                                <div>
+                                    <div class="small fw-semibold" style="color: #046B26;">Menambahkan Sub-Kegiatan untuk:</div>
+                                    <div class="fw-bold text-dark" style="font-size: 0.94rem;">{{ trim(strip_tags($selectedParent->uraian_tugas)) }}</div>
+                                </div>
+                            </div>
+                            <a href="{{ route('kegiatan.create') }}" class="btn btn-sm btn-outline-secondary" style="font-size: 0.78rem;">
+                                <i class="bi bi-x-lg me-1"></i>Batal (Buat Kegiatan Utama)
+                            </a>
+                        </div>
+                    @endif
 
                     <form action="{{ route('kegiatan.store') }}" method="POST" enctype="multipart/form-data" class="row g-3">
                         @csrf
+                        @if(!empty($selectedParent))
+                            <input type="hidden" name="parent_id" value="{{ $selectedParent->id }}">
+                        @endif
 
                         @if(auth()->check() && auth()->user()->isSystemAdmin())
                         <div class="col-md-12">
@@ -158,7 +179,7 @@
                                     ['value' => 'Kepanitiaan', 'label' => 'Kepanitiaan'],
                                     ['value' => 'Insidentil', 'label' => 'Insidentil'],
                                 ];
-                            $selectedKat = old('kategori', 'Rencana Kerja');
+                            $selectedKat = old('kategori', !empty($selectedParent) ? ($selectedParent->kategori ?: 'Rencana Kerja') : 'Rencana Kerja');
                             $oldHariRaw = old('hari', []);
                             $selectedDays = is_array($oldHariRaw)
                                 ? $oldHariRaw
@@ -194,33 +215,6 @@
                             </div>
                             @error('hari')
                                 <div class="text-danger small mt-1">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <!-- Induk Kegiatan / Proyek (Opsional — untuk Sub-Kegiatan Harian) -->
-                        <div class="col-12">
-                            <label for="parent_id" class="form-label fw-semibold">
-                                Induk Kegiatan / Proyek <small class="text-muted fw-normal">(opsional — pilih jika ini detail/lanjutan dari kegiatan utama)</small>
-                            </label>
-                            <select class="form-select @error('parent_id') is-invalid @enderror" id="parent_id" name="parent_id">
-                                <option value="">-- Kegiatan Utama Baru (Tanpa Induk) --</option>
-                                @foreach(($parentCandidates ?? collect()) as $pc)
-                                    @php
-                                        $pcKat = $pc->kategori === 'Rencana Kerja' ? 'Rutinitas' : ($pc->kategori ?? 'Kegiatan');
-                                        $pcText = \Illuminate\Support\Str::limit(trim(strip_tags($pc->uraian_tugas)), 95);
-                                    @endphp
-                                    <option value="{{ $pc->id }}"
-                                            data-kategori="{{ $pc->kategori }}"
-                                            {{ (string) old('parent_id', $selectedParentId ?? '') === (string) $pc->id ? 'selected' : '' }}>
-                                        [{{ $pcKat }}] {{ $pcText }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <div class="form-text text-muted small mt-1">
-                                Contoh: Hari pertama buat kegiatan utama <strong>Membuat Sistem SIMPEG</strong>, besoknya pilih kegiatan tersebut di sini lalu tuliskan detail pekerjaan hari ini di Uraian Kegiatan.
-                            </div>
-                            @error('parent_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -420,32 +414,6 @@
 
         $('input[name="kategori"]').on('change', toggleJenisAbsensi);
         toggleJenisAbsensi();
-
-        // Jadikan dropdown Induk Kegiatan bisa dicari (Select2)
-        if ($.fn.select2 && $('#parent_id').length) {
-            $('#parent_id').select2({
-                theme: 'bootstrap-5',
-                width: '100%',
-                placeholder: '-- Kegiatan Utama Baru (Tanpa Induk) --',
-                allowClear: true,
-                language: {
-                    noResults: function () { return 'Kegiatan induk tidak ditemukan'; },
-                    searching: function () { return 'Mencari...'; }
-                }
-            });
-        }
-
-        // Sinkron otomatis kategori mengikuti Induk Kegiatan jika dipilih
-        $('#parent_id').on('change', function () {
-            var opt = this.options[this.selectedIndex];
-            var parentKat = opt ? opt.getAttribute('data-kategori') : '';
-            if (parentKat) {
-                var targetRadio = $('input[name="kategori"][value="' + parentKat + '"]');
-                if (targetRadio.length) {
-                    targetRadio.prop('checked', true).trigger('change');
-                }
-            }
-        });
 
         // Tombol Pilih Semua / Batal Semua Hari Pelaksanaan
         function syncAllHariBtn() {

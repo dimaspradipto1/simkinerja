@@ -540,13 +540,16 @@ class KegiatanController extends Controller
         }
         $absensiSessions = \App\Models\AbsensiSetting::getAllGrouped();
 
-        $parentQuery = Kegiatan::whereNull('parent_id')->orderByDesc('id');
-        if ($authUser && !$authUser->isSystemAdmin()) {
-            $parentQuery->where('user_id', $authUser->id);
+        $selectedParentId = request()->query('parent_id') ?: old('parent_id');
+        $selectedParent = null;
+        if ($selectedParentId) {
+            $selectedParentQuery = Kegiatan::whereNull('parent_id')->where('id', (int) $selectedParentId);
+            if ($authUser && !$authUser->isSystemAdmin()) {
+                $selectedParentQuery->where('user_id', $authUser->id);
+            }
+            $selectedParent = $selectedParentQuery->first(['id', 'uraian_tugas', 'kategori', 'estimasi_tanggal_mulai', 'estimasi_tanggal_selesai']);
         }
-        $parentCandidates = $parentQuery->limit(150)->get(['id', 'uraian_tugas', 'kategori', 'estimasi_tanggal_mulai']);
-        $selectedParentId = request()->query('parent_id');
-        $selectedParent = $selectedParentId ? $parentCandidates->firstWhere('id', (int) $selectedParentId) : null;
+        $parentCandidates = collect();
 
         return view('pages.kegiatan.create', compact(
             'users',
