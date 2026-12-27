@@ -67,7 +67,7 @@
         color: #03541e !important;
     }
 
-    /* Dropdown Sub-Kegiatan styling (solid UIS green #046B26) */
+    /* Dropdown Sub-Kegiatan styling (solid UIS green #046B26, clean & structured) */
     .rk-btn-toggle-sub {
         display: inline-flex;
         align-items: center;
@@ -78,7 +78,7 @@
         background-color: #f0fdf4;
         border: 1px solid #86efac;
         border-radius: 6px;
-        padding: 1px 8px;
+        padding: 2px 9px;
         line-height: 1.45;
         cursor: pointer;
         transition: all 0.15s ease;
@@ -105,6 +105,8 @@
     }
     #rencanakerja-table tbody tr.rk-sub-dropdown-row td {
         background-color: #f8fbf9 !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
     }
     #rencanakerja-table tbody tr.rk-sub-dropdown-row:hover td {
         background-color: #f0f7f2 !important;
@@ -113,7 +115,37 @@
         box-shadow: inset 3px 0 0 #046B26;
     }
     #rencanakerja-table tbody tr.rk-sub-dropdown-row td:nth-child(4) {
-        padding-left: 28px !important;
+        padding-left: 24px !important;
+    }
+    .rk-sub-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+    .rk-tree-branch {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border-left: 2px solid #046B26;
+        border-bottom: 2px solid #046B26;
+        border-bottom-left-radius: 3px;
+        margin-top: -5px;
+        flex-shrink: 0;
+        opacity: 0.75;
+    }
+    .rk-sub-pill {
+        display: inline-flex;
+        align-items: center;
+        font-size: 0.66rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        color: #046B26;
+        background-color: #e6f4ea;
+        border: 1px solid #bbf7d0;
+        border-radius: 4px;
+        padding: 1px 5px;
+        flex-shrink: 0;
     }
     .rk-btn-add-sub {
         display: inline-flex;
@@ -125,7 +157,7 @@
         background-color: #ffffff;
         border: 1px solid #86efac;
         border-radius: 6px;
-        padding: 1px 8px;
+        padding: 2px 9px;
         text-decoration: none;
         line-height: 1.45;
         transition: all 0.15s ease;
@@ -811,34 +843,19 @@
 
                 api.rows({ page: 'current' }).every(function() {
                     var data = this.data();
-                    var subRows = data.sub_rows || [];
-                    if (!subRows.length) return;
+                    if (!data.sub_rows_html) return;
 
                     var parentId = String(data.id);
                     var $parentTr = $(this.node());
-                    var hasRunningSub = subRows.some(function(s) { return !!s.is_running; });
+                    var hasRunningSub = !!data.sub_has_running;
                     var shouldExpand = window.rkExpandedParents.has(parentId) || activeSearch.length > 0 || activeStatusFilter.length > 0 || hasRunningSub;
 
-                    var $anchor = $parentTr;
-                    subRows.forEach(function(sub) {
-                        var $subTr = $(
-                            '<tr class="rk-sub-dropdown-row' + (shouldExpand ? ' is-visible' : '') + '" data-parent-id="' + parentId + '">' +
-                                '<td class="text-center align-middle px-1">' + (sub.checkbox || '') + '</td>' +
-                                '<td class="text-center align-middle small text-secondary text-nowrap px-2">' + (sub.jam || '-') + '</td>' +
-                                '<td class="text-center align-middle small text-dark fw-medium text-nowrap px-2">' + (sub.total_jam || '-') + '</td>' +
-                                '<td class="align-middle px-3 py-2 text-start">' + (sub.kegiatan || '') + '</td>' +
-                                '<td class="text-center align-middle px-2">' + (sub.jenis || '') + '</td>' +
-                                '<td class="text-center align-middle px-2">' + (sub.status_badge || '') + '</td>' +
-                                '<td class="text-center align-middle text-nowrap px-2">' + (sub.action || '') + '</td>' +
-                            '</tr>'
-                        );
-                        $anchor.after($subTr);
-                        $anchor = $subTr;
-                    });
-
+                    var $subNodes = $(data.sub_rows_html);
                     if (shouldExpand) {
+                        $subNodes.addClass('is-visible');
                         $parentTr.find('.rk-btn-toggle-sub').addClass('is-open').attr('aria-expanded', 'true');
                     }
+                    $parentTr.after($subNodes);
                 });
 
                 // Inisialisasi Live Ticker Durasi Dinamis tanpa refresh

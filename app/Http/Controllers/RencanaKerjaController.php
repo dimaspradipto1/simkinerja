@@ -212,29 +212,42 @@ class RencanaKerjaController extends Controller
 
                     return $html;
                 })
-                ->addColumn('sub_rows', function ($row) use ($authUser) {
+                ->addColumn('sub_has_running', function ($row) {
                     if (!$row->subKegiatans || $row->subKegiatans->isEmpty()) {
-                        return [];
+                        return false;
+                    }
+                    return $row->subKegiatans->contains(fn ($sub) => in_array($sub->status ?? '', ['Proses', 'Berjalan']));
+                })
+                ->addColumn('sub_rows_html', function ($row) use ($authUser) {
+                    if (!$row->subKegiatans || $row->subKegiatans->isEmpty()) {
+                        return '';
                     }
 
-                    return $row->subKegiatans->map(function ($sub) use ($authUser) {
-                        $subTitle = '<div class="fw-semibold text-dark text-start" style="font-size: 0.84rem; line-height: 1.35;">'
-                            . '<span class="me-1" style="color: #046B26; font-weight: 700;">↳</span>'
-                            . e($sub->uraian_tugas)
+                    $parentId = $row->id;
+                    $rowsHtml = '';
+                    $totalSubs = $row->subKegiatans->count();
+
+                    foreach ($row->subKegiatans->values() as $idx => $sub) {
+                        $isLast = ($idx === $totalSubs - 1);
+                        $branchClass = $isLast ? ' rk-sub-last' : '';
+                        $subTitle = '<div class="rk-sub-title-wrap text-start">'
+                            . '<span class="rk-tree-branch" aria-hidden="true"></span>'
+                            . '<span class="rk-sub-pill">Sub</span>'
+                            . '<span class="fw-semibold text-dark" style="font-size: 0.84rem; line-height: 1.35;">' . e($sub->uraian_tugas) . '</span>'
                             . '</div>';
 
-                        return [
-                            'id' => $sub->id,
-                            'checkbox' => $this->renderCheckboxColumn($sub, $authUser),
-                            'jam' => $this->renderJamColumn($sub, true),
-                            'total_jam' => $this->renderTotalJamColumn($sub),
-                            'kegiatan' => $subTitle,
-                            'jenis' => $this->renderJenisColumn($sub),
-                            'status_badge' => $this->renderStatusBadgeColumn($sub),
-                            'action' => $this->renderActionColumn($sub, $authUser),
-                            'is_running' => in_array($sub->status ?? '', ['Proses', 'Berjalan']),
-                        ];
-                    })->values()->all();
+                        $rowsHtml .= '<tr class="rk-sub-dropdown-row' . $branchClass . '" data-parent-id="' . $parentId . '">'
+                            . '<td class="text-center align-middle px-1">' . $this->renderCheckboxColumn($sub, $authUser) . '</td>'
+                            . '<td class="text-center align-middle small text-secondary text-nowrap px-2">' . $this->renderJamColumn($sub, true) . '</td>'
+                            . '<td class="text-center align-middle small text-dark fw-medium text-nowrap px-2">' . $this->renderTotalJamColumn($sub) . '</td>'
+                            . '<td class="align-middle px-3 py-2 text-start">' . $subTitle . '</td>'
+                            . '<td class="text-center align-middle px-2">' . $this->renderJenisColumn($sub) . '</td>'
+                            . '<td class="text-center align-middle px-2">' . $this->renderStatusBadgeColumn($sub) . '</td>'
+                            . '<td class="text-center align-middle text-nowrap px-2">' . $this->renderActionColumn($sub, $authUser) . '</td>'
+                            . '</tr>';
+                    }
+
+                    return $rowsHtml;
                 })
                 ->addColumn('jenis', fn ($row) => $this->renderJenisColumn($row))
                 ->addColumn('status_badge', fn ($row) => $this->renderStatusBadgeColumn($row))
@@ -260,7 +273,7 @@ class RencanaKerjaController extends Controller
                     'belum' => $belumCount,
                     'percent' => $percent,
                 ])
-                ->rawColumns(['checkbox', 'jam', 'total_jam', 'kegiatan', 'jenis', 'status_badge', 'action'])
+                ->rawColumns(['checkbox', 'jam', 'total_jam', 'kegiatan', 'jenis', 'status_badge', 'action', 'sub_rows_html'])
                 ->make(true);
         }
 
