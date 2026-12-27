@@ -101,7 +101,6 @@
                                         <span>{{ $h }}</span>
                                     </label>
                                 @endforeach
-                                <button type="button" class="uis-choice-all-btn" id="btnToggleAllHari">Semua</button>
                             </div>
                             @error('hari')
                                 <div class="text-danger small mt-1">{{ $message }}</div>
