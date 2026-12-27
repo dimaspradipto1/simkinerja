@@ -61,6 +61,14 @@ class KegiatanRequest extends FormRequest
             'alasan_pause' => ['nullable', 'string'],
             'tagged_users' => ['nullable', 'array'],
             'tagged_users.*' => ['exists:users,id'],
+            'has_sub_kegiatans' => ['nullable'],
+            'sub_kegiatans' => ['nullable', 'array'],
+            'sub_kegiatans.*.uraian_tugas' => ['nullable', 'string', 'max:500'],
+            'sub_kegiatans.*.hari' => ['nullable', 'string', 'max:100'],
+            'sub_kegiatans.*.estimasi_tanggal_mulai' => ['nullable', 'date'],
+            'sub_kegiatans.*.estimasi_tanggal_selesai' => ['nullable', 'date'],
+            'sub_kegiatans.*.estimasi_jam_mulai' => ['nullable'],
+            'sub_kegiatans.*.estimasi_jam_selesai' => ['nullable'],
         ];
     }
 

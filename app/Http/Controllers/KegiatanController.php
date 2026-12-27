@@ -608,6 +608,7 @@ class KegiatanController extends Controller
             if ($request->has('tagged_users')) {
                 $record->taggedUsers()->sync($request->input('tagged_users'));
             }
+            $subCount = $this->storeInlineSubKegiatans($request, $record);
 
             // Simpan sesi presensi baru jika diisi dari form
             if ($request->filled('nama_sesi_presensi')) {
@@ -645,7 +646,10 @@ class KegiatanController extends Controller
                 ]);
             }
 
-            Alert::success('Berhasil', 'Kegiatan berhasil disimpan dan masuk ke Kepanitiaan.')
+            $msgToast = $subCount > 0
+                ? "Kegiatan utama beserta {$subCount} sub-kegiatan berhasil disimpan ke Kepanitiaan."
+                : 'Kegiatan berhasil disimpan dan masuk ke Kepanitiaan.';
+            Alert::success('Berhasil', $msgToast)
                 ->toToast()
                 ->autoClose(4000)
                 ->timerProgressBar();
@@ -656,6 +660,7 @@ class KegiatanController extends Controller
             if ($request->has('tagged_users')) {
                 $record->taggedUsers()->sync($request->input('tagged_users'));
             }
+            $subCount = $this->storeInlineSubKegiatans($request, $record);
 
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
@@ -665,7 +670,10 @@ class KegiatanController extends Controller
                 ]);
             }
 
-            Alert::success('Berhasil', 'Kegiatan berhasil disimpan dan masuk ke Insidentil.')
+            $msgToast = $subCount > 0
+                ? "Kegiatan utama beserta {$subCount} sub-kegiatan berhasil disimpan ke Insidentil."
+                : 'Kegiatan berhasil disimpan dan masuk ke Insidentil.';
+            Alert::success('Berhasil', $msgToast)
                 ->toToast()
                 ->autoClose(4000)
                 ->timerProgressBar();
@@ -676,6 +684,7 @@ class KegiatanController extends Controller
             if ($request->has('tagged_users')) {
                 $record->taggedUsers()->sync($request->input('tagged_users'));
             }
+            $subCount = $this->storeInlineSubKegiatans($request, $record);
 
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
@@ -685,13 +694,79 @@ class KegiatanController extends Controller
                 ]);
             }
 
-            Alert::success('Berhasil', 'Kegiatan berhasil disimpan dan masuk ke Rutinitas.')
+            $msgToast = $subCount > 0
+                ? "Kegiatan utama beserta {$subCount} sub-kegiatan berhasil disimpan ke Rutinitas."
+                : 'Kegiatan berhasil disimpan dan masuk ke Rutinitas.';
+            Alert::success('Berhasil', $msgToast)
                 ->toToast()
                 ->autoClose(4000)
                 ->timerProgressBar();
 
             return redirect()->route('rutinitas.index');
         }
+    }
+
+    /**
+     * Simpan baris-baris Sub-Kegiatan inline jika switch "Tambahkan Sub-Kegiatan" diaktifkan pada Form Input.
+     */
+    private function storeInlineSubKegiatans(KegiatanRequest $request, Kegiatan $parent): int
+    {
+        if (!empty($parent->parent_id) || !$request->boolean('has_sub_kegiatans')) {
+            return 0;
+        }
+
+        $subRows = $request->input('sub_kegiatans', []);
+        if (!is_array($subRows) || empty($subRows)) {
+            return 0;
+        }
+
+        $createdCount = 0;
+        $parentDirty = false;
+
+        foreach ($subRows as $sub) {
+            $uraian = isset($sub['uraian_tugas']) ? trim((string) $sub['uraian_tugas']) : '';
+            if ($uraian === '') {
+                continue;
+            }
+
+            $subStart = !empty($sub['estimasi_tanggal_mulai']) ? $sub['estimasi_tanggal_mulai'] : $parent->estimasi_tanggal_mulai;
+            $subEnd = !empty($sub['estimasi_tanggal_selesai']) ? $sub['estimasi_tanggal_selesai'] : $subStart;
+            $subJamMulai = !empty($sub['estimasi_jam_mulai']) ? $sub['estimasi_jam_mulai'] : null;
+            $subJamSelesai = !empty($sub['estimasi_jam_selesai']) ? $sub['estimasi_jam_selesai'] : null;
+            $subHari = !empty($sub['hari']) ? trim((string) $sub['hari']) : null;
+
+            Kegiatan::create([
+                'parent_id' => $parent->id,
+                'user_id' => $parent->user_id,
+                'periode_akademik_id' => $parent->periode_akademik_id,
+                'kategori' => $parent->kategori ?: 'Rencana Kerja',
+                'uraian_tugas' => $uraian,
+                'hari' => $subHari,
+                'estimasi_tanggal_mulai' => $subStart,
+                'estimasi_tanggal_selesai' => $subEnd,
+                'estimasi_jam_mulai' => $subJamMulai,
+                'estimasi_jam_selesai' => $subJamSelesai,
+                'status' => 'Belum Dimulai',
+            ]);
+
+            // Sinkronkan rentang tanggal induk otomatis jika sub-kegiatan lebih awal/akhir
+            if ($subStart && (empty($parent->estimasi_tanggal_mulai) || $subStart < $parent->estimasi_tanggal_mulai)) {
+                $parent->estimasi_tanggal_mulai = $subStart;
+                $parentDirty = true;
+            }
+            if ($subEnd && (empty($parent->estimasi_tanggal_selesai) || $subEnd > $parent->estimasi_tanggal_selesai)) {
+                $parent->estimasi_tanggal_selesai = $subEnd;
+                $parentDirty = true;
+            }
+
+            $createdCount++;
+        }
+
+        if ($parentDirty) {
+            $parent->save();
+        }
+
+        return $createdCount;
     }
 
     /**

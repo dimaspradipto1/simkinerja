@@ -249,6 +249,39 @@
                             @enderror
                         </div>
 
+                        @if(empty($selectedParent))
+                        <!-- Inline Sub-Kegiatan Builder (Opsional — Progressive Disclosure) -->
+                        <div class="col-12">
+                            <div class="p-3 rounded-3 border" style="background-color: #f8fbf9; border-color: #d1e7dd !important;">
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                    <div class="form-check form-switch mb-0 d-flex align-items-center gap-2">
+                                        <input class="form-check-input mt-0" type="checkbox" role="switch" id="toggleHasSubKegiatans" name="has_sub_kegiatans" value="1"
+                                               style="cursor: pointer; width: 2.35rem; height: 1.2rem;"
+                                               {{ old('has_sub_kegiatans') ? 'checked' : '' }}>
+                                        <label class="form-check-label fw-semibold text-dark" for="toggleHasSubKegiatans" style="cursor: pointer;">
+                                            Tambahkan Sub-Kegiatan / Rincian Harian
+                                            <span class="text-muted fw-normal small d-block d-sm-inline ms-sm-1">(opsional — aktifkan jika kegiatan ini memiliki tahapan harian)</span>
+                                        </label>
+                                    </div>
+                                    <button type="button" class="btn btn-sm fw-semibold d-none" id="btnTambahBarisSub"
+                                            style="background-color: #046B26; border-color: #046B26; color: #ffffff; border-radius: 6px; font-size: 0.78rem;">
+                                        <i class="bi bi-plus-lg me-1"></i> Tambah Sub-Kegiatan
+                                    </button>
+                                </div>
+
+                                <div id="subKegiatansPanel" class="mt-3 pt-3 border-top d-none" style="border-color: #d1e7dd !important;">
+                                    <div id="subKegiatansContainer" class="d-flex flex-column gap-2">
+                                        <!-- Baris sub-kegiatan ditambahkan secara dinamis -->
+                                    </div>
+                                    <div class="form-text text-muted small mt-2 mb-0">
+                                        <i class="bi bi-info-circle me-1" style="color: #046B26;"></i>
+                                        Kegiatan di atas otomatis tersimpan sebagai <strong>Induk</strong>, dan seluruh baris di sini tersimpan rapi di dalam dropdown induknya.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        @endif
+
                         <div class="col-md-12">
                             <label for="tagged_users" class="form-label fw-semibold">Tag Rekan Kerja</label>
                             <select class="form-select @error('tagged_users') is-invalid @enderror" id="tagged_users" name="tagged_users[]" multiple="multiple">
@@ -430,6 +463,87 @@
         });
         $('.hari-checkbox-item').on('change', syncAllHariBtn);
         syncAllHariBtn();
+
+        // Inline Sub-Kegiatan Builder (Progressive Disclosure)
+        let subRowIdx = 0;
+        function renderSubKegiatanRow(prefill = {}) {
+            const idx = subRowIdx++;
+            const defaultTgl = prefill.tgl_mulai || $('#estimasi_tanggal_mulai').val() || new Date().toISOString().split('T')[0];
+            const defaultTglEnd = prefill.tgl_selesai || defaultTgl;
+            const defaultJamMulai = prefill.jam_mulai || $('#estimasi_jam_mulai').val() || '08:00';
+            const defaultJamSelesai = prefill.jam_selesai || $('#estimasi_jam_selesai').val() || '16:00';
+            const hariVal = prefill.hari || '';
+            const uraianVal = (prefill.uraian || '').replace(/"/g, '&quot;');
+
+            const hariOptions = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'].map(function(h) {
+                const label = h === '' ? '-- Hari --' : h;
+                const sel = hariVal === h ? 'selected' : '';
+                return '<option value="' + h + '" ' + sel + '>' + label + '</option>';
+            }).join('');
+
+            const html = `
+                <div class="p-2.5 bg-white rounded-3 border sub-kegiatan-row" style="border-color: #cbd5e1 !important; border-left: 3px solid #046B26 !important;">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-12 col-xl-4">
+                            <label class="form-label small fw-semibold text-secondary mb-1">Uraian Sub-Kegiatan <span class="text-danger">*</span></label>
+                            <input type="text" name="sub_kegiatans[${idx}][uraian_tugas]" class="form-control form-control-sm sub-uraian-input" value="${uraianVal}" placeholder="Contoh: Membuat ERD Database">
+                        </div>
+                        <div class="col-6 col-md-3 col-xl-2">
+                            <label class="form-label small fw-semibold text-secondary mb-1">Hari</label>
+                            <select name="sub_kegiatans[${idx}][hari]" class="form-select form-select-sm">${hariOptions}</select>
+                        </div>
+                        <div class="col-6 col-md-3 col-xl-2">
+                            <label class="form-label small fw-semibold text-secondary mb-1">Tgl Mulai</label>
+                            <input type="date" name="sub_kegiatans[${idx}][estimasi_tanggal_mulai]" class="form-control form-control-sm" value="${defaultTgl}">
+                        </div>
+                        <div class="col-6 col-md-3 col-xl-2">
+                            <label class="form-label small fw-semibold text-secondary mb-1">Tgl Selesai</label>
+                            <input type="date" name="sub_kegiatans[${idx}][estimasi_tanggal_selesai]" class="form-control form-control-sm" value="${defaultTglEnd}">
+                        </div>
+                        <div class="col-6 col-md-3 col-xl-2">
+                            <label class="form-label small fw-semibold text-secondary mb-1">Jam (24j)</label>
+                            <div class="d-flex align-items-center gap-1">
+                                <input type="time" name="sub_kegiatans[${idx}][estimasi_jam_mulai]" class="form-control form-control-sm px-1" value="${defaultJamMulai}" title="Jam Mulai">
+                                <input type="time" name="sub_kegiatans[${idx}][estimasi_jam_selesai]" class="form-control form-control-sm px-1" value="${defaultJamSelesai}" title="Jam Selesai">
+                                <button type="button" class="btn btn-sm btn-outline-danger px-2 btn-remove-sub-row flex-shrink-0" title="Hapus baris sub-kegiatan">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            $('#subKegiatansContainer').append(html);
+            syncSubRequiredState();
+        }
+
+        function syncSubRequiredState() {
+            const isOn = $('#toggleHasSubKegiatans').is(':checked');
+            $('#subKegiatansContainer .sub-uraian-input').prop('required', isOn);
+        }
+
+        function syncSubPanelVisibility() {
+            const isOn = $('#toggleHasSubKegiatans').is(':checked');
+            $('#subKegiatansPanel').toggleClass('d-none', !isOn);
+            $('#btnTambahBarisSub').toggleClass('d-none', !isOn);
+            if (isOn && $('#subKegiatansContainer .sub-kegiatan-row').length === 0) {
+                renderSubKegiatanRow();
+            }
+            syncSubRequiredState();
+        }
+
+        $('#toggleHasSubKegiatans').on('change', syncSubPanelVisibility);
+        $('#btnTambahBarisSub').on('click', function() {
+            renderSubKegiatanRow();
+        });
+        $(document).on('click', '.btn-remove-sub-row', function() {
+            $(this).closest('.sub-kegiatan-row').remove();
+            if ($('#subKegiatansContainer .sub-kegiatan-row').length === 0 && $('#toggleHasSubKegiatans').is(':checked')) {
+                $('#toggleHasSubKegiatans').prop('checked', false);
+                syncSubPanelVisibility();
+            }
+        });
+        syncSubPanelVisibility();
 
         // Dynamic Sesi Presensi Repeater
         let sesiCount = 0;
