@@ -724,16 +724,17 @@ class KegiatanController extends Controller
         $parentDirty = false;
 
         foreach ($subRows as $sub) {
-            $uraian = isset($sub['uraian_tugas']) ? trim((string) $sub['uraian_tugas']) : '';
+            $rawUraian = isset($sub['uraian_tugas']) ? (string) $sub['uraian_tugas'] : '';
+            $uraian = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($rawUraian), ENT_QUOTES, 'UTF-8')));
             if ($uraian === '') {
                 continue;
             }
 
             $subStart = !empty($sub['estimasi_tanggal_mulai']) ? $sub['estimasi_tanggal_mulai'] : $parent->estimasi_tanggal_mulai;
-            $subEnd = !empty($sub['estimasi_tanggal_selesai']) ? $sub['estimasi_tanggal_selesai'] : $subStart;
-            $subJamMulai = !empty($sub['estimasi_jam_mulai']) ? $sub['estimasi_jam_mulai'] : null;
-            $subJamSelesai = !empty($sub['estimasi_jam_selesai']) ? $sub['estimasi_jam_selesai'] : null;
-            $subHari = !empty($sub['hari']) ? trim((string) $sub['hari']) : null;
+            $subEnd = !empty($sub['estimasi_tanggal_selesai']) ? $sub['estimasi_tanggal_selesai'] : ($parent->estimasi_tanggal_selesai ?: $subStart);
+            $subJamMulai = !empty($sub['estimasi_jam_mulai']) ? $sub['estimasi_jam_mulai'] : $parent->estimasi_jam_mulai;
+            $subJamSelesai = !empty($sub['estimasi_jam_selesai']) ? $sub['estimasi_jam_selesai'] : $parent->estimasi_jam_selesai;
+            $subHari = !empty($sub['hari']) ? trim((string) $sub['hari']) : $parent->hari;
 
             Kegiatan::create([
                 'parent_id' => $parent->id,

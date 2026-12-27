@@ -275,7 +275,7 @@
                                     </div>
                                     <div class="form-text text-muted small mt-2 mb-0">
                                         <i class="bi bi-info-circle me-1" style="color: #046B26;"></i>
-                                        Kegiatan di atas otomatis tersimpan sebagai <strong>Induk</strong>, dan seluruh baris di sini tersimpan rapi di dalam dropdown induknya.
+                                        Kegiatan di atas otomatis tersimpan sebagai <strong>Induk</strong>, dan seluruh sub-kegiatan di sini otomatis mengikuti <strong>Hari, Tanggal &amp; Jam Estimasi</strong> di bawah.
                                     </div>
                                 </div>
                             </div>
@@ -464,62 +464,58 @@
         $('.hari-checkbox-item').on('change', syncAllHariBtn);
         syncAllHariBtn();
 
-        // Inline Sub-Kegiatan Builder (Progressive Disclosure)
+        // Inline Sub-Kegiatan Builder (TinyMCE + 1x pengisian Tanggal & Jam dari form utama)
         let subRowIdx = 0;
+
+        function renumberSubRows() {
+            $('#subKegiatansContainer .sub-kegiatan-row').each(function(i) {
+                $(this).find('.sub-row-number').text(i + 1);
+            });
+        }
+
+        function initSubTinyMce(textareaId) {
+            if (typeof tinymce === 'undefined') return;
+            var el = document.getElementById(textareaId);
+            if (!el) return;
+            tinymce.init({
+                target: el,
+                height: 145,
+                menubar: false,
+                statusbar: false,
+                plugins: 'lists link',
+                toolbar: 'undo redo | bold italic underline | bullist numlist | removeformat',
+                placeholder: 'Tuliskan uraian sub-kegiatan / detail pekerjaan...',
+                content_style: 'body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 13.5px; color: #1e293b; }',
+                setup: function(editor) {
+                    editor.on('change blur keyup', function() {
+                        var plain = (editor.getContent({ format: 'text' }) || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+                        el.value = plain;
+                    });
+                }
+            });
+        }
+
         function renderSubKegiatanRow(prefill = {}) {
             const idx = subRowIdx++;
-            const defaultTgl = prefill.tgl_mulai || $('#estimasi_tanggal_mulai').val() || new Date().toISOString().split('T')[0];
-            const defaultTglEnd = prefill.tgl_selesai || defaultTgl;
-            const defaultJamMulai = prefill.jam_mulai || $('#estimasi_jam_mulai').val() || '08:00';
-            const defaultJamSelesai = prefill.jam_selesai || $('#estimasi_jam_selesai').val() || '16:00';
-            const hariVal = prefill.hari || '';
-            const uraianVal = (prefill.uraian || '').replace(/"/g, '&quot;');
-
-            const hariOptions = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'].map(function(h) {
-                const label = h === '' ? '-- Hari --' : h;
-                const sel = hariVal === h ? 'selected' : '';
-                return '<option value="' + h + '" ' + sel + '>' + label + '</option>';
-            }).join('');
+            const taId = 'sub_uraian_tugas_' + idx;
+            const uraianVal = (prefill.uraian || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
             const html = `
-                <div class="p-2.5 bg-white rounded-3 border sub-kegiatan-row" style="border-color: #cbd5e1 !important; border-left: 3px solid #046B26 !important;">
-                    <div class="row g-2 align-items-end">
-                        <div class="col-12 col-xl-4">
-                            <label class="form-label small fw-semibold text-secondary mb-1">Uraian Sub-Kegiatan <span class="text-danger">*</span></label>
-                            <input type="text" name="sub_kegiatans[${idx}][uraian_tugas]" class="form-control form-control-sm sub-uraian-input" value="${uraianVal}" placeholder="Contoh: Membuat ERD Database">
-                        </div>
-                        <div class="col-6 col-md-3 col-xl-2">
-                            <label class="form-label small fw-semibold text-secondary mb-1">Hari</label>
-                            <select name="sub_kegiatans[${idx}][hari]" class="form-select form-select-sm">${hariOptions}</select>
-                        </div>
-                        <div class="col-6 col-md-3 col-xl-2">
-                            <label class="form-label small fw-semibold text-secondary mb-1">Tgl Mulai</label>
-                            <input type="date" name="sub_kegiatans[${idx}][estimasi_tanggal_mulai]" class="form-control form-control-sm" value="${defaultTgl}">
-                        </div>
-                        <div class="col-6 col-md-3 col-xl-2">
-                            <label class="form-label small fw-semibold text-secondary mb-1">Tgl Selesai</label>
-                            <input type="date" name="sub_kegiatans[${idx}][estimasi_tanggal_selesai]" class="form-control form-control-sm" value="${defaultTglEnd}">
-                        </div>
-                        <div class="col-6 col-md-3 col-xl-2">
-                            <label class="form-label small fw-semibold text-secondary mb-1">Jam (24j)</label>
-                            <div class="d-flex align-items-center gap-1">
-                                <input type="time" name="sub_kegiatans[${idx}][estimasi_jam_mulai]" class="form-control form-control-sm px-1" value="${defaultJamMulai}" title="Jam Mulai">
-                                <input type="time" name="sub_kegiatans[${idx}][estimasi_jam_selesai]" class="form-control form-control-sm px-1" value="${defaultJamSelesai}" title="Jam Selesai">
-                                <button type="button" class="btn btn-sm btn-outline-danger px-2 btn-remove-sub-row flex-shrink-0" title="Hapus baris sub-kegiatan">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </div>
-                        </div>
+                <div class="p-3 bg-white rounded-3 border sub-kegiatan-row" data-ta-id="${taId}" style="border-color: #cbd5e1 !important; border-left: 3px solid #046B26 !important;">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <label for="${taId}" class="form-label small fw-bold mb-0" style="color: #046B26;">
+                            <i class="bi bi-arrow-return-right me-1"></i>Sub-Kegiatan #<span class="sub-row-number">1</span> <span class="text-danger">*</span>
+                        </label>
+                        <button type="button" class="btn btn-sm btn-outline-danger py-0.5 px-2 btn-remove-sub-row" style="font-size: 0.75rem;" title="Hapus sub-kegiatan ini">
+                            <i class="bi bi-trash me-1"></i>Hapus
+                        </button>
                     </div>
+                    <textarea id="${taId}" name="sub_kegiatans[${idx}][uraian_tugas]" class="form-control sub-uraian-input" rows="3" placeholder="Tuliskan uraian sub-kegiatan / detail pekerjaan...">${uraianVal}</textarea>
                 </div>
             `;
             $('#subKegiatansContainer').append(html);
-            syncSubRequiredState();
-        }
-
-        function syncSubRequiredState() {
-            const isOn = $('#toggleHasSubKegiatans').is(':checked');
-            $('#subKegiatansContainer .sub-uraian-input').prop('required', isOn);
+            renumberSubRows();
+            initSubTinyMce(taId);
         }
 
         function syncSubPanelVisibility() {
@@ -529,7 +525,6 @@
             if (isOn && $('#subKegiatansContainer .sub-kegiatan-row').length === 0) {
                 renderSubKegiatanRow();
             }
-            syncSubRequiredState();
         }
 
         $('#toggleHasSubKegiatans').on('change', syncSubPanelVisibility);
@@ -537,12 +532,31 @@
             renderSubKegiatanRow();
         });
         $(document).on('click', '.btn-remove-sub-row', function() {
-            $(this).closest('.sub-kegiatan-row').remove();
+            const $row = $(this).closest('.sub-kegiatan-row');
+            const taId = $row.data('ta-id');
+            if (typeof tinymce !== 'undefined' && taId && tinymce.get(taId)) {
+                tinymce.get(taId).remove();
+            }
+            $row.remove();
+            renumberSubRows();
             if ($('#subKegiatansContainer .sub-kegiatan-row').length === 0 && $('#toggleHasSubKegiatans').is(':checked')) {
                 $('#toggleHasSubKegiatans').prop('checked', false);
                 syncSubPanelVisibility();
             }
         });
+
+        // Pastikan isi TinyMCE sub-kegiatan tersinkron bersih (tanpa tag HTML) sebelum submit
+        $('form[action="{{ route('kegiatan.store') }}"]').on('submit', function() {
+            if (typeof tinymce === 'undefined') return;
+            $('#subKegiatansContainer .sub-uraian-input').each(function() {
+                var ed = tinymce.get(this.id);
+                if (ed) {
+                    var plain = (ed.getContent({ format: 'text' }) || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+                    this.value = plain;
+                }
+            });
+        });
+
         syncSubPanelVisibility();
 
         // Dynamic Sesi Presensi Repeater
