@@ -147,40 +147,71 @@
                             <div class="form-text text-muted small mt-1"><i class="bi bi-info-circle me-1"></i>Otomatis diset sesuai Periode Akademik yang sedang aktif.</div>
                         </div>
 
-                        <div class="col-md-6">
-                            <label for="kategori" class="form-label fw-semibold">Kategori <span class="text-danger">*</span></label>
-                            <select class="form-select @error('kategori') is-invalid @enderror" id="kategori" name="kategori" required>
-                                <option value="" disabled {{ old('kategori') ? '' : 'selected' }}>-- Pilih Kategori --</option>
-                                @if(isset($kategoris) && $kategoris->count() > 0)
-                                    @foreach($kategoris as $k)
-                                        @php
-                                            $katLabel = $k->nama_kategori === 'Rencana Kerja' ? 'Rutinitas' : $k->nama_kategori;
-                                        @endphp
-                                        <option value="{{ $k->nama_kategori }}" {{ old('kategori') == $k->nama_kategori ? 'selected' : '' }}>
-                                            {{ $katLabel }}
-                                        </option>
-                                    @endforeach
-                                @else
-                                    <option value="Rencana Kerja" {{ old('kategori') == 'Rencana Kerja' ? 'selected' : '' }}>Rutinitas</option>
-                                    <option value="Kepanitiaan" {{ old('kategori') == 'Kepanitiaan' ? 'selected' : '' }}>Kepanitiaan</option>
-                                    <option value="Insidentil" {{ old('kategori') == 'Insidentil' ? 'selected' : '' }}>Insidentil</option>
-                                @endif
-                            </select>
+                        @php
+                            $kategoriOptions = (isset($kategoris) && $kategoris->count() > 0)
+                                ? $kategoris->map(fn($k) => [
+                                    'value' => $k->nama_kategori,
+                                    'label' => $k->nama_kategori === 'Rencana Kerja' ? 'Rutinitas' : $k->nama_kategori,
+                                ])->values()->all()
+                                : [
+                                    ['value' => 'Rencana Kerja', 'label' => 'Rutinitas'],
+                                    ['value' => 'Kepanitiaan', 'label' => 'Kepanitiaan'],
+                                    ['value' => 'Insidentil', 'label' => 'Insidentil'],
+                                ];
+                            $selectedKategori = old('kategori', 'Rencana Kerja');
+                            $oldHariRaw = old('hari', []);
+                            $selectedDays = is_array($oldHariRaw)
+                                ? $oldHariRaw
+                                : array_values(array_filter(array_map('trim', explode(',', (string) $oldHariRaw))));
+                        @endphp
+
+                        <div class="col-12 col-lg-5 col-xl-5">
+                            <label class="form-label fw-semibold d-block">Kategori <span class="text-danger">*</span></label>
+                            <div class="kegiatan-option-group" role="radiogroup" aria-label="Pilih Kategori Kegiatan">
+                                @foreach($kategoriOptions as $idx => $opt)
+                                    <div class="kegiatan-pill-item">
+                                        <input type="radio"
+                                               class="kegiatan-pill-input kategori-radio-input"
+                                               name="kategori"
+                                               id="kategori_opt_{{ $idx }}"
+                                               value="{{ $opt['value'] }}"
+                                               {{ $selectedKategori == $opt['value'] ? 'checked' : '' }}
+                                               required>
+                                        <label class="kegiatan-pill-label" for="kategori_opt_{{ $idx }}">
+                                            <i class="bi bi-check-circle-fill kegiatan-pill-check-icon"></i>
+                                            <span>{{ $opt['label'] }}</span>
+                                        </label>
+                                    </div>
+                                @endforeach
+                            </div>
                             @error('kategori')
-                                <div class="invalid-feedback">{{ $message }}</div>
+                                <div class="text-danger small mt-1">{{ $message }}</div>
                             @enderror
                         </div>
 
-                        <div class="col-md-6">
-                            <label for="hari" class="form-label fw-semibold">Hari Pelaksanaan</label>
-                            <select class="form-select @error('hari') is-invalid @enderror" id="hari" name="hari">
-                                <option value="" {{ old('hari') ? '' : 'selected' }}>-- Pilih Hari --</option>
-                                @foreach(['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'] as $h)
-                                    <option value="{{ $h }}" {{ old('hari') == $h ? 'selected' : '' }}>{{ $h }}</option>
+                        <div class="col-12 col-lg-7 col-xl-7">
+                            <label class="form-label fw-semibold d-block">Hari Pelaksanaan <span class="text-muted fw-normal">(boleh pilih lebih dari satu)</span></label>
+                            <div class="kegiatan-option-group" role="group" aria-label="Pilih Hari Pelaksanaan">
+                                @foreach(['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'] as $idx => $h)
+                                    <div class="kegiatan-pill-item">
+                                        <input type="checkbox"
+                                               class="kegiatan-pill-input hari-checkbox-input"
+                                               name="hari[]"
+                                               id="hari_opt_{{ $idx }}"
+                                               value="{{ $h }}"
+                                               {{ in_array($h, $selectedDays, true) ? 'checked' : '' }}>
+                                        <label class="kegiatan-pill-label" for="hari_opt_{{ $idx }}">
+                                            <i class="bi bi-check2-square kegiatan-pill-check-icon"></i>
+                                            <span>{{ $h }}</span>
+                                        </label>
+                                    </div>
                                 @endforeach
-                            </select>
+                                <button type="button" id="btnToggleSemuaHari" class="kegiatan-pill-select-all">
+                                    Semua Hari
+                                </button>
+                            </div>
                             @error('hari')
-                                <div class="invalid-feedback">{{ $message }}</div>
+                                <div class="text-danger small mt-1">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -370,7 +401,7 @@
 
 
         function toggleJenisAbsensi() {
-            var selectedKategori = $('#kategori').val();
+            var selectedKategori = $('input[name="kategori"]:checked').val();
             if (selectedKategori && selectedKategori.trim().toLowerCase() === 'kepanitiaan') {
                 $('#wrapper_jenis_absensi').slideDown(250);
             } else {
@@ -378,8 +409,26 @@
             }
         }
 
-        $('#kategori').on('change', toggleJenisAbsensi);
+        $('input[name="kategori"]').on('change', toggleJenisAbsensi);
         toggleJenisAbsensi();
+
+        // Toggle Semua Hari (Senin - Jumat)
+        function syncSemuaHariButton() {
+            const total = $('.hari-checkbox-input').length;
+            const checked = $('.hari-checkbox-input:checked').length;
+            const allChecked = total > 0 && checked === total;
+            $('#btnToggleSemuaHari')
+                .toggleClass('is-active', allChecked)
+                .text(allChecked ? 'Batal Semua' : 'Semua Hari');
+        }
+        $('#btnToggleSemuaHari').on('click', function() {
+            const total = $('.hari-checkbox-input').length;
+            const checked = $('.hari-checkbox-input:checked').length;
+            $('.hari-checkbox-input').prop('checked', checked < total);
+            syncSemuaHariButton();
+        });
+        $('.hari-checkbox-input').on('change', syncSemuaHariButton);
+        syncSemuaHariButton();
 
         // Dynamic Sesi Presensi Repeater
         let sesiCount = 0;

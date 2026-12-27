@@ -1096,3 +1096,135 @@ a:hover {
   font-size: 12.5px;
   margin-bottom: 0.25rem;
 }
+
+/*--------------------------------------------------------------
+# Interactive Pill Controls (Kategori Radio & Hari Checkbox)
+# Responsive: Mobile, Tablet, Laptop 14", Laptop 15"/16"
+--------------------------------------------------------------*/
+.kegiatan-option-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.kegiatan-pill-item {
+  position: relative;
+  display: inline-flex;
+}
+
+.kegiatan-pill-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.kegiatan-pill-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  margin: 0;
+}
+
+.kegiatan-pill-label:hover {
+  border-color: #046B26;
+  color: #046B26;
+  background-color: #f4faf6;
+}
+
+.kegiatan-pill-input:focus-visible + .kegiatan-pill-label {
+  outline: 2px solid rgba(4, 107, 38, 0.35);
+  outline-offset: 1px;
+}
+
+.kegiatan-pill-input:checked + .kegiatan-pill-label {
+  background-color: #046B26;
+  border-color: #046B26;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(4, 107, 38, 0.2);
+}
+
+.kegiatan-pill-check-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.kegiatan-pill-select-all {
+  padding: 6px 11px;
+  border: 1px dashed #94a3b8;
+  border-radius: 8px;
+  background-color: #f8fafc;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.kegiatan-pill-select-all:hover,
+.kegiatan-pill-select-all.is-active {
+  border-color: #046B26;
+  color: #046B26;
+  background-color: #ecfdf5;
+}
+
+/* Laptop 14" (992px - 1399px): kompak agar 1 baris penuh muat rapi */
+@media (min-width: 992px) and (max-width: 1399.98px) {
+  .kegiatan-option-group {
+    gap: 6px;
+  }
+  .kegiatan-pill-label {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+  .kegiatan-pill-select-all {
+    padding: 5px 9px;
+    font-size: 11.5px;
+  }
+}
+
+/* Tablet (576px - 991px) */
+@media (min-width: 576px) and (max-width: 991.98px) {
+  .kegiatan-pill-label {
+    padding: 7px 12px;
+    font-size: 12.5px;
+  }
+}
+
+/* Mobile (< 576px): tombol lebih mudah disentuh jari (2 kolom proporsional) */
+@media (max-width: 575.98px) {
+  .kegiatan-option-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .kegiatan-pill-item,
+  .kegiatan-pill-label,
+  .kegiatan-pill-select-all {
+    width: 100%;
+  }
+  .kegiatan-pill-label {
+    padding: 8px 10px;
+    min-height: 38px;
+    font-size: 12.5px;
+  }
+  .kegiatan-pill-select-all {
+    padding: 8px 10px;
+    min-height: 38px;
+  }
+}
