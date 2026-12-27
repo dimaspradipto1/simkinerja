@@ -361,33 +361,25 @@
                         <div class="module-desc">Dashboard, Rutinitas, Absensi &amp; Pemantauan</div>
                     </button>
 
-                    <!-- Card 2: Kepanitiaan (Langsung masuk ke Dashboard Kepanitiaan: Absensi hingga LPJ) -->
-                    @if($canAccessKepanitiaan)
-                        <a href="{{ route('dashboard.kepanitiaan') }}"
-                           id="cardModulKepanitiaan"
-                           class="module-card text-decoration-none {{ $defaultModule === 'kepanitiaan' ? 'is-active' : '' }}">
-                            <span class="module-badge">
+                    <!-- Card 2: Kepanitiaan (Pilih modul untuk menampilkan Daftar Role di sisi kanan) -->
+                    <button type="button"
+                            id="cardModulKepanitiaan"
+                            class="module-card {{ $defaultModule === 'kepanitiaan' ? 'is-active' : '' }} {{ !$canAccessKepanitiaan ? 'is-disabled' : '' }}"
+                            data-module="kepanitiaan"
+                            {{ !$canAccessKepanitiaan ? 'disabled' : '' }}>
+                        <span class="module-badge {{ !$canAccessKepanitiaan ? 'inactive' : '' }}">
+                            @if($canAccessKepanitiaan)
                                 {{ $activeKepanitiaanSessions->count() > 0 ? $activeKepanitiaanSessions->count() . ' Aktif' : 'Aktif' }}
-                            </span>
-                            <div class="module-icon-box module-icon-kepanitiaan">
-                                <i class="bi bi-qr-code-scan"></i>
-                            </div>
-                            <div class="module-title">Kepanitiaan</div>
-                            <div class="module-desc">Dashboard Kepanitiaan, Absensi Barcode &amp; LPJ</div>
-                        </a>
-                    @else
-                        <button type="button"
-                                id="cardModulKepanitiaan"
-                                class="module-card is-disabled"
-                                disabled>
-                            <span class="module-badge inactive">Terkunci</span>
-                            <div class="module-icon-box module-icon-kepanitiaan">
-                                <i class="bi bi-qr-code-scan"></i>
-                            </div>
-                            <div class="module-title">Kepanitiaan</div>
-                            <div class="module-desc">Dashboard Kepanitiaan, Absensi Barcode &amp; LPJ</div>
-                        </button>
-                    @endif
+                            @else
+                                Terkunci
+                            @endif
+                        </span>
+                        <div class="module-icon-box module-icon-kepanitiaan">
+                            <i class="bi bi-qr-code-scan"></i>
+                        </div>
+                        <div class="module-title">Kepanitiaan</div>
+                        <div class="module-desc">Dashboard Kepanitiaan, Absensi Barcode &amp; LPJ</div>
+                    </button>
                 </div>
             </div>
 
@@ -411,80 +403,21 @@
                     </div>
                 </div>
 
-                <!-- Panel 2: Absensi Kepanitiaan Aktif sesuai Role Kepanitiaan -->
+                <!-- Panel 2: Daftar Role Modul Kepanitiaan -->
                 <div id="panelKepanitiaan" class="{{ $defaultModule === 'kepanitiaan' ? '' : 'd-none' }}">
-                    <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
-                        <div>
-                            <div class="section-heading">Absensi Kepanitiaan Aktif</div>
-                            <div class="section-sub mb-2">Daftar sesi absensi kepanitiaan yang sedang aktif (terbaru &rarr; lama)</div>
-                        </div>
-                        @if($user->isAdmin() || $user->isSuperAdmin() || $user->isPimpinanRektorat() || $user->isPimpinanUnit())
-                            <a href="{{ route('pengaturan-absensi.active') }}" class="btn btn-sm btn-outline-success rounded-pill px-2.5 py-1 fw-semibold text-nowrap" style="font-size: 0.74rem;">
-                                <i class="bi bi-sliders2 me-1"></i>Kelola
-                            </a>
-                        @endif
-                    </div>
+                    <div class="section-heading">Daftar Role</div>
+                    <div class="section-sub">Modul Kepanitiaan (SK, Absensi Barcode &amp; LPJ)</div>
 
                     <div class="role-list">
-                        @forelse($activeKepanitiaanSessions as $sesi)
-                            @php
-                                $myPres = $userPresensiMap->get($sesi->id);
-                                $sudahDatang = $myPres && $myPres->hadir_datang === 'Hadir';
-                                $sudahPulang = $myPres && $myPres->hadir_pulang === 'Hadir';
-                                $modeLabel = $sesi->jenis_absen === 'datang_pulang'
-                                    ? '2 Kali Scan'
-                                    : '1 Kali Scan';
-                                $tglStr = $sesi->tanggal ? \Carbon\Carbon::parse($sesi->tanggal)->translatedFormat('d M Y') : '-';
-                            @endphp
-                            <a href="{{ route('presensi.sesi.show', $sesi->id) }}" class="role-item-card">
-                                <div class="overflow-hidden">
-                                    <div class="d-flex flex-wrap align-items-center gap-1.5 mb-1">
-                                        <span class="role-item-title mb-0">{{ $sesi->nama_sesi }}</span>
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill" style="font-size: 0.66rem;">
-                                            {{ $modeLabel }}
-                                        </span>
-                                        @if($sudahDatang && ($sesi->jenis_absen !== 'datang_pulang' || $sudahPulang))
-                                            <span class="badge bg-success text-white rounded-pill" style="font-size: 0.66rem;">
-                                                <i class="bi bi-check-circle-fill me-1"></i>Sudah Absen
-                                            </span>
-                                        @elseif($sudahDatang)
-                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning rounded-pill" style="font-size: 0.66rem;">
-                                                Datang {{ $myPres->waktu_datang }} &bull; Belum Pulang
-                                            </span>
-                                        @endif
-                                    </div>
-                                    <div class="role-item-sub text-truncate">
-                                        <i class="bi bi-bookmark-check text-success me-1"></i>{{ $sesi->kepanitiaan?->uraian_tugas ?? 'Kepanitiaan' }}
-                                    </div>
-                                    <div class="text-muted mt-1" style="font-size: 0.72rem;">
-                                        <i class="bi bi-calendar3 me-1"></i>{{ $tglStr }}
-                                        @if($sesi->periode_label)
-                                            &bull; {{ $sesi->periode_label }}
-                                        @endif
-                                        @if($sesi->waktu_mulai_datang || $sesi->waktu_selesai_datang)
-                                            &bull; Datang {{ $sesi->waktu_mulai_datang ? substr($sesi->waktu_mulai_datang, 0, 5) : '00:00' }}&ndash;{{ $sesi->waktu_selesai_datang ? substr($sesi->waktu_selesai_datang, 0, 5) : '23:59' }}
-                                        @endif
-                                        @if($sesi->jenis_absen === 'datang_pulang' && ($sesi->waktu_mulai_pulang || $sesi->waktu_selesai_pulang))
-                                            &bull; Pulang {{ $sesi->waktu_mulai_pulang ? substr($sesi->waktu_mulai_pulang, 0, 5) : '00:00' }}&ndash;{{ $sesi->waktu_selesai_pulang ? substr($sesi->waktu_selesai_pulang, 0, 5) : '23:59' }}
-                                        @endif
-                                    </div>
+                        @foreach($kepanitiaanRoles as $roleItem)
+                            <a href="{{ $roleItem['url'] }}" class="role-item-card">
+                                <div>
+                                    <div class="role-item-title">{{ $roleItem['title'] }}</div>
+                                    <div class="role-item-sub">{{ $roleItem['subtitle'] }}</div>
                                 </div>
                                 <i class="bi bi-chevron-right role-item-chevron"></i>
                             </a>
-                        @empty
-                            <div class="text-center py-5 px-3 bg-white rounded-3 border">
-                                <i class="bi bi-calendar-x fs-2 text-muted d-block mb-2 opacity-50"></i>
-                                <div class="fw-bold text-dark small">Belum Ada Sesi Absensi Kepanitiaan Aktif</div>
-                                <div class="text-muted small mt-1" style="font-size: 0.78rem;">
-                                    Sesi absensi kepanitiaan yang sedang dibuka oleh panitia akan otomatis muncul di sini.
-                                </div>
-                                @if($user->isAdmin() || $user->isSuperAdmin() || $user->isPimpinanRektorat() || $user->isPimpinanUnit())
-                                    <a href="{{ route('pengaturan-absensi.create') }}" class="btn btn-sm btn-success rounded-pill px-3 mt-3 fw-semibold" style="background-color: #046B26; border-color: #046B26;">
-                                        <i class="bi bi-plus-circle me-1"></i>Buat Sesi Absensi
-                                    </a>
-                                @endif
-                            </div>
-                        @endforelse
+                        @endforeach
                     </div>
                 </div>
             </div>
