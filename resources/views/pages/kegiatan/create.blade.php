@@ -148,40 +148,31 @@
                         </div>
 
                         @php
-                            $kategoriOptions = (isset($kategoris) && $kategoris->count() > 0)
-                                ? $kategoris->map(fn($k) => [
+                            $katOptions = (isset($kategoris) && $kategoris->count() > 0)
+                                ? $kategoris->map(fn ($k) => [
                                     'value' => $k->nama_kategori,
                                     'label' => $k->nama_kategori === 'Rencana Kerja' ? 'Rutinitas' : $k->nama_kategori,
-                                ])->values()->all()
+                                ])->all()
                                 : [
                                     ['value' => 'Rencana Kerja', 'label' => 'Rutinitas'],
                                     ['value' => 'Kepanitiaan', 'label' => 'Kepanitiaan'],
                                     ['value' => 'Insidentil', 'label' => 'Insidentil'],
                                 ];
-                            $selectedKategori = old('kategori', 'Rencana Kerja');
+                            $selectedKat = old('kategori', 'Rencana Kerja');
                             $oldHariRaw = old('hari', []);
                             $selectedDays = is_array($oldHariRaw)
                                 ? $oldHariRaw
                                 : array_values(array_filter(array_map('trim', explode(',', (string) $oldHariRaw))));
                         @endphp
 
-                        <div class="col-12 col-lg-5 col-xl-5">
+                        <div class="col-12 col-lg-5">
                             <label class="form-label fw-semibold d-block">Kategori <span class="text-danger">*</span></label>
-                            <div class="kegiatan-option-group" role="radiogroup" aria-label="Pilih Kategori Kegiatan">
-                                @foreach($kategoriOptions as $idx => $opt)
-                                    <div class="kegiatan-pill-item">
-                                        <input type="radio"
-                                               class="kegiatan-pill-input kategori-radio-input"
-                                               name="kategori"
-                                               id="kategori_opt_{{ $idx }}"
-                                               value="{{ $opt['value'] }}"
-                                               {{ $selectedKategori == $opt['value'] ? 'checked' : '' }}
-                                               required>
-                                        <label class="kegiatan-pill-label" for="kategori_opt_{{ $idx }}">
-                                            <i class="bi bi-check-circle-fill kegiatan-pill-check-icon"></i>
-                                            <span>{{ $opt['label'] }}</span>
-                                        </label>
-                                    </div>
+                            <div class="uis-choice-group uis-choice-kategori" role="radiogroup" aria-label="Kategori">
+                                @foreach($katOptions as $opt)
+                                    <label class="uis-choice-pill">
+                                        <input type="radio" name="kategori" value="{{ $opt['value'] }}" {{ $selectedKat === $opt['value'] ? 'checked' : '' }} required>
+                                        <span>{{ $opt['label'] }}</span>
+                                    </label>
                                 @endforeach
                             </div>
                             @error('kategori')
@@ -189,26 +180,18 @@
                             @enderror
                         </div>
 
-                        <div class="col-12 col-lg-7 col-xl-7">
-                            <label class="form-label fw-semibold d-block">Hari Pelaksanaan <span class="text-muted fw-normal">(boleh pilih lebih dari satu)</span></label>
-                            <div class="kegiatan-option-group" role="group" aria-label="Pilih Hari Pelaksanaan">
-                                @foreach(['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'] as $idx => $h)
-                                    <div class="kegiatan-pill-item">
-                                        <input type="checkbox"
-                                               class="kegiatan-pill-input hari-checkbox-input"
-                                               name="hari[]"
-                                               id="hari_opt_{{ $idx }}"
-                                               value="{{ $h }}"
-                                               {{ in_array($h, $selectedDays, true) ? 'checked' : '' }}>
-                                        <label class="kegiatan-pill-label" for="hari_opt_{{ $idx }}">
-                                            <i class="bi bi-check2-square kegiatan-pill-check-icon"></i>
-                                            <span>{{ $h }}</span>
-                                        </label>
-                                    </div>
+                        <div class="col-12 col-lg-7">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <label class="form-label fw-semibold mb-0">Hari Pelaksanaan <small class="text-muted fw-normal">(bisa pilih lebih dari 1)</small></label>
+                            </div>
+                            <div class="uis-choice-group" id="hariCheckboxGroup">
+                                @foreach(['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'] as $h)
+                                    <label class="uis-choice-pill">
+                                        <input type="checkbox" name="hari[]" class="hari-checkbox-item" value="{{ $h }}" {{ in_array($h, $selectedDays, true) ? 'checked' : '' }}>
+                                        <span>{{ $h }}</span>
+                                    </label>
                                 @endforeach
-                                <button type="button" id="btnToggleSemuaHari" class="kegiatan-pill-select-all">
-                                    Semua Hari
-                                </button>
+                                <button type="button" class="uis-choice-all-btn" id="btnToggleAllHari">Semua</button>
                             </div>
                             @error('hari')
                                 <div class="text-danger small mt-1">{{ $message }}</div>
@@ -412,23 +395,21 @@
         $('input[name="kategori"]').on('change', toggleJenisAbsensi);
         toggleJenisAbsensi();
 
-        // Toggle Semua Hari (Senin - Jumat)
-        function syncSemuaHariButton() {
-            const total = $('.hari-checkbox-input').length;
-            const checked = $('.hari-checkbox-input:checked').length;
-            const allChecked = total > 0 && checked === total;
-            $('#btnToggleSemuaHari')
-                .toggleClass('is-active', allChecked)
-                .text(allChecked ? 'Batal Semua' : 'Semua Hari');
+        // Tombol Pilih Semua / Batal Semua Hari Pelaksanaan
+        function syncAllHariBtn() {
+            var total = $('.hari-checkbox-item').length;
+            var checked = $('.hari-checkbox-item:checked').length;
+            var isAll = total > 0 && checked === total;
+            $('#btnToggleAllHari').toggleClass('is-all-selected', isAll).text(isAll ? 'Batal Semua' : 'Semua');
         }
-        $('#btnToggleSemuaHari').on('click', function() {
-            const total = $('.hari-checkbox-input').length;
-            const checked = $('.hari-checkbox-input:checked').length;
-            $('.hari-checkbox-input').prop('checked', checked < total);
-            syncSemuaHariButton();
+        $('#btnToggleAllHari').on('click', function () {
+            var total = $('.hari-checkbox-item').length;
+            var checked = $('.hari-checkbox-item:checked').length;
+            $('.hari-checkbox-item').prop('checked', checked !== total);
+            syncAllHariBtn();
         });
-        $('.hari-checkbox-input').on('change', syncSemuaHariButton);
-        syncSemuaHariButton();
+        $('.hari-checkbox-item').on('change', syncAllHariBtn);
+        syncAllHariBtn();
 
         // Dynamic Sesi Presensi Repeater
         let sesiCount = 0;
