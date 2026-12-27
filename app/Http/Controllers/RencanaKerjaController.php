@@ -114,9 +114,42 @@ class RencanaKerjaController extends Controller
                 }
             }
 
-            $query->orderBy('id', 'desc');
+            $hasPinnedColumn = \Illuminate\Support\Facades\Schema::hasColumn('kegiatans', 'is_pinned');
+
+            // Best-practice ordering:
+            // 1. Kegiatan yang disematkan (Pin) selalu di paling atas
+            // 2. Kegiatan atau sub-kegiatan yang sedang Berjalan diprioritaskan
+            // 3. Auto-bump berdasarkan aktivitas terbaru (induk atau sub-kegiatan terakhirnya)
+            // 4. Tie-breaker ID terbaru
+            if ($hasPinnedColumn) {
+                $query->orderByDesc('kegiatans.is_pinned');
+            }
+            $query->orderByRaw("
+                CASE
+                    WHEN kegiatans.status IN ('Proses', 'Berjalan')
+                      OR EXISTS (
+                          SELECT 1 FROM kegiatans AS sk_run
+                          WHERE sk_run.parent_id = kegiatans.id
+                            AND sk_run.status IN ('Proses', 'Berjalan')
+                      )
+                    THEN 1 ELSE 0
+                END DESC
+            ");
+            $query->orderByRaw("
+                GREATEST(
+                    COALESCE(kegiatans.updated_at, kegiatans.created_at, '1970-01-01 00:00:00'),
+                    COALESCE(
+                        (SELECT MAX(COALESCE(sk.updated_at, sk.created_at))
+                         FROM kegiatans AS sk
+                         WHERE sk.parent_id = kegiatans.id),
+                        '1970-01-01 00:00:00'
+                    )
+                ) DESC
+            ");
+            $query->orderBy('kegiatans.id', 'desc');
 
             $totalCount = (clone $query)->count();
+            $hasSubCount = (clone $query)->has('subKegiatans')->count();
             $disetujuiCount = (clone $query)->whereIn('status', ['Disetujui', 'Selesai'])->count();
             $menungguCount = (clone $query)->where('status', 'Menunggu Validasi')->count();
             $revisiCount = (clone $query)->where('status', 'Perlu Revisi')->count();
@@ -129,28 +162,32 @@ class RencanaKerjaController extends Controller
 
             if ($request->filled('status')) {
                 $statusFilter = $request->status;
-                $applyStatusCondition = function ($q) use ($statusFilter) {
-                    if ($statusFilter === 'Disetujui' || $statusFilter === 'Selesai') {
-                        $q->whereIn('status', ['Disetujui', 'Selesai']);
-                    } elseif ($statusFilter === 'Menunggu Validasi') {
-                        $q->where('status', 'Menunggu Validasi');
-                    } elseif ($statusFilter === 'Perlu Revisi') {
-                        $q->where('status', 'Perlu Revisi');
-                    } elseif ($statusFilter === 'Ditolak') {
-                        $q->where('status', 'Ditolak');
-                    } elseif ($statusFilter === 'Proses') {
-                        $q->whereIn('status', ['Proses', 'Berjalan', 'Di-pause']);
-                    } elseif ($statusFilter === 'Belum Dimulai') {
-                        $q->where(function ($q2) {
-                            $q2->whereNull('status')->orWhere('status', 'Belum Dimulai');
-                        });
-                    }
-                };
+                if ($statusFilter === 'has_sub') {
+                    $query->has('subKegiatans');
+                } else {
+                    $applyStatusCondition = function ($q) use ($statusFilter) {
+                        if ($statusFilter === 'Disetujui' || $statusFilter === 'Selesai') {
+                            $q->whereIn('status', ['Disetujui', 'Selesai']);
+                        } elseif ($statusFilter === 'Menunggu Validasi') {
+                            $q->where('status', 'Menunggu Validasi');
+                        } elseif ($statusFilter === 'Perlu Revisi') {
+                            $q->where('status', 'Perlu Revisi');
+                        } elseif ($statusFilter === 'Ditolak') {
+                            $q->where('status', 'Ditolak');
+                        } elseif ($statusFilter === 'Proses') {
+                            $q->whereIn('status', ['Proses', 'Berjalan', 'Di-pause']);
+                        } elseif ($statusFilter === 'Belum Dimulai') {
+                            $q->where(function ($q2) {
+                                $q2->whereNull('status')->orWhere('status', 'Belum Dimulai');
+                            });
+                        }
+                    };
 
-                $query->where(function ($q) use ($applyStatusCondition) {
-                    $q->where($applyStatusCondition)
-                      ->orWhereHas('subKegiatans', $applyStatusCondition);
-                });
+                    $query->where(function ($q) use ($applyStatusCondition) {
+                        $q->where($applyStatusCondition)
+                          ->orWhereHas('subKegiatans', $applyStatusCondition);
+                    });
+                }
             }
 
             return DataTables::of($query)
@@ -183,18 +220,41 @@ class RencanaKerjaController extends Controller
                     }
                     return $sec;
                 })
-                ->addColumn('kegiatan', function ($row) use ($authUser) {
+                ->addColumn('kegiatan', function ($row) use ($authUser, $hasPinnedColumn) {
                     $title = e($row->uraian_tugas);
                     $subTotal = $row->subKegiatans ? $row->subKegiatans->count() : 0;
                     $subDone = $row->subKegiatans
                         ? $row->subKegiatans->whereIn('status', ['Disetujui', 'Selesai'])->count()
                         : 0;
-                    $canAddSub = $authUser && ($row->user_id === $authUser->id || $authUser->isAdmin());
+                    $isFinished = in_array($row->status ?? '', ['Disetujui', 'Selesai']);
+                    $canManageOwn = $authUser && ($row->user_id === $authUser->id || $authUser->isAdmin());
+                    $canAddSub = $canManageOwn && !$isFinished;
+                    $isPinned = $hasPinnedColumn && !empty($row->is_pinned);
 
-                    $html = '<div class="fw-bold text-dark fs-6 py-0.5 text-start" style="font-size: 0.88rem !important; line-height: 1.35;">' . $title . '</div>';
+                    $html = '<div class="d-flex align-items-start justify-content-between gap-2 text-start">'
+                        . '<div class="fw-bold text-dark fs-6 py-0.5" style="font-size: 0.88rem !important; line-height: 1.35;">'
+                        . ($isPinned ? '<span class="rk-pinned-badge me-1.5" title="Kegiatan prioritas disematkan di atas"><i class="bi bi-pin-angle-fill"></i> Disematkan</span>' : '')
+                        . $title
+                        . '</div>';
 
-                    if ($subTotal > 0 || $canAddSub) {
+                    if ($hasPinnedColumn && $canManageOwn && !$isFinished) {
+                        $pinClass = $isPinned ? 'rk-btn-pin is-pinned' : 'rk-btn-pin';
+                        $pinIcon = $isPinned ? 'bi-pin-angle-fill' : 'bi-pin-angle';
+                        $pinTitle = $isPinned ? 'Lepas sematan dari atas' : 'Sematkan agar tetap di paling atas';
+                        $html .= '<button type="button" class="' . $pinClass . '" data-id="' . $row->id . '" title="' . $pinTitle . '">'
+                            . '<i class="bi ' . $pinIcon . '"></i>'
+                            . '</button>';
+                    }
+                    $html .= '</div>';
+
+                    $showDateChip = $isPinned;
+                    if ($subTotal > 0 || $canAddSub || $showDateChip) {
                         $html .= '<div class="d-flex flex-wrap align-items-center gap-2 mt-1.5">';
+                        if ($showDateChip) {
+                            $html .= '<span class="badge rounded-pill border px-2 py-0.5 text-muted fw-normal" style="font-size: 0.71rem; background-color: #f8fafc; border-color: #cbd5e1;">'
+                                . '<i class="bi bi-calendar3 me-1"></i>' . e($this->formatDateGroupLabel($row, true))
+                                . '</span>';
+                        }
                         if ($subTotal > 0) {
                             $html .= '<button type="button" class="rk-btn-toggle-sub" data-parent-id="' . $row->id . '" aria-expanded="false" title="Klik untuk buka/tutup daftar sub-kegiatan (' . $subDone . ' dari ' . $subTotal . ' selesai)">'
                                 . '<i class="bi bi-chevron-right rk-chevron-icon"></i>'
@@ -258,6 +318,7 @@ class RencanaKerjaController extends Controller
                 })
                 ->with('overall_rekap', [
                     'total' => $totalCount,
+                    'has_sub' => $hasSubCount,
                     'selesai' => $disetujuiCount,
                     'menunggu_validasi' => $menungguCount,
                     'perlu_revisi' => $revisiCount,
@@ -1856,6 +1917,40 @@ class RencanaKerjaController extends Controller
         return $this->executeUpdateTags($request, $rencanaKerja);
     }
 
+    /**
+     * Toggle pin status on a top-level kegiatan so priority/ongoing projects stay on top.
+     */
+    public function togglePin(Request $request, $id)
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasColumn('kegiatans', 'is_pinned')) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Kolom sematan belum dimigrasi. Jalankan php artisan migrate terlebih dahulu.',
+            ], 422);
+        }
+
+        $kegiatan = Kegiatan::findOrFail($id);
+        $authUser = Auth::user();
+
+        if (!$authUser || ($kegiatan->user_id !== $authUser->id && !$authUser->isAdmin())) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Anda tidak memiliki izin untuk menyematkan kegiatan ini.',
+            ], 403);
+        }
+
+        $kegiatan->is_pinned = !$kegiatan->is_pinned;
+        $kegiatan->save();
+
+        return response()->json([
+            'status' => 'success',
+            'is_pinned' => (bool) $kegiatan->is_pinned,
+            'message' => $kegiatan->is_pinned
+                ? 'Kegiatan berhasil disematkan di paling atas.'
+                : 'Sematan kegiatan dilepas.',
+        ]);
+    }
+
     private function renderCheckboxColumn(Kegiatan $row, ?User $authUser): string
     {
         $canBulk = false;
@@ -1933,8 +2028,12 @@ class RencanaKerjaController extends Controller
         return $datePrefix ?: '<span class="text-muted small">-</span>';
     }
 
-    private function formatDateGroupLabel(Kegiatan $row): string
+    private function formatDateGroupLabel(Kegiatan $row, bool $ignorePinned = false): string
     {
+        if (!$ignorePinned && !empty($row->is_pinned)) {
+            return 'Disematkan (Prioritas)';
+        }
+
         $startRaw = $row->tanggal_mulai ?: ($row->estimasi_tanggal_mulai ?: ($row->created_at ? $row->created_at->format('Y-m-d') : null));
         if (!$startRaw) {
             return 'Kegiatan Terdaftar';

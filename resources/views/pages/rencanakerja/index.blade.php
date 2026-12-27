@@ -45,7 +45,8 @@
     body.menu-page-rencana-kerja .card-header-green {
         background: linear-gradient(135deg, #046B26 0%, #03541e 100%) !important;
     }
-    body.menu-page-rencana-kerja .btn-filter-pill.active {
+    body.menu-page-rencana-kerja .btn-filter-pill.active,
+    body.menu-page-rencana-kerja .btn-filter-pill.active i {
         background-color: #046B26 !important;
         border-color: #046B26 !important;
         color: #ffffff !important;
@@ -165,6 +166,48 @@
     .rk-btn-add-sub:hover {
         background-color: #046B26;
         border-color: #046B26;
+        color: #ffffff;
+    }
+    .rk-pinned-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        font-size: 0.67rem;
+        font-weight: 700;
+        color: #046B26;
+        background-color: #e6f4ea;
+        border: 1px solid #bbf7d0;
+        border-radius: 5px;
+        padding: 1px 6px;
+        vertical-align: middle;
+    }
+    .rk-btn-pin {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        background-color: #ffffff;
+        color: #94a3b8;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: all 0.15s ease;
+    }
+    .rk-btn-pin:hover {
+        border-color: #046B26;
+        color: #046B26;
+        background-color: #f0fdf4;
+    }
+    .rk-btn-pin.is-pinned {
+        background-color: #046B26;
+        border-color: #046B26;
+        color: #ffffff;
+    }
+    .rk-btn-pin.is-pinned:hover {
+        background-color: #03541e;
+        border-color: #03541e;
         color: #ffffff;
     }
 </style>
@@ -343,6 +386,7 @@
                             <span class="small fw-semibold text-secondary text-nowrap d-none d-xxl-inline" style="font-size: 0.78rem;">Status:</span>
                             <select id="filter-status" class="form-select form-select-sm border-0 bg-transparent fw-semibold text-dark p-0 pe-3 shadow-none">
                                 <option value="">Semua Status</option>
+                                <option value="has_sub">Proyek / Sub-Kegiatan</option>
                                 <option value="Disetujui">Disetujui / Selesai</option>
                                 <option value="Menunggu Validasi">Menunggu Validasi</option>
                                 <option value="Perlu Revisi">Perlu Revisi</option>
@@ -366,6 +410,9 @@
                         <div class="d-flex flex-wrap align-items-center gap-2" id="filter-status-pills">
                             <button type="button" class="btn btn-sm btn-filter-pill active fw-semibold shadow-2xs" data-status="">
                                 <i class="bi bi-grid-fill me-1"></i> Semua (<span id="count-status-all">0</span>)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-filter-pill fw-semibold shadow-2xs bg-white border" data-status="has_sub" style="color: #046B26 !important; border-color: #bbf7d0 !important;">
+                                <i class="bi bi-diagram-3-fill me-1" style="color: #046B26 !important;"></i> Proyek / Sub-Kegiatan (<span id="count-status-hassub">0</span>)
                             </button>
                             <button type="button" class="btn btn-sm btn-filter-pill fw-semibold shadow-2xs bg-white border text-success" data-status="Disetujui">
                                 <i class="bi bi-patch-check-fill me-1 text-success"></i> Disetujui (<span id="count-status-selesai">0</span>)
@@ -820,12 +867,19 @@
                         }
                         var summaryText = stats.count + ' kegiatan • ' + hoursText;
 
+                        var isPinnedGroup = (group === 'Disematkan (Prioritas)');
+                        var grpIcon = isPinnedGroup
+                            ? '<i class="bi bi-pin-angle-fill me-2" style="color: #046B26;"></i>'
+                            : '<i class="bi bi-calendar-event text-secondary me-2"></i>';
+                        var grpBg = isPinnedGroup ? '#f0fdf4' : '#f8fafc';
+                        var grpBorder = isPinnedGroup ? '#bbf7d0' : '#e2e8f0';
+
                         $(rows).eq(i).before(
                             '<tr class="group-header-row">' +
-                                '<td colspan="7" class="py-2.5 px-3 align-middle" style="background-color: #f8fafc !important; border: 1px solid #e2e8f0 !important;">' +
+                                '<td colspan="7" class="py-2.5 px-3 align-middle" style="background-color: ' + grpBg + ' !important; border: 1px solid ' + grpBorder + ' !important;">' +
                                     '<div class="d-flex align-items-center text-dark" style="font-size: 0.85rem;">' +
-                                        '<i class="bi bi-calendar-event text-secondary me-2"></i>' +
-                                        '<span class="fw-bold text-dark">' + (group || 'Kegiatan') + '</span>' +
+                                        grpIcon +
+                                        '<span class="fw-bold" style="color: ' + (isPinnedGroup ? '#046B26' : '#0f172a') + ';">' + (group || 'Kegiatan') + '</span>' +
                                         '<span class="group-summary-badge text-muted small ms-3 fw-normal" data-group-date="' + group + '" data-count="' + stats.count + '" data-base-seconds="' + stats.seconds + '" data-timestamp="' + Math.floor(Date.now() / 1000) + '">' + summaryText + '</span>' +
                                     '</div>' +
                                 '</td>' +
@@ -874,12 +928,42 @@
             if (json && json.overall_rekap) {
                 window.latestOverallRekap = json.overall_rekap;
                 $('#count-status-all').text(json.overall_rekap.total || 0);
+                $('#count-status-hassub').text(json.overall_rekap.has_sub || 0);
                 $('#count-status-selesai').text(json.overall_rekap.selesai || 0);
                 $('#count-status-menunggu').text(json.overall_rekap.menunggu_validasi || 0);
                 $('#count-status-revisi').text(json.overall_rekap.perlu_revisi || 0);
                 $('#count-status-proses').text(json.overall_rekap.proses || 0);
                 $('#count-status-belum').text(json.overall_rekap.belum || 0);
             }
+        });
+
+        // Sematkan / Lepas Sematan (Pin) Kegiatan Prioritas
+        $(document).on('click', '.rk-btn-pin', function() {
+            var $btn = $(this);
+            var id = $btn.data('id');
+            $btn.prop('disabled', true);
+
+            $.ajax({
+                url: "{{ url('rencana-kerja') }}/" + id + "/toggle-pin",
+                type: 'POST',
+                data: { _token: '{{ csrf_token() }}' },
+                success: function(res) {
+                    if (res && res.status === 'success') {
+                        table.ajax.reload(null, false);
+                    }
+                },
+                error: function(xhr) {
+                    var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Gagal mengubah status sematan.';
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({ icon: 'error', title: 'Gagal', text: msg, confirmButtonColor: '#046B26' });
+                    } else {
+                        alert(msg);
+                    }
+                },
+                complete: function() {
+                    $btn.prop('disabled', false);
+                }
+            });
         });
 
         // Toggle dropdown Sub-Kegiatan di bawah Kegiatan Induk

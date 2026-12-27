@@ -14,6 +14,7 @@ class Kegiatan extends Model
 
     protected $fillable = [
         'parent_id',
+        'is_pinned',
         'user_id',
         'periode_akademik_id',
         'jenis_kepanitiaan_id',
@@ -62,6 +63,7 @@ class Kegiatan extends Model
     ];
 
     protected $casts = [
+        'is_pinned' => 'boolean',
         'estimasi_durasi_hari' => 'integer',
         'estimasi_durasi_jam' => 'integer',
         'last_started_at' => 'datetime',

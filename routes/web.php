@@ -169,6 +169,7 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::post('rencana-kerja/{rencana_kerja}/resubmit-validation', [RencanaKerjaController::class, 'resubmitValidation'])->name('rencana-kerja.resubmit-validation');
     Route::post('rencana-kerja/{rencana_kerja}/reopen', [RencanaKerjaController::class, 'reopen'])->name('rencana-kerja.reopen');
     Route::post('rencana-kerja/{rencana_kerja}/request-reopen', [RencanaKerjaController::class, 'requestReopen'])->name('rencana-kerja.request-reopen');
+    Route::post('rencana-kerja/{rencana_kerja}/toggle-pin', [RencanaKerjaController::class, 'togglePin'])->name('rencana-kerja.toggle-pin');
     Route::get('rencana-kerja/{rencana_kerja}/modal-detail', [RencanaKerjaController::class, 'modalDetail'])->name('rencana-kerja.modal-detail');
     Route::get('rutinitas', [RencanaKerjaController::class, 'index'])->name('rutinitas.index');
     Route::get('rencana-kerja', function (\Illuminate\Http\Request $request) {
