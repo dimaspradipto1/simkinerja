@@ -899,55 +899,181 @@ class RencanaKerjaController extends Controller
     public function downloadTemplate()
     {
         $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
-        $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle('Template Rutinitas');
 
-        // Header Columns
+        // ============================================================
+        // SHEET 1: INPUT KEGIATAN (Pola Hierarki Induk & Sub Sejajar)
+        // ============================================================
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Input Kegiatan');
+
         $headers = [
-            'A1' => 'uraian_tugas',
-            'B1' => 'periode_akademik',
-            'C1' => 'hari',
-            'D1' => 'estimasi_tanggal_mulai',
-            'E1' => 'estimasi_jam_mulai',
-            'F1' => 'estimasi_tanggal_selesai',
-            'G1' => 'estimasi_jam_selesai',
+            'A1' => 'Kategori',
+            'B1' => 'Kegiatan Utama (Induk)',
+            'C1' => 'Sub-Kegiatan / Detail Harian',
+            'D1' => 'Hari',
+            'E1' => 'Tgl Mulai',
+            'F1' => 'Jam Mulai',
+            'G1' => 'Tgl Selesai',
+            'H1' => 'Jam Selesai',
         ];
 
         foreach ($headers as $cell => $val) {
             $sheet->setCellValue($cell, $val);
         }
 
-        // Style Header
-        $headerRange = 'A1:G1';
-        $sheet->getStyle($headerRange)->getFont()->setBold(true);
-        $sheet->getStyle($headerRange)->getFill()
-            ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
-            ->getStartColor()->setARGB('15432D');
-        $sheet->getStyle($headerRange)->getFont()->getColor()->setARGB('FFFFFF');
+        // Header styling (Solid UIS Green #046B26)
+        $headerRange = 'A1:H1';
+        $sheet->getRowDimension(1)->setRowHeight(28);
+        $sheet->getStyle($headerRange)->applyFromArray([
+            'font' => [
+                'bold' => true,
+                'color' => ['argb' => 'FFFFFFFF'],
+                'size' => 10,
+            ],
+            'fill' => [
+                'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                'startColor' => ['argb' => 'FF046B26'],
+            ],
+            'alignment' => [
+                'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                'wrapText' => true,
+            ],
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                    'color' => ['argb' => 'FF03541E'],
+                ],
+            ],
+        ]);
 
-        // Sample Rows
-        $sheet->setCellValue('A2', 'Menyusun Laporan Kinerja Mingguan');
-        $sheet->setCellValue('B2', '2026/2027 Semester Ganjil');
-        $sheet->setCellValue('C2', 'Senin');
-        $sheet->setCellValue('D2', date('Y-m-d'));
-        $sheet->setCellValue('E2', '08:00');
-        $sheet->setCellValue('F2', date('Y-m-d'));
-        $sheet->setCellValue('G2', '16:00');
+        // Freeze header row
+        $sheet->freezePane('A2');
 
-        $sheet->setCellValue('A3', 'Mengikuti Rapat Koordinasi Tim');
-        $sheet->setCellValue('B3', '2026/2027 Semester Ganjil');
-        $sheet->setCellValue('C3', 'Selasa');
-        $sheet->setCellValue('D3', date('Y-m-d'));
-        $sheet->setCellValue('E3', '09:00');
-        $sheet->setCellValue('F3', date('Y-m-d'));
-        $sheet->setCellValue('G3', '11:30');
+        // Contoh Pengisian (Kegiatan Tunggal + Proyek Induk dengan Sub Sejajar)
+        $today = date('Y-m-d');
+        $tomorrow = date('Y-m-d', strtotime('+1 day'));
+        $dayAfter = date('Y-m-d', strtotime('+2 days'));
+        $dayThree = date('Y-m-d', strtotime('+3 days'));
 
-        foreach (range('A', 'G') as $col) {
-            $sheet->getColumnDimension($col)->setAutoSize(true);
+        $samples = [
+            ['Rutinitas', 'Menyusun Laporan Kinerja Mingguan', '', 'Senin', $today, '08:00', $today, '16:00'],
+            ['Rutinitas', 'Membuat Sistem SIMAWA (Kemahasiswaan)', 'Membuat ERD Database', 'Senin', $today, '14:00', $today, '19:00'],
+            ['', '', 'Membuat Blade Templating', 'Selasa', $tomorrow, '14:00', $tomorrow, '20:00'],
+            ['', '', 'Integrasi Login & Hak Akses', 'Rabu', $dayAfter, '09:00', $dayAfter, '15:00'],
+            ['Insidentil', 'Rapat Koordinasi Evaluasi Semester', '', 'Kamis', $dayThree, '09:00', $dayThree, '11:30'],
+        ];
+
+        $rowNum = 2;
+        foreach ($samples as $sample) {
+            $sheet->fromArray($sample, null, 'A' . $rowNum);
+            $sheet->getRowDimension($rowNum)->setRowHeight(22);
+            $rowNum++;
         }
 
+        // Format border & alignment rapi untuk baris contoh s.d. baris 30
+        $sheet->getStyle('A2:H30')->applyFromArray([
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+                    'color' => ['argb' => 'FFD1D5DB'],
+                ],
+            ],
+            'alignment' => [
+                'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+            ],
+        ]);
+
+        // Highlight lembut blok contoh Induk + Sub (baris 3-5)
+        $sheet->getStyle('A3:H5')->getFill()
+            ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+            ->getStartColor()->setARGB('FFF0FDF4');
+        $sheet->getStyle('B3')->getFont()->setBold(true);
+
+        // Center alignment untuk kolom kategori, hari, tanggal & jam
+        $sheet->getStyle('A2:A200')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('D2:H200')->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+
+        // Format text untuk kolom tanggal & jam agar tidak berubah jadi angka serial
+        $sheet->getStyle('E2:H200')->getNumberFormat()->setFormatCode('@');
+
+        // Excel Data Validation Dropdown: Kategori (Kolom A) & Hari (Kolom D)
+        for ($r = 2; $r <= 200; $r++) {
+            $valKat = $sheet->getCell('A' . $r)->getDataValidation();
+            $valKat->setType(\PhpOffice\PhpSpreadsheet\Cell\DataValidation::TYPE_LIST);
+            $valKat->setErrorStyle(\PhpOffice\PhpSpreadsheet\Cell\DataValidation::STYLE_INFORMATION);
+            $valKat->setAllowBlank(true);
+            $valKat->setShowDropDown(true);
+            $valKat->setFormula1('"Rutinitas,Kepanitiaan,Insidentil"');
+
+            $valHari = $sheet->getCell('D' . $r)->getDataValidation();
+            $valHari->setType(\PhpOffice\PhpSpreadsheet\Cell\DataValidation::TYPE_LIST);
+            $valHari->setErrorStyle(\PhpOffice\PhpSpreadsheet\Cell\DataValidation::STYLE_INFORMATION);
+            $valHari->setAllowBlank(true);
+            $valHari->setShowDropDown(true);
+            $valHari->setFormula1('"Senin,Selasa,Rabu,Kamis,Jumat"');
+        }
+
+        // Lebar kolom proporsional
+        $colWidths = [
+            'A' => 16,
+            'B' => 40,
+            'C' => 36,
+            'D' => 18,
+            'E' => 15,
+            'F' => 13,
+            'G' => 15,
+            'H' => 13,
+        ];
+        foreach ($colWidths as $col => $width) {
+            $sheet->getColumnDimension($col)->setWidth($width);
+        }
+
+        // ============================================================
+        // SHEET 2: PANDUAN PENGISIAN
+        // ============================================================
+        $guideSheet = $spreadsheet->createSheet();
+        $guideSheet->setTitle('Panduan Pengisian');
+
+        $guideSheet->setCellValue('A1', 'PANDUAN PENGISIAN TEMPLATE IMPORT KEGIATAN SIM KINERJA UIS');
+        $guideSheet->mergeCells('A1:B1');
+        $guideSheet->getRowDimension(1)->setRowHeight(28);
+        $guideSheet->getStyle('A1:B1')->applyFromArray([
+            'font' => ['bold' => true, 'color' => ['argb' => 'FFFFFFFF'], 'size' => 11],
+            'fill' => [
+                'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                'startColor' => ['argb' => 'FF046B26'],
+            ],
+            'alignment' => ['vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER],
+        ]);
+
+        $guides = [
+            ['1. Kegiatan Tunggal', 'Isi Kolom A (Kategori) dan Kolom B (Kegiatan Utama), kosongkan Kolom C (Sub-Kegiatan).'],
+            ['2. Induk + Sub-Kegiatan (Sejajar)', 'Tulis nama Induk di Kolom B dan Sub pertama langsung di Kolom C pada baris yang sama. Untuk Sub ke-2, ke-3, dst., tulis di baris bawahnya pada Kolom C (Kolom A & B cukup dikosongkan — atau boleh di-Merge vertikal).'],
+            ['3. Rentang Tanggal Otomatis', 'Rentang tanggal Kegiatan Induk akan otomatis menyesuaikan mulai dari tanggal sub pertama sampai tanggal sub terakhir.'],
+            ['4. Kategori', 'Pilih dari dropdown: Rutinitas, Kepanitiaan, atau Insidentil. Pada baris sub, Kolom A boleh dikosongkan (otomatis mengikuti kategori Induk).'],
+            ['5. Hari Pelaksanaan', 'Gunakan hari kerja Senin s.d. Jumat (boleh tulis lebih dari satu dipisah koma, mis. Senin, Selasa).'],
+            ['6. Format Tanggal & Jam', 'Tanggal: YYYY-MM-DD (contoh: 2026-12-28). Jam: format 24 jam HH:MM (contoh: 08:00, 14:30).'],
+            ['7. Periode Akademik', 'Otomatis mengikuti Periode Akademik yang sedang aktif di sistem (tidak perlu diisi manual di Excel).'],
+            ['8. Hapus Baris Contoh', 'Sebelum mengunggah file, silakan hapus/timpa baris contoh (baris 2–6) dengan data kegiatan Anda.'],
+        ];
+
+        $gRow = 3;
+        foreach ($guides as $g) {
+            $guideSheet->setCellValue('A' . $gRow, $g[0]);
+            $guideSheet->setCellValue('B' . $gRow, $g[1]);
+            $guideSheet->getStyle('A' . $gRow)->getFont()->setBold(true)->getColor()->setARGB('FF046B26');
+            $guideSheet->getStyle('A' . $gRow . ':B' . $gRow)->getAlignment()->setWrapText(true)->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_TOP);
+            $guideSheet->getRowDimension($gRow)->setRowHeight(32);
+            $gRow++;
+        }
+        $guideSheet->getColumnDimension('A')->setWidth(32);
+        $guideSheet->getColumnDimension('B')->setWidth(85);
+
+        $spreadsheet->setActiveSheetIndex(0);
+
         $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
-        $filename = 'template_import_rencana_kerja.xlsx';
+        $filename = 'template_import_kegiatan_uis.xlsx';
 
         return response()->streamDownload(function () use ($writer) {
             $writer->save('php://output');
@@ -1011,12 +1137,31 @@ class RencanaKerjaController extends Controller
             // 3. Cari Baris Header (Scan hingga baris ke-15)
             $headerRowIndex = null;
             $isExportLaporan = false;
+            $isHierarchicalTemplate = false;
             $header = [];
 
             for ($r = 0; $r < min(15, count($rows)); $r++) {
                 $rowLower = array_map(function ($val) {
                     return strtolower(trim((string) $val));
                 }, $rows[$r]);
+
+                // Deteksi Template Hierarki Baru (Induk & Sub beda kolom)
+                $hasIndukCol = false;
+                $hasSubCol = false;
+                foreach ($rowLower as $colName) {
+                    if (str_contains($colName, 'kegiatan utama') || str_contains($colName, 'induk')) {
+                        $hasIndukCol = true;
+                    }
+                    if (str_contains($colName, 'sub-kegiatan') || str_contains($colName, 'sub kegiatan') || str_contains($colName, 'detail harian')) {
+                        $hasSubCol = true;
+                    }
+                }
+                if ($hasIndukCol || $hasSubCol) {
+                    $headerRowIndex = $r;
+                    $isHierarchicalTemplate = true;
+                    $header = $rowLower;
+                    break;
+                }
 
                 // Deteksi file Export Laporan: memiliki 'uraian tugas' bersama 'estimasi pelaksanaan' atau 'no'
                 if (in_array('uraian tugas', $rowLower) || in_array('estimasi pelaksanaan', $rowLower)) {
@@ -1026,7 +1171,7 @@ class RencanaKerjaController extends Controller
                     break;
                 }
 
-                // Deteksi Template Import Standar
+                // Deteksi Template Import Standar Lama
                 if (in_array('uraian_tugas', $rowLower)) {
                     $headerRowIndex = $r;
                     $isExportLaporan = false;
@@ -1044,8 +1189,8 @@ class RencanaKerjaController extends Controller
                 }, $rows[0]);
             }
 
-            // 4. Resolusi Periode Akademik Default
-            $defaultPeriode = PeriodeAkademik::first();
+            // 4. Resolusi Periode Akademik Default (prioritaskan yang aktif)
+            $defaultPeriode = PeriodeAkademik::getActive() ?: PeriodeAkademik::first();
             $fallbackPeriodeId = $request->input('periode_akademik_id') 
                 ? (int) $request->input('periode_akademik_id') 
                 : ($defaultPeriode ? $defaultPeriode->id : 1);
@@ -1058,7 +1203,226 @@ class RencanaKerjaController extends Controller
                 $resolvedGlobalPeriodeId = $fallbackPeriodeId;
             }
 
-            // 5. Pemetaan Kolom Berdasarkan Format
+            // Helper untuk mencari indeks kolom dengan pencocokan fleksibel
+            $findCol = function (array $candidates) use ($header) {
+                foreach ($candidates as $cand) {
+                    $exact = array_search($cand, $header, true);
+                    if ($exact !== false) {
+                        return $exact;
+                    }
+                }
+                foreach ($header as $idx => $colName) {
+                    foreach ($candidates as $cand) {
+                        if ($colName !== '' && str_contains($colName, $cand)) {
+                            return $idx;
+                        }
+                    }
+                }
+                return false;
+            };
+
+            // =================================================================
+            // 5A. PROSES IMPORT FORMAT HIERARKI BARU (INDUK & SUB BEDA KOLOM)
+            // =================================================================
+            if ($isHierarchicalTemplate) {
+                $katIndex = $findCol(['kategori']);
+                $indukIndex = $findCol(['kegiatan utama (induk)', 'kegiatan utama', 'induk']);
+                $subIndex = $findCol(['sub-kegiatan / detail harian', 'sub-kegiatan', 'sub kegiatan', 'detail harian']);
+                $hariIndex = $findCol(['hari']);
+                $estTglMulaiIndex = $findCol(['tgl mulai', 'tanggal mulai', 'estimasi_tanggal_mulai']);
+                $estJamMulaiIndex = $findCol(['jam mulai', 'estimasi_jam_mulai']);
+                $estTglSelesaiIndex = $findCol(['tgl selesai', 'tanggal selesai', 'estimasi_tanggal_selesai']);
+                $estJamSelesaiIndex = $findCol(['jam selesai', 'estimasi_jam_selesai']);
+                $periodeIndex = $findCol(['periode_akademik', 'periode akademik']);
+                $statusIndex = $findCol(['status']);
+
+                $normalizeKategori = function (?string $raw, string $fallback = 'Rencana Kerja'): string {
+                    $val = strtolower(trim((string) $raw));
+                    if ($val === '') {
+                        return $fallback;
+                    }
+                    if (str_contains($val, 'panitia')) {
+                        return 'Kepanitiaan';
+                    }
+                    if (str_contains($val, 'insident')) {
+                        return 'Insidentil';
+                    }
+                    return 'Rencana Kerja';
+                };
+
+                $syncParentDateRange = function (Kegiatan $parent, ?string $subStart, ?string $subEnd): void {
+                    $dirty = false;
+                    if ($subStart && (empty($parent->estimasi_tanggal_mulai) || $subStart < $parent->estimasi_tanggal_mulai)) {
+                        $parent->estimasi_tanggal_mulai = $subStart;
+                        $dirty = true;
+                    }
+                    $effectiveEnd = $subEnd ?: $subStart;
+                    if ($effectiveEnd && (empty($parent->estimasi_tanggal_selesai) || $effectiveEnd > $parent->estimasi_tanggal_selesai)) {
+                        $parent->estimasi_tanggal_selesai = $effectiveEnd;
+                        $dirty = true;
+                    }
+                    if ($dirty) {
+                        $parent->save();
+                    }
+                };
+
+                $count = 0;
+                $currentParent = null;
+                $parentCache = [];
+
+                for ($i = $headerRowIndex + 1; $i < count($rows); $i++) {
+                    $row = $rows[$i];
+
+                    $indukText = ($indukIndex !== false && isset($row[$indukIndex])) ? trim((string) $row[$indukIndex]) : '';
+                    $subText = ($subIndex !== false && isset($row[$subIndex])) ? trim((string) $row[$subIndex]) : '';
+                    if ($indukText === '' && $subText === '') {
+                        continue;
+                    }
+
+                    $rawKat = ($katIndex !== false && isset($row[$katIndex])) ? trim((string) $row[$katIndex]) : '';
+                    $rowPeriodeId = ($periodeIndex !== false && !empty($row[$periodeIndex]))
+                        ? $this->resolvePeriodeAkademik(trim((string) $row[$periodeIndex]), $resolvedGlobalPeriodeId)
+                        : $resolvedGlobalPeriodeId;
+
+                    $hariVal = ($hariIndex !== false && !empty($row[$hariIndex])) ? trim((string) $row[$hariIndex]) : null;
+                    if ($hariVal === '-') {
+                        $hariVal = null;
+                    }
+
+                    $estTglMulaiVal = ($estTglMulaiIndex !== false && !empty($row[$estTglMulaiIndex])) ? $this->parseExcelDate($row[$estTglMulaiIndex]) : null;
+                    $estJamMulaiVal = ($estJamMulaiIndex !== false && !empty($row[$estJamMulaiIndex])) ? $this->parseExcelTime($row[$estJamMulaiIndex]) : null;
+                    $estTglSelesaiVal = ($estTglSelesaiIndex !== false && !empty($row[$estTglSelesaiIndex])) ? $this->parseExcelDate($row[$estTglSelesaiIndex]) : null;
+                    $estJamSelesaiVal = ($estJamSelesaiIndex !== false && !empty($row[$estJamSelesaiIndex])) ? $this->parseExcelTime($row[$estJamSelesaiIndex]) : null;
+
+                    $statusVal = 'Belum Dimulai';
+                    if ($statusIndex !== false && !empty($row[$statusIndex])) {
+                        $rawStatus = trim((string) $row[$statusIndex]);
+                        if (stripos($rawStatus, 'Selesai') !== false || stripos($rawStatus, 'Disetujui') !== false) {
+                            $statusVal = 'Selesai';
+                        } elseif (stripos($rawStatus, 'Proses') !== false || stripos($rawStatus, 'Berjalan') !== false) {
+                            $statusVal = 'Proses';
+                        }
+                    }
+
+                    // CASE 1: Induk diisi, Sub kosong -> Kegiatan Tunggal / Baris Induk eksplisit
+                    if ($indukText !== '' && $subText === '') {
+                        $katVal = $normalizeKategori($rawKat, 'Rencana Kerja');
+                        $created = Kegiatan::create([
+                            'user_id' => $targetUserId,
+                            'periode_akademik_id' => $rowPeriodeId,
+                            'kategori' => $katVal,
+                            'uraian_tugas' => $indukText,
+                            'hari' => $hariVal,
+                            'estimasi_tanggal_mulai' => $estTglMulaiVal,
+                            'estimasi_jam_mulai' => $estJamMulaiVal,
+                            'estimasi_tanggal_selesai' => $estTglSelesaiVal ?: $estTglMulaiVal,
+                            'estimasi_jam_selesai' => $estJamSelesaiVal,
+                            'status' => $statusVal,
+                        ]);
+                        $currentParent = $created;
+                        $parentCache[mb_strtolower($indukText)] = $created;
+                        $count++;
+                        continue;
+                    }
+
+                    // CASE 2: Induk diisi & Sub diisi sejajar di baris yang sama
+                    if ($indukText !== '' && $subText !== '') {
+                        $katVal = $normalizeKategori($rawKat, 'Rencana Kerja');
+                        $cacheKey = mb_strtolower($indukText);
+
+                        if (isset($parentCache[$cacheKey])) {
+                            $parentModel = $parentCache[$cacheKey];
+                        } else {
+                            $parentModel = Kegiatan::where('user_id', $targetUserId)
+                                ->whereNull('parent_id')
+                                ->where('uraian_tugas', $indukText)
+                                ->orderByDesc('id')
+                                ->first();
+
+                            if (!$parentModel) {
+                                $parentModel = Kegiatan::create([
+                                    'user_id' => $targetUserId,
+                                    'periode_akademik_id' => $rowPeriodeId,
+                                    'kategori' => $katVal,
+                                    'uraian_tugas' => $indukText,
+                                    'hari' => $hariVal,
+                                    'estimasi_tanggal_mulai' => $estTglMulaiVal,
+                                    'estimasi_jam_mulai' => $estJamMulaiVal,
+                                    'estimasi_tanggal_selesai' => $estTglSelesaiVal ?: $estTglMulaiVal,
+                                    'estimasi_jam_selesai' => $estJamSelesaiVal,
+                                    'status' => 'Belum Dimulai',
+                                ]);
+                                $count++;
+                            }
+                            $parentCache[$cacheKey] = $parentModel;
+                        }
+
+                        $currentParent = $parentModel;
+
+                        Kegiatan::create([
+                            'parent_id' => $parentModel->id,
+                            'user_id' => $targetUserId,
+                            'periode_akademik_id' => $rowPeriodeId,
+                            'kategori' => $katVal,
+                            'uraian_tugas' => $subText,
+                            'hari' => $hariVal,
+                            'estimasi_tanggal_mulai' => $estTglMulaiVal,
+                            'estimasi_jam_mulai' => $estJamMulaiVal,
+                            'estimasi_tanggal_selesai' => $estTglSelesaiVal ?: $estTglMulaiVal,
+                            'estimasi_jam_selesai' => $estJamSelesaiVal,
+                            'status' => $statusVal,
+                        ]);
+                        $syncParentDateRange($parentModel, $estTglMulaiVal, $estTglSelesaiVal);
+                        $count++;
+                        continue;
+                    }
+
+                    // CASE 3: Induk kosong (atau hasil Merge Cells), Sub diisi -> otomatis ikut Induk di atasnya
+                    if ($indukText === '' && $subText !== '') {
+                        if ($currentParent) {
+                            $katVal = $normalizeKategori($rawKat, $currentParent->kategori ?: 'Rencana Kerja');
+                            Kegiatan::create([
+                                'parent_id' => $currentParent->id,
+                                'user_id' => $targetUserId,
+                                'periode_akademik_id' => $rowPeriodeId,
+                                'kategori' => $katVal,
+                                'uraian_tugas' => $subText,
+                                'hari' => $hariVal,
+                                'estimasi_tanggal_mulai' => $estTglMulaiVal,
+                                'estimasi_jam_mulai' => $estJamMulaiVal,
+                                'estimasi_tanggal_selesai' => $estTglSelesaiVal ?: $estTglMulaiVal,
+                                'estimasi_jam_selesai' => $estJamSelesaiVal,
+                                'status' => $statusVal,
+                            ]);
+                            $syncParentDateRange($currentParent, $estTglMulaiVal, $estTglSelesaiVal);
+                            $count++;
+                        } else {
+                            // Fallback aman jika tidak ada induk di atasnya
+                            $katVal = $normalizeKategori($rawKat, 'Rencana Kerja');
+                            Kegiatan::create([
+                                'user_id' => $targetUserId,
+                                'periode_akademik_id' => $rowPeriodeId,
+                                'kategori' => $katVal,
+                                'uraian_tugas' => $subText,
+                                'hari' => $hariVal,
+                                'estimasi_tanggal_mulai' => $estTglMulaiVal,
+                                'estimasi_jam_mulai' => $estJamMulaiVal,
+                                'estimasi_tanggal_selesai' => $estTglSelesaiVal ?: $estTglMulaiVal,
+                                'estimasi_jam_selesai' => $estJamSelesaiVal,
+                                'status' => $statusVal,
+                            ]);
+                            $count++;
+                        }
+                    }
+                }
+
+                Alert::success('Berhasil', "Berhasil mengimpor {$count} data kegiatan (termasuk struktur Induk & Sub-Kegiatan) dari Excel.")->toToast();
+                return redirect()->back();
+            }
+
+            // =================================================================
+            // 5B. Pemetaan Kolom Format Lama / Export Laporan (Backward Compatible)
+            // =================================================================
             $estTglMulaiIndex = false;
             $estJamMulaiIndex = false;
             $estTglSelesaiIndex = false;
