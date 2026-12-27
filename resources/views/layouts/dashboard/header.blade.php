@@ -149,7 +149,7 @@
                       <li>
                           <a class="dropdown-item d-flex align-items-center" href="{{ route('portal.modul') }}">
                               <i class="bi bi-grid-fill text-success"></i>
-                              <span>Ganti Role / Portal Modul</span>
+                              <span>Modul</span>
                           </a>
                       </li>
                       <li>
