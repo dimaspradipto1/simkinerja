@@ -239,7 +239,7 @@ class RencanaKerjaController extends Controller
                         $rowsHtml .= '<tr class="rk-sub-dropdown-row' . $branchClass . '" data-parent-id="' . $parentId . '">'
                             . '<td class="text-center align-middle px-1">' . $this->renderCheckboxColumn($sub, $authUser) . '</td>'
                             . '<td class="text-center align-middle small text-secondary text-nowrap px-2">' . $this->renderJamColumn($sub, true) . '</td>'
-                            . '<td class="text-center align-middle small text-dark fw-medium text-nowrap px-2">' . $this->renderTotalJamColumn($sub) . '</td>'
+                            . '<td class="text-center align-middle small text-dark fw-medium text-nowrap px-2">' . $this->renderTotalJamColumn($sub, $this->formatDateGroupLabel($row)) . '</td>'
                             . '<td class="align-middle px-3 py-2 text-start">' . $subTitle . '</td>'
                             . '<td class="text-center align-middle px-2">' . $this->renderJenisColumn($sub) . '</td>'
                             . '<td class="text-center align-middle px-2">' . $this->renderStatusBadgeColumn($sub) . '</td>'
@@ -252,14 +252,7 @@ class RencanaKerjaController extends Controller
                 ->addColumn('jenis', fn ($row) => $this->renderJenisColumn($row))
                 ->addColumn('status_badge', fn ($row) => $this->renderStatusBadgeColumn($row))
                 ->addColumn('action', fn ($row) => $this->renderActionColumn($row, $authUser))
-                ->addColumn('date_group', function ($row) {
-                    $dt = $row->tanggal_mulai ?: ($row->estimasi_tanggal_mulai ?: ($row->created_at ? $row->created_at->format('Y-m-d') : null));
-                    if ($dt) {
-                        \Carbon\Carbon::setLocale('id');
-                        return \Carbon\Carbon::parse($dt)->translatedFormat('l, d F Y');
-                    }
-                    return 'Kegiatan Terdaftar';
-                })
+                ->addColumn('date_group', fn ($row) => $this->formatDateGroupLabel($row))
                 ->addColumn('voice_narration', function ($row) {
                     return e($row->uraian_tugas);
                 })
@@ -1940,7 +1933,43 @@ class RencanaKerjaController extends Controller
         return $datePrefix ?: '<span class="text-muted small">-</span>';
     }
 
-    private function renderTotalJamColumn(Kegiatan $row): string
+    private function formatDateGroupLabel(Kegiatan $row): string
+    {
+        $startRaw = $row->tanggal_mulai ?: ($row->estimasi_tanggal_mulai ?: ($row->created_at ? $row->created_at->format('Y-m-d') : null));
+        if (!$startRaw) {
+            return 'Kegiatan Terdaftar';
+        }
+
+        Carbon::setLocale('id');
+        $startCarbon = Carbon::parse($startRaw)->startOfDay();
+
+        $endRaw = $row->tanggal_selesai ?: $row->estimasi_tanggal_selesai;
+        $endCarbon = $endRaw ? Carbon::parse($endRaw)->startOfDay() : null;
+
+        // Jika memiliki sub-kegiatan yang tanggalnya melebihi tanggal akhir induk, ikutkan dalam rentang
+        if ($row->relationLoaded('subKegiatans') && $row->subKegiatans->isNotEmpty()) {
+            foreach ($row->subKegiatans as $sub) {
+                $subDateRaw = $sub->tanggal_selesai ?: ($sub->tanggal_mulai ?: ($sub->estimasi_tanggal_selesai ?: $sub->estimasi_tanggal_mulai));
+                if ($subDateRaw) {
+                    $subCarbon = Carbon::parse($subDateRaw)->startOfDay();
+                    if ($subCarbon->lt($startCarbon)) {
+                        $startCarbon = $subCarbon;
+                    }
+                    if (!$endCarbon || $subCarbon->gt($endCarbon)) {
+                        $endCarbon = $subCarbon;
+                    }
+                }
+            }
+        }
+
+        if ($endCarbon && $endCarbon->gt($startCarbon)) {
+            return $startCarbon->translatedFormat('l, d M Y') . ' – ' . $endCarbon->translatedFormat('l, d M Y');
+        }
+
+        return $startCarbon->translatedFormat('l, d F Y');
+    }
+
+    private function renderTotalJamColumn(Kegiatan $row, ?string $groupLabel = null): string
     {
         $seconds = \App\Helpers\KinerjaWaktuHelper::hitungDetikRealisasi($row);
         $isRunning = in_array($row->status ?? '', ['Proses', 'Berjalan']);
@@ -1963,11 +1992,7 @@ class RencanaKerjaController extends Controller
             $tooltip = $formatted . ' (setara ' . $jamDecimal . ')';
 
             if ($isRunning) {
-                $grp = !empty($row->tanggal_mulai)
-                    ? Carbon::parse($row->tanggal_mulai)->locale('id')->translatedFormat('l, d F Y')
-                    : (!empty($row->estimasi_tanggal_mulai)
-                        ? Carbon::parse($row->estimasi_tanggal_mulai)->locale('id')->translatedFormat('l, d F Y')
-                        : 'Kegiatan');
+                $grp = $groupLabel ?: $this->formatDateGroupLabel($row);
 
                 $targetTs = 0;
                 if (!empty($row->estimasi_tanggal_selesai)) {
