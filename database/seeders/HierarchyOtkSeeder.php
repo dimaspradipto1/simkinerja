@@ -10,33 +10,35 @@ use RuntimeException;
 
 class HierarchyOtkSeeder extends Seeder
 {
-    private const ACCOUNT_NAME_ALIASES = [
+    public const ACCOUNT_NAME_ALIASES = [
         'ANDI AULIYA RAMADHANY' => ['ANDI AULYA RAMADHANY'],
         'META NILA SARI' => ['MEITA NILA SARI'],
-        'NISRUL NURHAYANTI' => ['NISRUL NURBAYANTI', 'NISHFU NURBAYANTI'],
-        'ANDI NURMAN TEGUH' => ['ANDI NURIMAN TEGUH'],
-        'ANDI HIDAYATULLAH AZIZAH' => ['ANDI HIDAYATUL FADILAH', 'ANDI HIDAYATUL FADLILAH'],
+        'NISHFU NURBAYANTI' => ['NISRUL NURBAYANTI', 'NISRUL NURHAYANTI'],
+        'MUHAMAD ALBAR' => ['MUHAMMAD ALBAR'],
+        'ANDI HIDAYATUL FADLILAH' => ['ANDI HIDAYATUL FADILAH', 'ANDI HIDAYATULLAH AZIZAH'],
         'NURMAYUNITA' => ['NURMAIYUNITA'],
         'RAGA PRASANDI' => ['BAGA PRASANDI'],
-        'MARDA USA' => ['MARDA LISA'],
-        'YANDRA IRVIALDO' => ['YANDRA RIVALDO'],
+        'MARDA LISA' => ['MARDA USA'],
+        'YANDRA RIVALDO' => ['YANDRA IRVIALDO'],
         'DEWI PERMATA SARI' => ['DEWI PERMASARI'],
-        'OKTAVESA' => ['OKTA VEZA', 'OKTA VESA'],
-        'RIZKY PRAKASA HASIBUAN' => ['RIZKI PRAKASA HASIBUAN'],
-        'LUTHFI A' => ['LUTFIA', 'LUTHFIA'],
-        'M ISRA NUR ABDULLAH YUZUL' => ['M. ISRA NUR ABDULLAH YUZUK'],
-        'ANDI AMIN AMRUL MUKMININ' => ['ANDI AMIN AMIRUL MUKMININ'],
-        'ELUSI MARTHA' => ['ELSUSI MARTHA'],
+        'OKTA VESA' => ['OKTA VEZA', 'OKTAVESA'],
+        'RIZKI PRAKASA HASIBUAN' => ['RIZKY PRAKASA HASIBUAN'],
+        'LUTFIA' => ['LUTHFI A', 'LUTHFIA'],
+        'M ISRA NUR ABDULLAH YUZUL' => ['M. ISRA NUR ABDULLAH YUZUK', 'M ISRA NUR ABDULLAH YUZUK'],
+        'ANDI AMIN AMIRUL MUKMININ' => ['ANDI AMIN AMRUL MUKMININ'],
+        'ELSUSI MARTHA' => ['ELUSI MARTHA'],
         'TRISNA DEWITA' => ['IRISNA DEWITA'],
         'TRISNA JAYATI' => ['IRISNA JAYATI'],
         'ANITA PRAMAWATI' => ['ANITA PRAMAWARI'],
         'PERAWATY SELFIA NASUTION' => ['PURWANTY SELVIA NASUTION'],
         'UJANG AMIR HAMZAH' => ['UDANG AMIR HAMZAH'],
         'AL HAFEZ HUSEIN' => ['ALFIAN TRILESIN'],
+        'MOHAMMAD FIRNANDA' => ['MUHAMMAD FIRNANDA'],
+        'MUHAMMAD ANSAR' => ['ANSAR'],
     ];
 
     /**
-     * Run the database seeds according to OTK UIS 2024-2029.
+     * Run the database seeds according to OTK UIS 2024-2029 (Update).
      */
     public function run(): void
     {
@@ -123,17 +125,19 @@ class HierarchyOtkSeeder extends Seeder
         return $matches->first();
     }
 
-    private static function normalizeName(string $name): string
+    public static function normalizeName(string $name): string
     {
         $name = preg_split('/,/', $name, 2)[0] ?? $name;
         $name = mb_strtoupper(trim($name));
-        $name = preg_replace('/^(?:(?:ASSOC(?:IATE)?|PROF(?:ESSOR)?|DR|DRG|IR|HJ|H)\\.?\\s+)+/u', '', $name) ?? $name;
+        // Hilangkan gelar belakang yang tidak memakai koma (misal: "Habibi S.Kom", "Rusdiyanto S.kom", "M.Tarmizi S.E.")
+        $name = preg_replace('/\b(?:S\.?\s*KOM|S\.?\s*E|S\.?\s*T|S\.?\s*PD|S\.?\s*SI|S\.?\s*H|S\.?\s*KM|S\.?\s*KL|S\.?\s*M|S\.?\s*AK|S\.?\s*IP|S\.?\s*SOS|S\.?\s*TR\.?\s*KOM|M\.?\s*KOM|M\.?\s*M|M\.?\s*T|M\.?\s*SI|M\.?\s*PD|M\.?\s*AK|M\.?\s*KES|M\.?\s*KM|M\.?\s*KKK|M\.?\s*PP|M\.?\s*KL|M\.?\s*H|M\.?\s*ENG|PH\.?\s*D|IPU|IPM|AMD\.?\s*AK)\b\.?/u', '', $name) ?? $name;
+        $name = preg_replace('/^(?:(?:ASSOC(?:IATE)?|PROF(?:ESSOR)?|DR|DRG|IR|HJ|H)\.?\s+)+/u', '', $name) ?? $name;
 
         return trim(preg_replace('/[^A-Z0-9]+/u', ' ', $name) ?? $name);
     }
 
     /**
-     * Structure of OTK UIS 2024 - 2029.
+     * Structure of OTK UIS 2024 - 2029 (Update).
      */
     public static function getOtkTree(): array
     {
@@ -142,9 +146,16 @@ class HierarchyOtkSeeder extends Seeder
             'REKTOR' => [
                 'leader' => 'LARISANG',
                 'subordinates' => [
-                    'FITRI SARI DEWI',        // WR I
-                    'ANDI AULIYA RAMADHANY',  // WR II
-                    'SUMARDIN',               // WR III
+                    'FITRI SARI DEWI',        // Wakil Rektor I
+                    'ANDI AULIYA RAMADHANY',  // Wakil Rektor II
+                    'SUMARDIN',               // Wakil Rektor III
+                    'SUDIANTO',               // Ka. Senat Universitas Ibnu Sina
+                ],
+            ],
+            'SENAT_UIS' => [
+                'leader' => 'SUDIANTO',
+                'subordinates' => [
+                    'HANAFI',                 // Sekretaris Senat UIS
                 ],
             ],
 
@@ -152,42 +163,40 @@ class HierarchyOtkSeeder extends Seeder
             'WR_I' => [
                 'leader' => 'FITRI SARI DEWI',
                 'subordinates' => [
-                    'LENI UTAMI',             // Ka. Biro BAAK
+                    'LENI UTAMI',             // Ka. BAAK
                     'HASAN HUSEN',            // Kepala Perpustakaan
                     'SABRI',                  // Dekan FEB
-                    'SANUSI',                 // Dekan Fakultas Sains dan Teknologi
-                    'HENGKY OKTARIZAL',       // Dekan FIKES
+                    'SANUSI',                 // Dekan FST
+                    'HENGKY OKTARIZAL',       // Dekan FIKes
                 ],
             ],
-            // BAAK (LENI UTAMI)
             'BAAK' => [
                 'leader' => 'LENI UTAMI',
                 'subordinates' => [
-                    'MUHAMMAD FADLI LURAN', // Kabid. Akademik
-                    'ADNAN',                // Kabid. Administrasi & Layanan Kemahasiswaan
+                    'MUHAMMAD FADLI LURAN',   // Kabid Akademik
+                    'ADNAN',                  // Kabid Adm dan Layanan Kemahasiswaan
                 ],
             ],
             'KABID_AKADEMIK' => [
                 'leader' => 'MUHAMMAD FADLI LURAN',
                 'subordinates' => [
-                    'ANDI AMIN SURYAWAN',    // Staff Akademik FEB
-                    'MUHAMMAD ALBAR',        // Staff Akademik FST
-                    'JUHANDA KARTIKA WIJAYA',// Staff Akademik FIKES
+                    'MUHAMAD ALBAR',          // Staf Akademik
+                    'HABIBI',                 // Staff Akademik
+                    'META NILA SARI',         // Staf Akademik
                 ],
             ],
             'KABID_LAYANAN_MHS' => [
                 'leader' => 'ADNAN',
                 'subordinates' => [
-                    'META NILA SARI',        // Staff - Support Layanan Nilai dan Perkuliahan
-                    'ANDI RICKY HAMUR',      // Staff Support Layanan Ijazah
+                    'ANDI RICKY HAMUR',       // Staf-Support Layanan Ijazah
+                    'ANDI AMIN SURYAWAN',     // Staf-Support Layanan Nilai dan Perkuliahan
                 ],
             ],
             'PERPUSTAKAAN' => [
                 'leader' => 'HASAN HUSEN',
                 'subordinates' => [
-                    'FITRA AYU KUSUMA',
-                    'NISRUL NURHAYANTI',
-                    'ANDI NURMAN TEGUH',
+                    'NISHFU NURBAYANTI',           // Pustakawan
+                    'YUSRO ZAMILATUSSYIFA SIREGAR',// Pustakawan
                 ],
             ],
 
@@ -195,122 +204,121 @@ class HierarchyOtkSeeder extends Seeder
             'WR_II' => [
                 'leader' => 'ANDI AULIYA RAMADHANY',
                 'subordinates' => [
-                    'ANDI HIDAYATULLAH AZIZAH', // Ka. Biro BAUK
-                    'MUHAMMAD ROPIANTO',        // Ka. UPT LPTI
+                    'ANDI HIDAYATUL FADLILAH',// Ka. BAUK
+                    'MUHAMMAD ROPIANTO',      // Ka. LPTI
                 ],
             ],
-            // BAUK (ANDI HIDAYATULLAH AZIZAH)
             'BAUK' => [
-                'leader' => 'ANDI HIDAYATULLAH AZIZAH',
+                'leader' => 'ANDI HIDAYATUL FADLILAH',
                 'subordinates' => [
-                    'MAISYITA RISMA SURYANI', // Kabid. Keuangan
-                    'NURMAYUNITA',            // Kabid. SDM dan Umum
-                    'ANDI KHAIRUNNISA',       // Kabid. Sarana dan Prasarana
-                    'ANDI AWALUDDIN',         // Tata Usaha BAUK
+                    'MAISYITA RISMA SURYANI', // Kabid Keuangan
+                    'NURMAYUNITA',            // Kabid Kepegawaian
+                    'ANDI KHAIRUNNISA',       // Kabid Sarana Prasarana
+                    'ANDI AWALUDDIN',         // Kepala Tata Usaha Rektorat
                 ],
             ],
             'KEUANGAN' => [
                 'leader' => 'MAISYITA RISMA SURYANI',
                 'subordinates' => [
-                    'ANDI SAIDAH',           // Kasir Rektorat
-                    'SHINTA WAHYUNI',        // Staff Keuangan FEB
-                    'ZHALFA PUTRI ELISA',    // Staff Keuangan FEB
-                    'ANDI HUMAIMAH',         // Staff Keuangan FST
-                    'MAISARAH PERTIWI',      // Staff Keuangan FST
-                    'ANDI AULIA VITRIZKY',   // Staff Keuangan FIKES
-                    'SALSABILA RIVANIA',     // Staff Keuangan FIKES
+                    'ANDI SAIDAH',            // Kasir Rektorat
+                    'SHINTA WAHYUNI',         // Staf Keuangan- FEB
+                    'ZHALFA PUTRI ELISA',     // Staf Keuangan- FEB
+                    'ANDI HUMAIMAH',          // Staf Keuangan- FT
+                    'MAISARAH PERTIWI',       // Staf Keuangan- FT
+                    'ANDI AULIA VITRIZKY',    // Staf Keuangan- FIKes
+                    'SALSABILA RIVANIA',      // Staf Keuangan- FIKes
                 ],
             ],
-            'SDM' => [
+            'KEPEGAWAIAN' => [
                 'leader' => 'NURMAYUNITA',
                 'subordinates' => [
-                    'ISHAK',                 // Operator SDM
-                    'ROSALINA',              // Staff Kepegawaian
+                    'ISHAK',                  // Staf Kepegawaian Pengurusan Tenaga Pendidik
+                    'ROSALINA',               // Staf Kepegawaian Pengurusan Tenaga Kependidikan
                 ],
             ],
             'SARPRAS' => [
                 'leader' => 'ANDI KHAIRUNNISA',
                 'subordinates' => [
-                    'CHOIRUL ANAM',          // Admin Umum Sarpras
-                    'APRIYADI',              // Staff Sarpras
-                    'ANDI TAHER',            // Staff Sarpras
+                    'CHOIRUL ANAM',           // Admin Umum Sarana Prasarana
+                    'ANDI TAHER',             // Staf Sarana Prasarana
+                    'APRIYADI',               // Staf Sarana Prasarana
                 ],
             ],
-
-            // === WAKIL REKTOR III (Dr. SUMARDIN) ===
-            'WR_III' => [
-                'leader' => 'SUMARDIN',
-                'subordinates' => [
-                    'HERDIANTI',             // Ka. Biro Kemahasiswaan, Alumni, Kerjasama, dsb.
-                    'ICE IRAWATI',           // Ka. LPPM
-                    'RONI SAPUTRA',          // Ka. LPMI
-                ],
-            ],
-            // UPT LPTI (Dr. MUHAMMAD ROPIANTO)
             'LPTI' => [
                 'leader' => 'MUHAMMAD ROPIANTO',
                 'subordinates' => [
-                    'ANDI MUAMAR',           // Divisi Pengembangan Sistem Informasi & Aplikasi
-                    'DICKY ASHRUL IBRAHIM',  // Divisi Infrastruktur, Jaringan, dan Layanan Troubleshooting
-                    'Rusdiyanto',            // Staff Troubleshooting
+                    'ANDI MUAMAR',            // Staf Pengembangan Sistem Informasi dan Aplikasi
+                    'DICKY ASHRUL IBRAHIM',   // Staf LPTI-Infrastruktur, Jaringan, dan Layanan Troubleshooting
+                    'RUSDIYANTO',             // Staff Help and Support LPTI
+                    'DIMAS PRADIPTO',         // Programmer
                 ],
             ],
-            // BIRO KEMAHASISWAAN (Dr. HERDIANTI)
-            'BIRO_KEMAHASISWAAN' => [
-                'leader' => 'HERDIANTI',
+
+            // === WAKIL REKTOR III (SUMARDIN) ===
+            'WR_III' => [
+                'leader' => 'SUMARDIN',
                 'subordinates' => [
-                    'ANDI AKBAR',            // Kabid. Humas dan Publikasi
-                    'AMIRULLAH',             // Kabid. Kerjasama
-                    'ABDUL ROHMAD BASAR',    // Kabid. Kemahasiswaan
-                    'AHMADI',                // Kabid. Pusat Karir, Alumni dan Kewirausahaan
-                    'AGUS SURYADI',          // Kabid. Perencanaan dan Pengembangan
+                    'ELSUSI MARTHA',          // Ka. BKAK
+                    'ICE IRAWATI',            // Ka. LPPM
+                    'RONI SAPUTRA',           // Ka. LPMI
+                ],
+            ],
+            'BKAK' => [
+                'leader' => 'ELSUSI MARTHA',
+                'subordinates' => [
+                    'ANDI AKBAR',             // Kabid Humas dan Publikasi
+                    'AGUS SUTIANDI',          // Kabid Urusan Internasional
+                    'AMIRULLAH',              // Kabid Kerjasama UIS
+                    'ABDUL ROHMAD BASAR',     // Kabid Kemahasiswaan
+                    'AHMADI',                 // Kabid Pusat Karir, Alumni dan Kewirausahaan
+                    'AGUS SURYADI',           // Kabid Perencanaan dan Pengembangan
                 ],
             ],
             'HUMAS' => [
                 'leader' => 'ANDI AKBAR',
                 'subordinates' => [
-                    'NOPAN ASWANDI',         // Staff Dokumentasi
-                    'RAGA PRASANDI',         // Staff Humas
-                    'TASLIMAHUDIN',          // Staff Website
+                    'NOPAN ASWANDI',          // Staf Desain dan Photography
+                    'RAGA PRASANDI',          // Staf Humas UIS
+                    'TASLIMAHUDIN',           // Staf Website UIS
+                    'HABIB ARMANDA',          // Staf Desain dan Photography
+                ],
+            ],
+            'URUSAN_INTERNASIONAL' => [
+                'leader' => 'AGUS SUTIANDI',
+                'subordinates' => [
+                    'INTAN ZATURA',           // Staff Urusan Internasional
                 ],
             ],
             'KERJASAMA' => [
                 'leader' => 'AMIRULLAH',
                 'subordinates' => [
-                    'AGUS SUTIANDI',         // Staff Kerjasama - Internasional
-                    'ANDI RUSLAN',           // Staff Kerjasama - Nasional
-                    'MARDA USA',             // Staff Kerjasama - Nasional
+                    'MARDA LISA',             // Staf Kerjasama-Nasional
+                    'ANDI RUSLAN',            // Staf Kerjasama-Nasional
                 ],
             ],
             'KEMAHASISWAAN' => [
                 'leader' => 'ABDUL ROHMAD BASAR',
                 'subordinates' => [
-                    'RASMIN NUR JADING',     // Staff Kemahasiswaan - KIP
-                    'Andi Mahdi Syahraini',  // Staff Kemahasiswaan - Prestasi Olahraga
-                    'AZMIL FAUZI FARISKA',   // Staff Kemahasiswaan - Prestasi Seni
+                    'RASMIN NUR JADING',      // Staf Kemahasiswaan-Ormawa dan Pengelola Beasiswa Mahasiswa
+                    'ANDI MAHDI SYAHRAINI',   // Staf Kemahasiswaan-Prestasi Olahraga
+                    'AZMIL FAUZI FARISKA',    // Staf Kemahasiswaan-Prestasi Seni
                 ],
             ],
             'PUSAT_KARIR' => [
                 'leader' => 'AHMADI',
                 'subordinates' => [
-                    'LAILATUL QADRY',        // Staff Pusat Karir, Alumni dan Kewirausahaan
-                ],
-            ],
-            'PERENCANAAN' => [
-                'leader' => 'AGUS SURYADI',
-                'subordinates' => [
-                    'ASRAF',                 // Staff Perencanaan dan Pengembangan
+                    'LAILATUL QADRY',         // Staf Pusat Karir, Alumni dan Kewirausahaan
                 ],
             ],
 
-            // === LPPM (Dr. ICE IRAWATI) ===
+            // === LPPM (ICE IRAWATI) ===
             'LPPM' => [
                 'leader' => 'ICE IRAWATI',
                 'subordinates' => [
-                    'YANDRA IRVIALDO',       // Kabid. Penelitian
-                    'Khoerun Nisa Safitri',  // Kabid. Pengabdian Kepada Masyarakat
-                    'MARLINA UMAR',          // Staff Administrasi Penelitian & PKM
-                    'NANDA JARTI',           // Kabid. HAKI dan Publikasi
+                    'YANDRA RIVALDO',         // Kabid Penelitian
+                    'KHOERUN NISA SAFITRI',   // Kabid Pengabdian Kepada Masyarakat
+                    'MARLINA UMAR',           // Staf Adm Penelitian dan Pengabdian Kepada Masyarakat
+                    'NANDA JARTI',            // Kabid Haki dan Publikasi
                 ],
             ],
 
@@ -318,117 +326,120 @@ class HierarchyOtkSeeder extends Seeder
             'LPMI' => [
                 'leader' => 'RONI SAPUTRA',
                 'subordinates' => [
-                    'NOVI HENDRI ADI',       // Kabid. Pengembangan SPMI dan SDM SPMI
-                    'INDAH KUSUMA DEWI',     // Kabid. Sosialisasi SPMI dan Kerjasama SPMI
-                    'CHINTA YOLANDA SARI',   // Kabid. Akreditasi dan Dokumentasi
-                    'WAN INTAN PARISMA',     // Kabid. Evaluasi dan Audit Mutu
+                    'NOVI HENDRI ADI',        // Kabid Pengembangan SPMI dan pegawai SPMI
+                    'INDAH KUSUMA DEWI',      // Kabid Dokumentasi Mutu dan Akreditasi
+                    'CHINTA YOLANDA SARI',    // Kabid Monitoring dan Evaluasi
+                    'WAN INTAN PARISMA',      // Kabid Audit Mutu Internal
                 ],
             ],
 
-            // === FAKULTAS EKONOMI DAN BISNIS (Dr. SABRI) ===
+            // === FAKULTAS EKONOMI DAN BISNIS (SABRI) ===
             'FEB' => [
                 'leader' => 'SABRI',
                 'subordinates' => [
-                    'MULYADI',               // Wakil Dekan I (Akademik, Kemahasiswaan dan Pusat Karir)
-                    'ITA MUSTIKA',           // Wakil Dekan II (Administrasi dan SDM)
-                    'SEPTA DIANA NABELLA',   // Ketua Program Studi S1 Manajemen
-                    'MAYA RICHMAYATI',       // Ketua Program Studi S1 Akuntansi
-                    'HENDRI HERMAN',         // Ketua Program Studi Pascasarjana Magister Manajemen
-                    'ANDIKA PRASETYA NUGRAHA', // UPMI
-                    'DEWI PERMATA SARI',     // UPPM
-                    'MUHAMMAD GUNAWAN',      // Tata Usaha Sarjana
-                    'RAHMAN SYAHPUTRA',      // Tata Usaha Pascasarjana
-                    'MUHAMMAD FIRNANDA',     // Humas dan Publikasi Web
+                    'M ARAS',                 // Ketua Senat FEB
+                    'MULYADI',                // Wakil Dekan I FEB
+                    'ITA MUSTIKA',            // Wakil Dekan II FEB
+                    'SEPTA DIANA NABELLA',    // Ka. Prodi S1 Manajemen
+                    'MAYA RICHMAYATI',        // Ka. Prodi S1 Akutansi
+                    'HENDRI HERMAN',          // Ka. Prodi Pascasarjana Magister Of Management
+                    'DEWI PERMATA SARI',      // Ka. UPMI FEB
+                    'ANDIKA PRASETYA NUGRAHA',// Ka. UPPM FEB
+                    'MOHAMMAD FIRNANDA',      // Humas dan Publikasi Web UIS
+                    'M TARMIZI',              // Tata Usaha Pascasarjana
+                    'RAHMAN SYAHPUTRA',       // Tata Usaha Sarjana
+                ],
+            ],
+            'SENAT_FEB' => [
+                'leader' => 'M ARAS',
+                'subordinates' => [
+                    'SAMAD',                  // Sekretaris Senat FEB
                 ],
             ],
             'PRODI_MANAJEMEN' => [
                 'leader' => 'SEPTA DIANA NABELLA',
                 'subordinates' => [
-                    'INA KURNIATI',          // Sekretaris Prodi S1 Manajemen
+                    'INA KURNIATI',           // Sekretaris Prodi S1 Manajemen
                 ],
             ],
             'PRODI_AKUNTANSI' => [
                 'leader' => 'MAYA RICHMAYATI',
                 'subordinates' => [
-                    'KHADIJAH',              // Sekretaris Prodi S1 Akuntansi
-                ],
-            ],
-            'PRODI_S2_MM' => [
-                'leader' => 'HENDRI HERMAN',
-                'subordinates' => [
-                    'SUHARDI',               // Sekretaris Prodi Pascasarjana Magister Manajemen
+                    'KHADIJAH',               // Sekretaris Prodi S1 Akutansi
                 ],
             ],
 
-            // === FAKULTAS SAINS DAN TEKNOLOGI (Ir. SANUSI) ===
+            // === FAKULTAS SAINS DAN TEKNOLOGI (SANUSI) ===
             'FST' => [
                 'leader' => 'SANUSI',
                 'subordinates' => [
-                    'OKTAVESA',              // Wakil Dekan I (Akademik, Kemahasiswaan dan Pusat Karir)
-                    'ANDI HEPY SUSANTI',     // Wakil Dekan II (Administrasi dan SDM)
-                    'Ir. HERMAN',            // Ketua Program Studi Teknik Industri
-                    'ARMY TRILIDIA DEVEGA',  // Ketua Program Studi TI & SI
-                    'ALBERTUS LAURENSIUS SETYABUDHI', // Ketua Program Studi Teknik Logistik dan Perkapalan
-                    'Ansar',                 // Tata Usaha FST
-                    'AFRINA',                // UPMI FST
-                    'Ery Sugito',            // Ka. UPPM FST
-                    'FAJRINALDI',            // Ka. Laboratorium Fakultas Sains dan Teknologi
-                    'MUTIARA AYU MAWADDAH',  // Ka. Humas dan Publikasi FST
+                    'SABTU',                  // Ketua Senat FST
+                    'OKTA VESA',              // Wakil Dekan I Sains dan Teknologi
+                    'ANDI HEPY SUSANTI',      // Wakil Dekan II Sains dan Teknologi
+                    'HERMAN',                 // Ka. Prodi Teknik Industri
+                    'ARMY TRILIDIA DEVEGA',   // Ka. Prodi T Informatika dan Prodi Sistem Informasi
+                    'ALBERTUS LAURENSIUS SETYABUDHI', // Ka. prodi Teknik Logistik dan Perkapalan
+                    'AFRINA',                 // Ka. UPMI FST
+                    'ERY SUGITO',             // Ka. UPPM FST
+                    'LUTFIA',                 // Ka. Laboratorium FST
+                    'MUTIARA AYU MAWADDAH',   // Humas dan Publikasi FST
+                    'MUHAMMAD ANSAR',         // TU FST
                 ],
             ],
             'PRODI_TI_INDUSTRI' => [
-                'leader' => 'Ir. HERMAN',
+                'leader' => 'HERMAN',
                 'subordinates' => [
-                    'RIZKY PRAKASA HASIBUAN', // Sekretaris Program Studi Teknik Industri
+                    'RIZKI PRAKASA HASIBUAN', // Sekretaris Prodi Teknik Industri
                 ],
             ],
             'PRODI_TI_INFORMATIKA' => [
                 'leader' => 'ARMY TRILIDIA DEVEGA',
                 'subordinates' => [
-                    'ATMAN LUCKY F',          // Sekretaris Program Studi TI & SI
+                    'ATMAN LUCKY F',          // Sekretaris Prodi T Informatika dan Prodi Sistem Informasi
                 ],
             ],
             'PRODI_LOGISTIK' => [
                 'leader' => 'ALBERTUS LAURENSIUS SETYABUDHI',
                 'subordinates' => [
-                    'SITI AISYAH JAMAL',      // Sekretaris Program Studi Teknik Logistik dan Perkapalan
+                    'AMELIA RACMAN NASUTION', // Sekretaris prodi Teknik Logistik dan Perkapalan
                 ],
             ],
             'UPPM_FST' => [
-                'leader' => 'Ery Sugito',
+                'leader' => 'ERY SUGITO',
                 'subordinates' => [
-                    'NOFRI YUDI',             // Staff UPPM FST
+                    'NOFRI YUDI',             // Staf UPPM FST
                 ],
             ],
             'LAB_FST' => [
-                'leader' => 'FAJRINALDI',
+                'leader' => 'LUTFIA',
                 'subordinates' => [
-                    'LUTHFI A',               // Staff Labor Teknik Industri
-                    'MARDINUR',               // Staff Labor Teknik Komputer
-                    'M. ISRA NUR ABDULLAH YUZUL', // Staff Labor Teknik Proses Produksi
+                    'MARDINUR',               // Staf Lab Teknik Informatika
+                    'M ISRA NUR ABDULLAH YUZUL', // Staf Lab Teknik Proses Produksi
                 ],
             ],
             'HUMAS_FST' => [
                 'leader' => 'MUTIARA AYU MAWADDAH',
                 'subordinates' => [
-                    'ANDI AMIN AMRUL MUKMININ', // Staff Humas dan Publikasi FST
+                    'ANDI AMIN AMIRUL MUKMININ', // Humas dan Publikasi FST
                 ],
             ],
 
-            // === FAKULTAS ILMU KESEHATAN (Dr. HENGKY OKTARIZAL) ===
+            // === FAKULTAS ILMU KESEHATAN (HENGKY OKTARIZAL) ===
             'FIKES' => [
                 'leader' => 'HENGKY OKTARIZAL',
                 'subordinates' => [
-                    'ELUSI MARTHA',          // Wakil Dekan I (Akademik, Kemahasiswaan dan Pusat Karir)
-                    'RIZQI ULLA AMALIAH',     // Wakil Dekan II (Administrasi dan SDM)
-                    'TRISNA DEWITA',          // Ketua Program Studi K3
-                    'M. KAFIT',               // Ketua Program Studi Kesling
-                    'NOVELA SARI',            // UPMI FIKES
-                    'FAJAR',                  // GKM FIKES
-                    'ANITA PRAMAWATI',        // UPPM FIKES
-                    'JAMAL',                  // Laboran FIKES
-                    'PERAWATY SELFIA NASUTION', // Tata Usaha FIKES
-                    'UJANG AMIR HAMZAH',      // Humas dan Publikasi Web FIKES
+                    'CANDRA RIZAL',           // Ketua Senat FIKes
+                    'HERDIANTI',              // Wakil Dekan I FIKES
+                    'RIZQI ULLA AMALIAH',     // Wakil Dekan II FIKES
+                    'TRISNA DEWITA',          // Ka. Prodi K3
+                    'M KAFIT',                // Ka. Prodi KESLING
+                    'ARDHI ARSALA RAHMANI',   // Ka. Prodi KESMAS
+                    'NOVELA SARI',            // Ka. UPMI
+                    'FAJAR',                  // GKM FIKes
+                    'ANITA PRAMAWATI',        // Ka. UPPM
+                    'JAMAL',                  // Kepala Laboratorium FIKes
+                    'UJANG AMIR HAMZAH',      // Humas dan Publikasi Web FIKes
+                    'PERAWATY SELFIA NASUTION', // Tata Usaha FIKes
                 ],
             ],
             'PRODI_K3' => [
@@ -438,9 +449,15 @@ class HierarchyOtkSeeder extends Seeder
                 ],
             ],
             'PRODI_KESLING' => [
-                'leader' => 'M. KAFIT',
+                'leader' => 'M KAFIT',
                 'subordinates' => [
-                    'AL HAFEZ HUSEIN',        // Sekretaris Prodi Kesling
+                    'AL HAFEZ HUSEIN',        // Sekretaris Prodi KESLING
+                ],
+            ],
+            'PRODI_KESMAS' => [
+                'leader' => 'ARDHI ARSALA RAHMANI',
+                'subordinates' => [
+                    'JUHANDA KARTIKA WIJAYA', // Sekretaris Prodi S2 KESMAS
                 ],
             ],
         ];
