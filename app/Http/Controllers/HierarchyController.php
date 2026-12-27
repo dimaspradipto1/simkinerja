@@ -233,6 +233,25 @@ class HierarchyController extends Controller
             ->filter(fn ($user) => preg_match('/^WAKIL REKTOR (I|II|III)$/i', trim($user->jabatan ?? '')))
             ->sortBy($rankWeight)
             ->values();
+        $senatUniv = $allUsers
+            ->filter(fn ($user) => str_contains(strtoupper($user->unit ?? ''), 'SENAT UIS') || str_contains(strtoupper($user->jabatan ?? ''), 'SENAT UNIVERSITAS') || str_contains(strtoupper($user->jabatan ?? ''), 'SEKRETARIS SENAT UIS'))
+            ->sortBy($rankWeight)
+            ->values();
+
+        $renderedUserIds = [];
+        $claimUnique = function ($collection) use (&$renderedUserIds) {
+            return $collection->filter(function ($u) use (&$renderedUserIds) {
+                if (!$u || isset($renderedUserIds[$u->id])) {
+                    return false;
+                }
+                $renderedUserIds[$u->id] = true;
+                return true;
+            })->values();
+        };
+
+        $pimpinanEmployees = $claimUnique(
+            collect([$rektor])->filter()->merge($viceRectors)->merge($senatUniv)->filter($isReportableUser)->unique('id')->sortBy($rankWeight)
+        );
 
         $organizationSections = [[
             'number' => 1,
@@ -242,7 +261,7 @@ class HierarchyController extends Controller
                 'label' => null,
                 'implementers' => [[
                     'label' => null,
-                    'employees' => collect([$rektor])->filter()->merge($viceRectors)->filter($isReportableUser)->sortBy($rankWeight)->values(),
+                    'employees' => $pimpinanEmployees,
                 ]],
             ]],
         ]];
@@ -254,8 +273,12 @@ class HierarchyController extends Controller
                 continue;
             }
 
-            $implementers = $childrenGroups($coordinator);
-            $implementers = $implementers
+            // Jangan masukkan cabang DEKAN / Fakultas ke bagian REKTORAT UIS karena FEB, FST, & FIKes punya section tersendiri (2, 3, 4)
+            $implementers = $childrenGroups($coordinator)
+                ->reject(function ($group) {
+                    $lbl = strtoupper($group['label'] ?? '');
+                    return str_contains($lbl, 'FAKULTAS');
+                })
                 ->groupBy(function ($group) {
                     $unit = strtoupper($group['label'] ?? '');
 
@@ -269,11 +292,13 @@ class HierarchyController extends Controller
                 })
                 ->map(fn ($groups, $label) => [
                     'label' => $label,
-                    'employees' => $groups->flatMap(fn ($group) => $group['employees'])
-                        ->unique('id')
-                        ->sortBy($rankWeight)
-                        ->values(),
+                    'employees' => $claimUnique(
+                        $groups->flatMap(fn ($group) => $group['employees'])
+                            ->unique('id')
+                            ->sortBy($rankWeight)
+                    ),
                 ])
+                ->filter(fn ($imp) => $imp['employees']->isNotEmpty())
                 ->values();
 
             if ($implementers->isNotEmpty()) {
@@ -372,30 +397,31 @@ class HierarchyController extends Controller
             $dean = $allUsers->first(fn ($user) => str_contains(strtoupper($user->jabatan ?? ''), 'DEKAN')
                 && !str_contains(strtoupper($user->jabatan ?? ''), 'WAKIL')
                 && in_array(strtoupper(trim($user->unit ?? '')), $faculty['match'], true));
-            $employees = collect([$dean])
-                ->filter()
-                ->merge($dean ? $descendantsOf($dean) : collect())
-                ->filter($isReportableUser)
-                ->unique('id')
-                ->sortBy(function ($user) use ($faculty, $otkSyncState, $otkOrderById) {
-                    if ($otkSyncState !== null && isset($otkOrderById[$user->id])) {
-                        return $otkOrderById[$user->id];
-                    }
-
-                    $position = strtoupper($user->jabatan ?? '');
-                    $priority = 999;
-                    foreach ($faculty['order'] as $marker => $weight) {
-                        if (str_contains($position, $marker)
-                            && !($marker === 'DEKAN' && str_contains($position, 'WAKIL'))
-                            && !($marker === 'WAKIL DEKAN I' && str_contains($position, 'WAKIL DEKAN II'))) {
-                            $priority = $weight;
-                            break;
+            $employees = $claimUnique(
+                collect([$dean])
+                    ->filter()
+                    ->merge($dean ? $descendantsOf($dean) : collect())
+                    ->filter($isReportableUser)
+                    ->unique('id')
+                    ->sortBy(function ($user) use ($faculty, $otkSyncState, $otkOrderById) {
+                        if ($otkSyncState !== null && isset($otkOrderById[$user->id])) {
+                            return $otkOrderById[$user->id];
                         }
-                    }
 
-                    return $priority * 1000 + $user->id;
-                })
-                ->values();
+                        $position = strtoupper($user->jabatan ?? '');
+                        $priority = 999;
+                        foreach ($faculty['order'] as $marker => $weight) {
+                            if (str_contains($position, $marker)
+                                && !($marker === 'DEKAN' && str_contains($position, 'WAKIL'))
+                                && !($marker === 'WAKIL DEKAN I' && str_contains($position, 'WAKIL DEKAN II'))) {
+                                $priority = $weight;
+                                break;
+                            }
+                        }
+
+                        return $priority * 1000 + $user->id;
+                    })
+            );
 
             $organizationSections[] = [
                 'number' => $faculty['number'],

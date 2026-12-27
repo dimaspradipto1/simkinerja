@@ -1228,8 +1228,8 @@ tr.otk-row.otk-drag-over-bottom {
 
         updateBatchToolbar();
 
-        // Simpan urutan baru ke database via /hirarki/reorder
-        const orderedUserIds = newOrder.map(item => item.userId);
+        // Simpan urutan baru ke database via /hirarki/reorder (pastikan unik tanpa duplikat)
+        const orderedUserIds = Array.from(new Set(newOrder.map(item => String(item.userId))));
         try {
             const response = await fetch(@json(route('hirarki.reorder')), {
                 method: 'POST',
