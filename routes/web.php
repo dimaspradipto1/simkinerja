@@ -54,6 +54,8 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
         ->name('portal.modul');
     Route::get('/portal-modul/pilih-role', [\App\Http\Controllers\PortalModulController::class, 'selectRole'])
         ->name('portal.select-role');
+    Route::get('/sso/launch/{app}', [\App\Http\Controllers\SsoLauncherController::class, 'launch'])
+        ->name('sso.launch');
     Route::get('/dashboard-kepanitiaan', [\App\Http\Controllers\DashboardKepanitiaanController::class, 'index'])
         ->name('dashboard.kepanitiaan');
 

@@ -380,6 +380,26 @@
                         <div class="module-title">Kepanitiaan</div>
                         <div class="module-desc">Dashboard Kepanitiaan, Absensi Barcode &amp; LPJ</div>
                     </button>
+
+                    @php
+                        $externalUisApps = collect(config('uis_integrations.apps', []))
+                            ->filter(fn ($app) => !empty($app['enabled']));
+                    @endphp
+                    @foreach($externalUisApps as $appKey => $extApp)
+                        <a href="{{ route('sso.launch', $appKey) }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="module-card text-decoration-none">
+                            <span class="module-badge" style="background-color: #f1f5f9; color: #334155;">
+                                {{ !empty($extApp['sso_secret']) ? 'SSO ↗' : 'Buka ↗' }}
+                            </span>
+                            <div class="module-icon-box" style="background: {{ $extApp['icon_bg'] ?? '#e6f6ec' }}; color: {{ $extApp['icon_color'] ?? '#046B26' }};">
+                                <i class="bi {{ $extApp['icon'] ?? 'bi-box-arrow-up-right' }}"></i>
+                            </div>
+                            <div class="module-title">{{ $extApp['name'] }}</div>
+                            <div class="module-desc">{{ $extApp['description'] }}</div>
+                        </a>
+                    @endforeach
                 </div>
             </div>
 

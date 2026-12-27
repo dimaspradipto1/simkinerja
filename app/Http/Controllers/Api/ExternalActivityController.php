@@ -1,0 +1,269 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Kegiatan;
+use App\Models\PeriodeAkademik;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class ExternalActivityController extends Controller
+{
+    /**
+     * Health check endpoint untuk memastikan koneksi API integrasi aktif.
+     */
+    public function health(): JsonResponse
+    {
+        $apps = collect(config('uis_integrations.apps', []))
+            ->filter(fn ($app) => !empty($app['enabled']))
+            ->keys()
+            ->values();
+
+        return response()->json([
+            'status' => 'ok',
+            'service' => 'SIM Kinerja UIS Batam Integration API',
+            'registered_apps' => $apps,
+            'timestamp' => now()->toIso8601String(),
+        ]);
+    }
+
+    /**
+     * Menerima log aktivitas kinerja harian dari sistem eksternal (MyBAAK, SIHUMAS, dll.)
+     * dan otomatis menyimpannya sebagai Induk Harian -> Sub-Kegiatan (atau kegiatan tunggal).
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $sourceApp = strtolower(trim((string) $request->input('source_app', '')));
+        $apps = config('uis_integrations.apps', []);
+
+        if ($sourceApp === '' || !isset($apps[$sourceApp]) || empty($apps[$sourceApp]['enabled'])) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Aplikasi sumber (source_app) tidak terdaftar atau nonaktif.',
+            ], 403);
+        }
+
+        $appConfig = $apps[$sourceApp];
+        $expectedKey = (string) ($appConfig['api_key'] ?? '');
+        $providedKey = (string) ($request->header('X-API-Key') ?: $request->bearerToken() ?: '');
+
+        if ($expectedKey === '' || $providedKey === '' || !hash_equals($expectedKey, $providedKey)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'API Key tidak valid atau belum dikonfigurasi.',
+            ], 401);
+        }
+
+        $validated = $request->validate([
+            'source_app' => ['required', 'string', 'max:50'],
+            'user_identifier' => ['required', 'string', 'max:150'],
+            'uraian_tugas' => ['required', 'string', 'max:1000'],
+            'external_ref' => ['nullable', 'string', 'max:120'],
+            'parent_title' => ['nullable', 'string', 'max:255'],
+            'as_standalone' => ['nullable', 'boolean'],
+            'kategori' => ['nullable', 'string', 'max:50'],
+            'tanggal' => ['nullable', 'date'],
+            'waktu_mulai' => ['nullable', 'string', 'max:8'],
+            'waktu_selesai' => ['nullable', 'string', 'max:8'],
+            'durasi_menit' => ['nullable', 'integer', 'min:0', 'max:1440'],
+            'status' => ['nullable', 'string', 'max:50'],
+            'url_external' => ['nullable', 'url', 'max:500'],
+            'hasil_kerja' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        // Cocokkan user berdasarkan email atau username
+        $identifier = trim($validated['user_identifier']);
+        $user = User::where('email', $identifier)
+            ->orWhere('username', $identifier)
+            ->first();
+
+        if (!$user) {
+            return response()->json([
+                'status' => 'error',
+                'message' => "Pengguna dengan identitas '{$identifier}' tidak ditemukan di SIM Kinerja.",
+            ], 404);
+        }
+
+        // Bersihkan teks dari tag HTML
+        $cleanUraian = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($validated['uraian_tugas']), ENT_QUOTES, 'UTF-8')));
+        if ($cleanUraian === '') {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Uraian tugas tidak boleh kosong.',
+            ], 422);
+        }
+
+        // Idempotency check jika external_ref disertakan (cegah duplikasi saat webhook retry)
+        $externalRef = !empty($validated['external_ref']) ? trim($validated['external_ref']) : null;
+        if ($externalRef !== null) {
+            $sourceKey = $sourceApp . ':' . $externalRef;
+            $existing = Kegiatan::where('user_id', $user->id)
+                ->where('source_type', $sourceKey)
+                ->first();
+
+            if ($existing) {
+                return response()->json([
+                    'status' => 'duplicate',
+                    'message' => 'Aktivitas dengan external_ref ini sudah tercatat sebelumnya.',
+                    'data' => [
+                        'id' => $existing->id,
+                        'parent_id' => $existing->parent_id,
+                    ],
+                ], 200);
+            }
+        }
+
+        $tanggal = !empty($validated['tanggal'])
+            ? Carbon::parse($validated['tanggal'])->format('Y-m-d')
+            : now()->format('Y-m-d');
+
+        $hariMap = [
+            'Monday' => 'Senin',
+            'Tuesday' => 'Selasa',
+            'Wednesday' => 'Rabu',
+            'Thursday' => 'Kamis',
+            'Friday' => 'Jumat',
+            'Saturday' => 'Sabtu',
+            'Sunday' => 'Minggu',
+        ];
+        $hari = $hariMap[Carbon::parse($tanggal)->format('l')] ?? null;
+
+        $katRaw = strtolower(trim((string) ($validated['kategori'] ?? 'Rutinitas')));
+        if (str_contains($katRaw, 'panitia')) {
+            $kategori = 'Kepanitiaan';
+        } elseif (str_contains($katRaw, 'insident')) {
+            $kategori = 'Insidentil';
+        } else {
+            $kategori = 'Rencana Kerja';
+        }
+
+        $waktuMulai = !empty($validated['waktu_mulai']) ? $this->normalizeTime($validated['waktu_mulai']) : now()->format('H:i:s');
+        $waktuSelesai = !empty($validated['waktu_selesai']) ? $this->normalizeTime($validated['waktu_selesai']) : null;
+        $durasiDetik = 0;
+
+        if (!empty($validated['durasi_menit'])) {
+            $durasiDetik = ((int) $validated['durasi_menit']) * 60;
+            if (!$waktuSelesai) {
+                $waktuSelesai = Carbon::parse($tanggal . ' ' . $waktuMulai)->addMinutes((int) $validated['durasi_menit'])->format('H:i:s');
+            }
+        } elseif ($waktuMulai && $waktuSelesai) {
+            $t1 = Carbon::parse($tanggal . ' ' . $waktuMulai);
+            $t2 = Carbon::parse($tanggal . ' ' . $waktuSelesai);
+            if ($t2->gt($t1)) {
+                $durasiDetik = $t2->diffInSeconds($t1);
+            }
+        }
+
+        $allowedStatuses = ['Belum Dimulai', 'Berjalan', 'Menunggu Validasi', 'Selesai'];
+        $status = !empty($validated['status']) && in_array($validated['status'], $allowedStatuses, true)
+            ? $validated['status']
+            : ($waktuSelesai ? 'Menunggu Validasi' : 'Belum Dimulai');
+
+        $activePeriode = PeriodeAkademik::getActive() ?: PeriodeAkademik::first();
+        $periodeId = $activePeriode ? $activePeriode->id : null;
+
+        $asStandalone = (bool) ($validated['as_standalone'] ?? false);
+        $sourceTypeValue = $externalRef !== null ? ($sourceApp . ':' . $externalRef) : $sourceApp;
+
+        $created = DB::transaction(function () use (
+            $asStandalone,
+            $sourceApp,
+            $appConfig,
+            $validated,
+            $user,
+            $periodeId,
+            $kategori,
+            $tanggal,
+            $hari,
+            $cleanUraian,
+            $waktuMulai,
+            $waktuSelesai,
+            $durasiDetik,
+            $status,
+            $sourceTypeValue
+        ) {
+            $parentId = null;
+
+            if (!$asStandalone) {
+                $parentTitle = !empty($validated['parent_title'])
+                    ? trim($validated['parent_title'])
+                    : ($appConfig['default_parent_title'] ?? ('Layanan Operasional ' . strtoupper($sourceApp)));
+
+                // Cari atau buat 1 Induk Harian per user per aplikasi per tanggal
+                $parent = Kegiatan::where('user_id', $user->id)
+                    ->whereNull('parent_id')
+                    ->where('source_type', $sourceApp . ':daily_parent')
+                    ->where('uraian_tugas', $parentTitle)
+                    ->where('estimasi_tanggal_mulai', $tanggal)
+                    ->first();
+
+                if (!$parent) {
+                    $parent = Kegiatan::create([
+                        'user_id' => $user->id,
+                        'periode_akademik_id' => $periodeId,
+                        'kategori' => $kategori,
+                        'source_type' => $sourceApp . ':daily_parent',
+                        'uraian_tugas' => $parentTitle,
+                        'hari' => $hari,
+                        'estimasi_tanggal_mulai' => $tanggal,
+                        'estimasi_tanggal_selesai' => $tanggal,
+                        'estimasi_jam_mulai' => $waktuMulai,
+                        'estimasi_jam_selesai' => $waktuSelesai ?: $waktuMulai,
+                        'status' => 'Berjalan',
+                    ]);
+                } else {
+                    $parent->touch();
+                }
+
+                $parentId = $parent->id;
+            }
+
+            return Kegiatan::create([
+                'parent_id' => $parentId,
+                'user_id' => $user->id,
+                'periode_akademik_id' => $periodeId,
+                'kategori' => $kategori,
+                'source_type' => $sourceTypeValue,
+                'uraian_tugas' => $cleanUraian,
+                'hari' => $hari,
+                'estimasi_tanggal_mulai' => $tanggal,
+                'estimasi_tanggal_selesai' => $tanggal,
+                'estimasi_jam_mulai' => $waktuMulai,
+                'estimasi_jam_selesai' => $waktuSelesai ?: $waktuMulai,
+                'tanggal_mulai' => $waktuSelesai ? $tanggal : null,
+                'waktu_mulai' => $waktuSelesai ? $waktuMulai : null,
+                'tanggal_selesai' => $waktuSelesai ? $tanggal : null,
+                'waktu_selesai' => $waktuSelesai,
+                'durasi_detik' => $durasiDetik,
+                'status' => $status,
+                'url_external' => $validated['url_external'] ?? null,
+                'hasil_kerja' => $validated['hasil_kerja'] ?? null,
+            ]);
+        });
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Aktivitas kinerja harian berhasil dicatat di SIM Kinerja.',
+            'data' => [
+                'id' => $created->id,
+                'parent_id' => $created->parent_id,
+                'source_app' => $sourceApp,
+                'tanggal' => $tanggal,
+                'status' => $created->status,
+            ],
+        ], 201);
+    }
+
+    private function normalizeTime(string $time): string
+    {
+        $t = trim($time);
+        if (preg_match('/^\d{2}:\d{2}$/', $t)) {
+            return $t . ':00';
+        }
+        return $t;
+    }
+}
