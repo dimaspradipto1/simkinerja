@@ -66,6 +66,46 @@
         background: #ebd002 !important;
         color: #03541e !important;
     }
+
+    /* Nested Sub-Kegiatan styling (solid UIS green #046B26) */
+    #rencanakerja-table tbody tr.rk-sub-row-nested td {
+        background-color: #f8fbf9 !important;
+    }
+    #rencanakerja-table tbody tr.rk-sub-row-nested:hover td {
+        background-color: #f0f7f2 !important;
+    }
+    #rencanakerja-table tbody tr.rk-sub-row-nested td:first-child {
+        box-shadow: inset 3px 0 0 #046B26;
+    }
+    #rencanakerja-table tbody tr.rk-sub-row-nested td:nth-child(4) {
+        padding-left: 28px !important;
+    }
+    #rencanakerja-table tbody tr.rk-sub-row-nested .rk-sub-arrow {
+        display: inline !important;
+    }
+    #rencanakerja-table tbody tr.rk-sub-row-nested .rk-parent-ref-badge {
+        display: none !important;
+    }
+    .rk-btn-add-sub {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: #046B26;
+        background-color: #ffffff;
+        border: 1px solid #86efac;
+        border-radius: 6px;
+        padding: 1px 8px;
+        text-decoration: none;
+        line-height: 1.4;
+        transition: all 0.15s ease;
+    }
+    .rk-btn-add-sub:hover {
+        background-color: #046B26;
+        border-color: #046B26;
+        color: #ffffff;
+    }
 </style>
 
 
@@ -731,6 +771,44 @@
                             '</tr>'
                         );
                         last = group;
+                    }
+                });
+
+                // Susun Sub-Kegiatan langsung di bawah Kegiatan Induknya jika berada pada tanggal yang sama
+                var parentRowMap = {};
+                var lastAnchorByParent = {};
+                var childRowsToNest = [];
+
+                api.rows({ page: 'current' }).every(function() {
+                    var data = this.data();
+                    var $tr = $(this.node());
+                    var grp = data.date_group || 'Kegiatan';
+                    var rowId = data.id;
+                    var parentId = data.parent_id;
+
+                    $tr.removeClass('rk-sub-row-nested');
+
+                    if (!parentId && rowId) {
+                        var key = grp + '::' + rowId;
+                        parentRowMap[key] = $tr;
+                        lastAnchorByParent[key] = $tr;
+                    } else if (parentId) {
+                        childRowsToNest.push({
+                            id: parseInt(rowId, 10) || 0,
+                            key: grp + '::' + parentId,
+                            $tr: $tr
+                        });
+                    }
+                });
+
+                // Urutkan sub-kegiatan berdasarkan ID naik agar urutan detail harian rapi dari awal ke akhir
+                childRowsToNest.sort(function(a, b) { return a.id - b.id; });
+
+                childRowsToNest.forEach(function(item) {
+                    if (parentRowMap[item.key]) {
+                        lastAnchorByParent[item.key].after(item.$tr);
+                        lastAnchorByParent[item.key] = item.$tr;
+                        item.$tr.addClass('rk-sub-row-nested');
                     }
                 });
 

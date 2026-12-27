@@ -33,7 +33,7 @@ class RencanaKerjaController extends Controller
         Kegiatan::autoStopExpiredTasks();
 
         if ($request->ajax()) {
-            $query = Kegiatan::with(['user', 'periodeAkademik', 'taggedUsers', 'milestones']);
+            $query = Kegiatan::with(['user', 'periodeAkademik', 'taggedUsers', 'milestones', 'parent', 'subKegiatans']);
 
             if ($request->filled('jabatan') && $request->jabatan !== '__own__') {
                 if ($request->jabatan === '__all__' || $request->jabatan === 'all') {
@@ -155,6 +155,9 @@ class RencanaKerjaController extends Controller
                           })
                           ->orWhereHas('taggedUsers', function ($tu) use ($keyword) {
                               $tu->where('name', 'like', "%{$keyword}%");
+                          })
+                          ->orWhereHas('parent', function ($p) use ($keyword) {
+                              $p->where('uraian_tugas', 'like', "%{$keyword}%");
                           });
                     });
                 })
@@ -260,8 +263,55 @@ class RencanaKerjaController extends Controller
                 ->addColumn('durasi_detik_raw', function ($row) {
                     return \App\Helpers\KinerjaWaktuHelper::hitungDetikRealisasi($row);
                 })
-                ->addColumn('kegiatan', function ($row) {
-                    return '<div class="fw-bold text-dark fs-6 py-0.5 text-start" style="font-size: 0.88rem !important; line-height: 1.35;">' . e($row->uraian_tugas) . '</div>';
+                ->addColumn('kegiatan', function ($row) use ($authUser) {
+                    $title = e($row->uraian_tugas);
+
+                    // Jika ini adalah Sub-Kegiatan (punya parent_id)
+                    if (!empty($row->parent_id)) {
+                        $parentTitle = $row->parent
+                            ? e(\Illuminate\Support\Str::limit(trim(strip_tags($row->parent->uraian_tugas)), 75))
+                            : 'Kegiatan Utama #' . $row->parent_id;
+
+                        $html = '<div class="rk-task-title fw-semibold text-dark text-start" style="font-size: 0.85rem; line-height: 1.35;">'
+                            . '<span class="rk-sub-arrow d-none me-1" style="color: #046B26; font-weight: 700;">↳</span>'
+                            . $title
+                            . '</div>';
+
+                        $html .= '<div class="rk-parent-ref-badge mt-1 text-start">'
+                            . '<span class="badge rounded-pill border px-2 py-0.5 text-wrap text-start" style="font-size: 0.72rem; font-weight: 500; background-color: #f0fdf4; color: #046B26; border-color: #bbf7d0;">'
+                            . '<i class="bi bi-arrow-return-right me-1"></i>Induk: ' . $parentTitle
+                            . '</span>'
+                            . '</div>';
+
+                        return $html;
+                    }
+
+                    // Jika ini adalah Kegiatan Utama (Induk)
+                    $subTotal = $row->subKegiatans ? $row->subKegiatans->count() : 0;
+                    $subDone = $row->subKegiatans
+                        ? $row->subKegiatans->whereIn('status', ['Disetujui', 'Selesai'])->count()
+                        : 0;
+                    $canAddSub = $authUser && ($row->user_id === $authUser->id || $authUser->isAdmin());
+
+                    $html = '<div class="fw-bold text-dark fs-6 py-0.5 text-start" style="font-size: 0.88rem !important; line-height: 1.35;">' . $title . '</div>';
+
+                    if ($subTotal > 0 || $canAddSub) {
+                        $html .= '<div class="d-flex flex-wrap align-items-center gap-2 mt-1">';
+                        if ($subTotal > 0) {
+                            $html .= '<span class="badge rounded-pill border px-2 py-0.5" style="font-size: 0.72rem; font-weight: 600; background-color: #f0fdf4; color: #046B26; border-color: #bbf7d0;" title="' . $subDone . ' dari ' . $subTotal . ' sub-kegiatan selesai">'
+                                . '<i class="bi bi-diagram-3 me-1"></i>' . $subDone . '/' . $subTotal . ' Sub'
+                                . '</span>';
+                        }
+                        if ($canAddSub) {
+                            $createSubUrl = route('kegiatan.create', ['parent_id' => $row->id]);
+                            $html .= '<a href="' . e($createSubUrl) . '" class="rk-btn-add-sub" title="Tambah detail / sub-kegiatan di bawah kegiatan ini">'
+                                . '<i class="bi bi-plus-lg"></i> Tambah Detail'
+                                . '</a>';
+                        }
+                        $html .= '</div>';
+                    }
+
+                    return $html;
                 })
                 ->addColumn('jenis', function ($row) {
                     $kat = strtolower($row->kategori ?? 'rutin');
