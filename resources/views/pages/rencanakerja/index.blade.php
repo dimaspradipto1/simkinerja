@@ -382,26 +382,14 @@
                         <div class="filter-status-modern" title="Filter checklist berdasarkan kategori">
                             <i class="bi bi-tag-fill text-warning" style="font-size: 0.85rem;"></i>
                             <span class="small fw-semibold text-secondary text-nowrap d-none d-xxl-inline" style="font-size: 0.78rem;">Kategori:</span>
-                            <select id="filter-kategori" class="form-select form-select-sm border-0 bg-transparent fw-semibold text-dark p-0 pe-3 shadow-none">
+                            <select id="filter-kategori" class="form-select form-select-sm border-0 bg-transparent fw-semibold text-dark p-0 pe-4 shadow-none">
                                 <option value="">Semua Kategori</option>
                                 <option value="Rencana Kerja">Rutinitas</option>
                                 <option value="Insidentil">Insidentil</option>
                                 <option value="Kepanitiaan">Kepanitiaan</option>
                             </select>
                         </div>
-                        <div class="filter-status-modern" title="Filter checklist berdasarkan status">
-                            <i class="bi bi-funnel-fill text-success" style="font-size: 0.85rem;"></i>
-                            <span class="small fw-semibold text-secondary text-nowrap d-none d-xxl-inline" style="font-size: 0.78rem;">Status:</span>
-                            <select id="filter-status" class="form-select form-select-sm border-0 bg-transparent fw-semibold text-dark p-0 pe-3 shadow-none">
-                                <option value="">Semua Status</option>
-                                <option value="has_sub">Proyek / Sub-Kegiatan</option>
-                                <option value="Disetujui">Disetujui / Selesai</option>
-                                <option value="Menunggu Validasi">Menunggu Validasi</option>
-                                <option value="Perlu Revisi">Perlu Revisi</option>
-                                <option value="Proses">Proses / Berjalan</option>
-                                <option value="Belum Dimulai">Belum Dimulai</option>
-                            </select>
-                        </div>
+                        <input type="hidden" id="filter-status" value="">
                         <button type="button" id="btn-voice-rencanakerja" class="btn btn-header-action btn-voice-modern" title="Dengarkan / Perintah Suara">
                             <i class="bi bi-volume-up-fill me-1.5"></i>
                             <span>Suara</span>
