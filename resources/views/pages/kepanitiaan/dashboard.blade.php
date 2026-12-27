@@ -6,12 +6,12 @@
 @endphp
 <section class="section">
     <!-- Quick Scan Absensi Barcode (Wajib untuk Semua Personel SK) -->
-    <div class="card shadow-sm border-0 mb-3" style="background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%); border: 1px solid #bbf7d0 !important; border-radius: 10px;">
+    <div class="card shadow-sm border-0 mb-3 bg-white" style="border-left: 4px solid #046B26 !important; border-radius: 10px;">
         <div class="card-body py-2 px-3">
             <div class="row align-items-center g-2">
                 <div class="col-md-8">
                     <div class="d-flex align-items-center gap-3">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fs-5 shadow-sm" style="width: 38px; height: 38px; min-width: 38px; background: linear-gradient(135deg, #046B26 0%, #16a34a 100%);">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fs-5 shadow-sm" style="width: 38px; height: 38px; min-width: 38px; background-color: #046B26;">
                             <i class="bi bi-qr-code-scan"></i>
                         </div>
                         <div>

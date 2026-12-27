@@ -26,7 +26,7 @@
             min-height: 100vh;
             margin: 0;
             font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-            background: radial-gradient(circle at 12% 18%, #dcefe4 0%, #edf4f9 45%, #dbe8f3 100%);
+            background: #f1f5f9;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -46,12 +46,12 @@
             background:
                 repeating-linear-gradient(
                     -45deg,
-                    rgba(255, 255, 255, 0.045) 0px,
-                    rgba(255, 255, 255, 0.045) 14px,
+                    rgba(255, 255, 255, 0.055) 0px,
+                    rgba(255, 255, 255, 0.055) 14px,
                     transparent 14px,
                     transparent 28px
                 ),
-                linear-gradient(135deg, #0b3b1e 0%, #046B26 58%, #15432D 100%);
+                #046B26;
             color: #ffffff;
             padding: 20px 28px;
             display: flex;
