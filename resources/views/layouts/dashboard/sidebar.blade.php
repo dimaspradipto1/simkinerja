@@ -54,11 +54,24 @@
                                 @endif
                                 <i class="bi bi-chevron-down dropdown-chevron"></i>
                             </a>
-                            <ul class="dropdown-menu" aria-labelledby="kelolaPresensiDropdown">
-                                <li><a class="dropdown-item {{ request()->routeIs('pengaturan-absensi.create') ? 'active' : '' }}" href="{{ route('pengaturan-absensi.create') }}"><span>Buat Sesi Absensi</span></a></li>
-                                <li><a class="dropdown-item {{ request()->routeIs('pengaturan-absensi.active') ? 'active' : '' }}" href="{{ route('pengaturan-absensi.active') }}"><span>Sesi Absensi Aktif</span></a></li>
-                                <li><a class="dropdown-item {{ request()->routeIs('pengaturan-absensi.index') ? 'active' : '' }}" href="{{ route('pengaturan-absensi.index') }}"><span>Status Sesi Absensi</span></a></li>
-                                <li><a class="dropdown-item {{ request()->routeIs('rekapitulasi-absensi.*') ? 'active' : '' }}" href="{{ route('rekapitulasi-absensi.index') }}"><span>Rekapitulasi Absensi</span></a></li>
+                            <ul class="dropdown-menu py-2" aria-labelledby="kelolaPresensiDropdown" style="min-width: 225px;">
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center justify-content-between gap-2 {{ request()->routeIs('pengaturan-absensi.*') ? 'active' : '' }}" href="{{ route('pengaturan-absensi.index') }}">
+                                        <span class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-qr-code-scan" style="color: #046B26; font-size: 0.9rem;"></i>
+                                            <span>Kelola Sesi Absensi</span>
+                                        </span>
+                                        @if($activeSessions->count() > 0)
+                                            <span class="badge rounded-pill" style="background-color: #e6f4ea; color: #046B26; font-size: 10px;">{{ $activeSessions->count() }} Aktif</span>
+                                        @endif
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2 {{ request()->routeIs('rekapitulasi-absensi.*') ? 'active' : '' }}" href="{{ route('rekapitulasi-absensi.index') }}">
+                                        <i class="bi bi-clipboard-data" style="color: #046B26; font-size: 0.9rem;"></i>
+                                        <span>Rekapitulasi Absensi</span>
+                                    </a>
+                                </li>
                             </ul>
                         </li>
 
@@ -455,51 +468,64 @@
                             
                             <span>Kelola Kepanitiaan</span>
                              <i class="bi bi-chevron-down dropdown-chevron"></i></a>
-                        <ul class="dropdown-menu" aria-labelledby="kelolaPresensiDropdown">
+                        <ul class="dropdown-menu py-2" aria-labelledby="kelolaPresensiDropdown" style="min-width: 245px;">
+                            <li class="px-3 pt-1 pb-1 text-uppercase fw-bold" style="font-size: 0.66rem; letter-spacing: 0.06em; color: #64748b;">
+                                Manajemen Kepanitiaan
+                            </li>
                             <li>
-                                <a class="dropdown-item {{ request()->routeIs('dashboard.kepanitiaan') ? 'active' : '' }}" href="{{ route('dashboard.kepanitiaan') }}">
+                                <a class="dropdown-item d-flex align-items-center gap-2 {{ request()->routeIs('dashboard.kepanitiaan') ? 'active' : '' }}" href="{{ route('dashboard.kepanitiaan') }}">
+                                    <i class="bi bi-speedometer2" style="color: #046B26; font-size: 0.9rem;"></i>
                                     <span>Dashboard Kepanitiaan</span>
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item {{ request()->routeIs('kepanitiaan.workspace.*') ? 'active' : '' }}" href="{{ route('kepanitiaan.workspace.index') }}">
+                                <a class="dropdown-item d-flex align-items-center gap-2 {{ request()->routeIs('kepanitiaan.workspace.*') ? 'active' : '' }}" href="{{ route('kepanitiaan.workspace.index') }}">
+                                    <i class="bi bi-diagram-3" style="color: #046B26; font-size: 0.9rem;"></i>
                                     <span>Daftar Kepanitiaan</span>
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item {{ request()->routeIs('sk-kepanitiaan.*') ? 'active' : '' }}" href="{{ route('sk-kepanitiaan.index') }}">
-                                    <span>Upload SK Kepanitiaan</span>
+                                <a class="dropdown-item d-flex align-items-center gap-2 {{ request()->routeIs('sk-kepanitiaan.*') ? 'active' : '' }}" href="{{ route('sk-kepanitiaan.index') }}">
+                                    <i class="bi bi-file-earmark-text" style="color: #046B26; font-size: 0.9rem;"></i>
+                                    <span>SK Kepanitiaan</span>
                                 </a>
                             </li>
-                            <li><hr class="dropdown-divider my-1"></li>
+
+                            <li><hr class="dropdown-divider my-1.5"></li>
+                            <li class="px-3 pt-1 pb-1 text-uppercase fw-bold" style="font-size: 0.66rem; letter-spacing: 0.06em; color: #64748b;">
+                                Absensi QR
+                            </li>
                             <li>
-                                <a class="dropdown-item {{ request()->routeIs('pengaturan-absensi.create') ? 'active' : '' }}" href="{{ route('pengaturan-absensi.create') }}">
-                                    <span>Buat Sesi Absensi</span>
+                                <a class="dropdown-item d-flex align-items-center justify-content-between gap-2 {{ request()->routeIs('pengaturan-absensi.*') ? 'active' : '' }}" href="{{ route('pengaturan-absensi.index') }}">
+                                    <span class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-qr-code-scan" style="color: #046B26; font-size: 0.9rem;"></i>
+                                        <span>Kelola Sesi Absensi</span>
+                                    </span>
+                                    @if($activeSessions->count() > 0)
+                                        <span class="badge rounded-pill" style="background-color: #e6f4ea; color: #046B26; font-size: 10px;">{{ $activeSessions->count() }} Aktif</span>
+                                    @endif
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item {{ request()->routeIs('pengaturan-absensi.active') ? 'active' : '' }}" href="{{ route('pengaturan-absensi.active') }}">
-                                    <span>Sesi Absensi Aktif</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item {{ request()->routeIs('pengaturan-absensi.index') ? 'active' : '' }}" href="{{ route('pengaturan-absensi.index') }}">
-                                    <span>Status Sesi Absensi</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item {{ request()->routeIs('rekapitulasi-absensi.*') ? 'active' : '' }}" href="{{ route('rekapitulasi-absensi.index') }}">
+                                <a class="dropdown-item d-flex align-items-center gap-2 {{ request()->routeIs('rekapitulasi-absensi.*') ? 'active' : '' }}" href="{{ route('rekapitulasi-absensi.index') }}">
+                                    <i class="bi bi-clipboard-data" style="color: #046B26; font-size: 0.9rem;"></i>
                                     <span>Rekapitulasi Absensi</span>
                                 </a>
                             </li>
-                            <li><hr class="dropdown-divider my-1"></li>
+
+                            <li><hr class="dropdown-divider my-1.5"></li>
+                            <li class="px-3 pt-1 pb-1 text-uppercase fw-bold" style="font-size: 0.66rem; letter-spacing: 0.06em; color: #64748b;">
+                                Pelaporan (LPJ)
+                            </li>
                             <li>
-                                <a class="dropdown-item {{ request()->routeIs('lpj.index') ? 'active' : '' }}" href="{{ route('lpj.index') }}">
-                                    <span>Pengumpulan &amp; Daftar LPJ</span>
+                                <a class="dropdown-item d-flex align-items-center gap-2 {{ request()->routeIs('lpj.index') ? 'active' : '' }}" href="{{ route('lpj.index') }}">
+                                    <i class="bi bi-journal-check" style="color: #046B26; font-size: 0.9rem;"></i>
+                                    <span>Daftar &amp; Evaluasi LPJ</span>
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item {{ request()->routeIs('lpj.template*') ? 'active' : '' }}" href="{{ route('lpj.template') }}">
+                                <a class="dropdown-item d-flex align-items-center gap-2 {{ request()->routeIs('lpj.template*') ? 'active' : '' }}" href="{{ route('lpj.template') }}">
+                                    <i class="bi bi-file-earmark-arrow-down" style="color: #046B26; font-size: 0.9rem;"></i>
                                     <span>Template LPJ</span>
                                 </a>
                             </li>
