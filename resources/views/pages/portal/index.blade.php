@@ -383,21 +383,21 @@
 
                     @php
                         $externalUisApps = \App\Models\ExternalApp::getActiveApps();
+                        $portalUser = auth()->user();
                     @endphp
                     @foreach($externalUisApps as $extApp)
-                        <a href="{{ route('sso.launch', $extApp['code']) }}"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="module-card text-decoration-none">
-                            <span class="module-badge" style="background-color: #f1f5f9; color: #334155;">
-                                {{ !empty($extApp['sso_secret']) ? 'SSO ↗' : 'Buka ↗' }}
+                        <button type="button"
+                                class="module-card"
+                                data-module="ext-{{ $extApp['code'] }}">
+                            <span class="module-badge">
+                                {{ !empty($extApp['sso_secret']) ? 'SSO' : 'Aktif' }}
                             </span>
                             <div class="module-icon-box" style="background: {{ $extApp['icon_bg'] ?? '#e6f6ec' }}; color: {{ $extApp['icon_color'] ?? '#046B26' }};">
                                 <i class="bi {{ $extApp['icon'] ?? 'bi-box-arrow-up-right' }}"></i>
                             </div>
                             <div class="module-title">{{ $extApp['name'] }}</div>
                             <div class="module-desc">{{ $extApp['description'] }}</div>
-                        </a>
+                        </button>
                     @endforeach
                 </div>
             </div>
@@ -405,7 +405,7 @@
             <!-- Sisi Kanan: Panel Konten Sesuai Modul Terpilih -->
             <div class="portal-right">
                 <!-- Panel 1: Daftar Role SIM Kinerja -->
-                <div id="panelSimkinerja" class="{{ $defaultModule === 'simkinerja' ? '' : 'd-none' }}">
+                <div id="panelSimkinerja" class="portal-role-panel {{ $defaultModule === 'simkinerja' ? '' : 'd-none' }}" data-panel="simkinerja">
                     <div class="section-heading">Daftar Role</div>
                     <div class="section-sub">SIM Kinerja (Manajemen Kinerja Pegawai)</div>
 
@@ -423,7 +423,7 @@
                 </div>
 
                 <!-- Panel 2: Daftar Role Modul Kepanitiaan -->
-                <div id="panelKepanitiaan" class="{{ $defaultModule === 'kepanitiaan' ? '' : 'd-none' }}">
+                <div id="panelKepanitiaan" class="portal-role-panel {{ $defaultModule === 'kepanitiaan' ? '' : 'd-none' }}" data-panel="kepanitiaan">
                     <div class="section-heading">Daftar Role</div>
                     <div class="section-sub">Modul Kepanitiaan (SK, Absensi Barcode &amp; LPJ)</div>
 
@@ -439,6 +439,32 @@
                         @endforeach
                     </div>
                 </div>
+
+                <!-- Panel 3+: Daftar Role Modul Eksternal (MyBAAK, SIHUMAS, dll.) -->
+                @foreach($externalUisApps as $extApp)
+                    <div class="portal-role-panel d-none" data-panel="ext-{{ $extApp['code'] }}">
+                        <div class="section-heading">Daftar Role</div>
+                        <div class="section-sub">{{ $extApp['name'] }} ({{ $extApp['description'] }})</div>
+
+                        <div class="role-list">
+                            <a href="{{ route('sso.launch', $extApp['code']) }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="role-item-card">
+                                <div>
+                                    <div class="role-item-title">
+                                        {{ $portalUser?->jabatan ?: ucfirst((string) ($portalUser?->role ?? 'Pengguna')) }}
+                                    </div>
+                                    <div class="role-item-sub">
+                                        {{ $portalUser?->unit ?: 'Universitas Ibnu Sina Batam' }}
+                                        &bull; {{ !empty($extApp['sso_secret']) ? 'Masuk Otomatis (SSO)' : 'Buka Aplikasi' }}
+                                    </div>
+                                </div>
+                                <i class="bi bi-box-arrow-up-right role-item-chevron"></i>
+                            </a>
+                        </div>
+                    </div>
+                @endforeach
             </div>
         </div>
     </div>
@@ -446,8 +472,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const cards = document.querySelectorAll('.module-card:not(.is-disabled)');
-            const panelKinerja = document.getElementById('panelSimkinerja');
-            const panelKepanitiaan = document.getElementById('panelKepanitiaan');
+            const panels = document.querySelectorAll('.portal-role-panel');
 
             cards.forEach(function (card) {
                 card.addEventListener('click', function () {
@@ -455,13 +480,9 @@
                     cards.forEach(c => c.classList.remove('is-active'));
                     card.classList.add('is-active');
 
-                    if (mod === 'kepanitiaan') {
-                        panelKinerja.classList.add('d-none');
-                        panelKepanitiaan.classList.remove('d-none');
-                    } else {
-                        panelKepanitiaan.classList.add('d-none');
-                        panelKinerja.classList.remove('d-none');
-                    }
+                    panels.forEach(function (panel) {
+                        panel.classList.toggle('d-none', panel.getAttribute('data-panel') !== mod);
+                    });
                 });
             });
         });
