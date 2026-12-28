@@ -187,7 +187,8 @@ class DashboardController extends Controller
         // -------------------------------------------------------------
         $searchKegiatan = $request->query('search_kegiatan', $request->query('search_utama', $request->query('search_kepanitiaan', $request->query('search_insidentil'))));
         $filterKategori = $request->query('filter_kategori', 'all');
-        $filterStatus = $request->query('filter_status', 'all');
+        // Default dashboard: hanya tampilkan kegiatan yang belum divalidasi/disetujui oleh pimpinan
+        $filterStatus = $request->query('filter_status', 'belum_divalidasi');
 
         $applySearch = function ($query) use ($searchKegiatan) {
             if (!empty($searchKegiatan)) {
@@ -203,7 +204,12 @@ class DashboardController extends Controller
 
         $applyStatusFilter = function ($query) use ($filterStatus) {
             if (!empty($filterStatus) && $filterStatus !== 'all') {
-                if ($filterStatus === 'Proses') {
+                if ($filterStatus === 'belum_divalidasi') {
+                    $query->where(function ($q) {
+                        $q->whereNull('status')
+                          ->orWhereNotIn('status', ['Disetujui', 'Selesai']);
+                    });
+                } elseif ($filterStatus === 'Proses') {
                     $query->whereIn('status', ['Proses', 'Berjalan', 'Di-pause']);
                 } elseif ($filterStatus === 'Selesai' || $filterStatus === 'Disetujui') {
                     $query->whereIn('status', ['Disetujui', 'Selesai']);

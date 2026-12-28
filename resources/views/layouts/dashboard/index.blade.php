@@ -708,12 +708,17 @@
                             </select>
 
                             <!-- Dropdown Filter Status -->
-                            <select name="filter_status" class="form-select form-select-sm" style="width: 135px; flex-shrink: 0;" onchange="this.form.submit()">
-                                <option value="all" {{ request('filter_status') == 'all' || !request('filter_status') ? 'selected' : '' }}>Semua Status</option>
-                                <option value="Belum Dimulai" {{ request('filter_status') == 'Belum Dimulai' ? 'selected' : '' }}>Belum Dimulai</option>
-                                <option value="Proses" {{ request('filter_status') == 'Proses' ? 'selected' : '' }}>Sedang Berjalan</option>
-                                <option value="Menunggu Validasi" {{ request('filter_status') == 'Menunggu Validasi' ? 'selected' : '' }}>Menunggu Validasi</option>
-                                <option value="Selesai" {{ request('filter_status') == 'Selesai' ? 'selected' : '' }}>Selesai</option>
+                            @php
+                                $activeDashStatus = request('filter_status', 'belum_divalidasi');
+                            @endphp
+                            <select name="filter_status" class="form-select form-select-sm" style="width: 155px; flex-shrink: 0;" onchange="this.form.submit()">
+                                <option value="belum_divalidasi" {{ $activeDashStatus === 'belum_divalidasi' ? 'selected' : '' }}>Belum Divalidasi</option>
+                                <option value="Menunggu Validasi" {{ $activeDashStatus === 'Menunggu Validasi' ? 'selected' : '' }}>Menunggu Validasi</option>
+                                <option value="Perlu Revisi" {{ $activeDashStatus === 'Perlu Revisi' ? 'selected' : '' }}>Perlu Revisi</option>
+                                <option value="Belum Dimulai" {{ $activeDashStatus === 'Belum Dimulai' ? 'selected' : '' }}>Belum Dimulai</option>
+                                <option value="Proses" {{ $activeDashStatus === 'Proses' ? 'selected' : '' }}>Sedang Berjalan</option>
+                                <option value="Disetujui" {{ in_array($activeDashStatus, ['Disetujui', 'Selesai'], true) ? 'selected' : '' }}>Disetujui / Selesai</option>
+                                <option value="all" {{ $activeDashStatus === 'all' ? 'selected' : '' }}>Semua Status</option>
                             </select>
 
                             <!-- Search Input -->
@@ -722,7 +727,7 @@
                                 <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
                             </div>
 
-                            @if((request('filter_kategori') && request('filter_kategori') != 'all') || (request('filter_status') && request('filter_status') != 'all') || request('search_kegiatan'))
+                            @if((request('filter_kategori') && request('filter_kategori') != 'all') || (request('filter_status') && request('filter_status') != 'belum_divalidasi') || request('search_kegiatan'))
                                 <a href="{{ route('dashboard') }}" class="btn btn-sm btn-light border text-secondary flex-shrink-0" title="Reset Filter">
                                     <i class="bi bi-arrow-counterclockwise"></i>
                                 </a>
