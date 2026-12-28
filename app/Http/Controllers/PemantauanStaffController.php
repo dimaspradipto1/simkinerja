@@ -283,6 +283,7 @@ class PemantauanStaffController extends Controller
             }
 
             $jamKerjaBulan = round($detikBulan / 3600, 1);
+            $jamKerjaBulanLabel = $this->formatJamMenit($detikBulan);
 
             // Akumulasi Tahunan
             $totalTahunan = $userTasksAnnual->count();
@@ -324,6 +325,8 @@ class PemantauanStaffController extends Controller
                 'avatar_color' => $this->getAvatarColor($pegawai->id),
                 'jum_kegiatan_bulan' => $jumKegiatanBulan,
                 'jam_kerja_bulan' => $jamKerjaBulan,
+                'jam_kerja_bulan_label' => $jamKerjaBulanLabel,
+                'detik_bulan' => $detikBulan,
                 'selesai_bulan' => $selesaiBulan,
                 'pending_bulan' => $pendingBulan,
                 'proses_bulan' => $prosesBulan,
@@ -358,6 +361,7 @@ class PemantauanStaffController extends Controller
         $totalStaff = count($pegawaiList);
         $totalJamKerjaBulanIniSemua = round($totalDetikBulanIniSemua / 3600, 1);
         $avgJamKerja = $totalStaff > 0 ? round($totalJamKerjaBulanIniSemua / $totalStaff, 1) : 0;
+        $avgDetik = $totalStaff > 0 ? (int) round($totalDetikBulanIniSemua / $totalStaff) : 0;
         $aktifPercentage = $totalStaff > 0 ? round(($totalAktifBulanIni / $totalStaff) * 100) : 0;
 
         $kpi = [
@@ -366,7 +370,9 @@ class PemantauanStaffController extends Controller
             'aktif_percentage' => $aktifPercentage,
             'total_kegiatan_bulan' => $totalKegiatanBulanIniSemua,
             'total_jam_kerja_bulan' => $totalJamKerjaBulanIniSemua,
+            'total_jam_kerja_label' => $this->formatJamMenit($totalDetikBulanIniSemua),
             'avg_jam_kerja' => $avgJamKerja,
+            'avg_jam_kerja_label' => $this->formatJamMenit($avgDetik),
         ];
 
         // Navigasi Prev & Next Month
@@ -1228,6 +1234,7 @@ class PemantauanStaffController extends Controller
                 }
             }
             $jamKerjaBulan = round($detikBulan / 3600, 1);
+            $jamKerjaBulanLabel = $this->formatJamMenit($detikBulan);
 
             $totalTahunan = $userTasksAnnual->count();
             $rutinTahunan = $userTasksAnnual->whereIn('kategori', ['Rencana Kerja', 'Rutinitas'])->count();
@@ -1242,7 +1249,7 @@ class PemantauanStaffController extends Controller
             $sheet->setCellValue('C' . $row, $pegawai->unit ?: 'Universitas');
             $sheet->setCellValue('D' . $row, $pegawai->supervisor_name ?: '-');
             $sheet->setCellValue('E' . $row, $userTasksMonth->count());
-            $sheet->setCellValue('F' . $row, $jamKerjaBulan);
+            $sheet->setCellValue('F' . $row, $this->formatJamMenit($detikBulan));
             $sheet->setCellValue('G' . $row, $totalTahunan);
             $sheet->setCellValue('H' . $row, $rutinTahunan);
             $sheet->setCellValue('I' . $row, $kepanitiaanTahunan);
@@ -1383,6 +1390,7 @@ class PemantauanStaffController extends Controller
                 }
             }
             $jamKerjaBulan = round($detikBulan / 3600, 1);
+            $jamKerjaBulanLabel = $this->formatJamMenit($detikBulan);
 
             $totalTahunan = $userTasksAnnual->count();
             $rutinTahunan = $userTasksAnnual->whereIn('kategori', ['Rencana Kerja', 'Rutinitas'])->count();
@@ -1394,6 +1402,7 @@ class PemantauanStaffController extends Controller
                 'otk_no' => $pegawai->otk_sort_order !== null ? ($pegawai->otk_sort_order + 1) : '-',
                 'jum_kegiatan_bulan' => $userTasksMonth->count(),
                 'jam_kerja_bulan' => $jamKerjaBulan,
+                'jam_kerja_bulan_label' => $this->formatJamMenit($detikBulan),
                 'total_tahunan' => $totalTahunan,
                 'rutin_tahunan' => $rutinTahunan,
                 'kepanitiaan_tahunan' => $kepanitiaanTahunan,
@@ -1410,6 +1419,33 @@ class PemantauanStaffController extends Controller
         ))->setPaper('a4', 'landscape');
 
         return $pdf->download('Pemantauan_Staff_OTK_' . str_replace(' ', '_', $namaBulanIndonesia) . '_' . $tahun . '.pdf');
+    }
+
+    /**
+     * Format durasi detik ke satuan jam dan menit yang mudah dibaca pimpinan (mis. "30 jam 30 menit", "45 menit", "0 jam").
+     */
+    protected function formatJamMenit(int $detik): string
+    {
+        if ($detik <= 0) {
+            return '0 jam';
+        }
+
+        $totalMenit = (int) round($detik / 60);
+        if ($totalMenit <= 0) {
+            return '< 1 menit';
+        }
+
+        $jam = intdiv($totalMenit, 60);
+        $menit = $totalMenit % 60;
+
+        if ($jam > 0 && $menit > 0) {
+            return "{$jam} jam {$menit} menit";
+        }
+        if ($jam > 0) {
+            return "{$jam} jam";
+        }
+
+        return "{$menit} menit";
     }
 
     /**

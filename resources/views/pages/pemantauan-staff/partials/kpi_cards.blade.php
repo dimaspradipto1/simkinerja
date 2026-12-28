@@ -77,11 +77,10 @@
                         Akumulasi Jam Kerja
                     </div>
                     <div class="d-flex align-items-baseline gap-1.5 mt-0.5">
-                        <span class="fs-4 fw-bold text-dark" style="line-height: 1.2;">{{ number_format($kpi['total_jam_kerja_bulan'], 1, ',', '.') }}</span>
-                        <span class="small fw-semibold text-muted">Jam</span>
+                        <span class="fs-5 fw-bold text-dark" style="line-height: 1.2;">{{ $kpi['total_jam_kerja_label'] ?? (number_format($kpi['total_jam_kerja_bulan'], 1, ',', '.') . ' jam') }}</span>
                     </div>
                     <div class="text-muted small mt-0.5" style="font-size: 0.70rem;">
-                        Rata-rata: <strong class="text-dark">{{ number_format($kpi['avg_jam_kerja'], 1, ',', '.') }} jam</strong>/staf
+                        Rata-rata: <strong class="text-dark">{{ $kpi['avg_jam_kerja_label'] ?? (number_format($kpi['avg_jam_kerja'], 1, ',', '.') . ' jam') }}</strong>/staf
                     </div>
                 </div>
             </div>

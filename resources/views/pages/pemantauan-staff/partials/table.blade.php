@@ -41,7 +41,7 @@
                 <!-- Row 2: Sub-Header Kolom (Palet Harmonis UIS: Cream Gold & Botanical Mist) -->
                 <tr class="text-center align-middle" style="font-size: 0.76rem;">
                     <th class="py-2 fw-semibold" style="min-width: 105px; background-color: #FEF9C3 !important; color: #034418 !important; border: 1px solid #fde047;">Jum. Kegiatan</th>
-                    <th class="py-2 fw-semibold" style="min-width: 110px; background-color: #FEF9C3 !important; color: #034418 !important; border: 1px solid #fde047;">Jum. Jam Kerja</th>
+                    <th class="py-2 fw-semibold" style="min-width: 145px; background-color: #FEF9C3 !important; color: #034418 !important; border: 1px solid #fde047;">Jum. Jam Kerja</th>
                     <th class="py-2 fw-semibold" style="min-width: 75px; background-color: #E8F5EC !important; color: #046B26 !important; border: 1px solid #c6e6d0;">Total</th>
                     <th class="py-2 fw-semibold" style="min-width: 85px; background-color: #E8F5EC !important; color: #046B26 !important; border: 1px solid #c6e6d0;">Rutinitas</th>
                     <th class="py-2 fw-semibold" style="min-width: 95px; background-color: #E8F5EC !important; color: #046B26 !important; border: 1px solid #c6e6d0;">Kepanitiaan</th>
@@ -156,14 +156,14 @@
                             @endif
                         </td>
 
-                        <!-- Bulan Ini: Jum Jam Kerja (Poin B: Hanya status Disetujui / Selesai) -->
+                        <!-- Bulan Ini: Jum Jam Kerja (Poin B: Hanya status Disetujui / Selesai, satuan jam & menit) -->
                         <td class="text-center">
-                            @if($row['jam_kerja_bulan'] > 0)
-                                <span class="badge bg-light text-dark border px-2.5 py-1.5 fw-bold" style="font-size: 0.82rem;" title="Total jam kerja resmi dari kegiatan yang telah disetujui">
-                                    <i class="bi bi-clock me-1" style="color: #046B26;"></i>{{ number_format($row['jam_kerja_bulan'], 1, ',', '.') }}
+                            @if(($row['detik_bulan'] ?? 0) > 0 || $row['jam_kerja_bulan'] > 0)
+                                <span class="badge bg-light text-dark border px-2.5 py-1.5 fw-bold text-nowrap" style="font-size: 0.80rem;" title="Total jam kerja resmi dari kegiatan yang telah disetujui ({{ number_format($row['jam_kerja_bulan'], 1, ',', '.') }} jam)">
+                                    <i class="bi bi-clock me-1" style="color: #046B26;"></i>{{ $row['jam_kerja_bulan_label'] ?? (number_format($row['jam_kerja_bulan'], 1, ',', '.') . ' jam') }}
                                 </span>
                             @else
-                                <span class="text-muted small">0</span>
+                                <span class="text-muted small">0 jam</span>
                             @endif
                             @if(($row['pending_bulan'] ?? 0) > 0)
                                 <div class="mt-1" style="font-size: 0.68rem; color: #b45309; font-weight: 600;" title="Belum masuk jam kerja resmi sebelum divalidasi atasan">

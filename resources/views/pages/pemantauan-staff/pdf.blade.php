@@ -122,7 +122,7 @@
                     </td>
                     <td>{{ $pegawai->unit ?: 'Universitas' }}</td>
                     <td class="text-center fw-bold">{{ $row['jum_kegiatan_bulan'] }}</td>
-                    <td class="text-center">{{ number_format($row['jam_kerja_bulan'], 1, ',', '.') }} Jam</td>
+                    <td class="text-center">{{ $row['jam_kerja_bulan_label'] ?? (number_format($row['jam_kerja_bulan'], 1, ',', '.') . ' jam') }}</td>
                     <td class="text-center fw-bold">{{ $row['total_tahunan'] }}</td>
                     <td class="text-center">{{ $row['rutin_tahunan'] }}</td>
                     <td class="text-center">{{ $row['kepanitiaan_tahunan'] }}</td>
