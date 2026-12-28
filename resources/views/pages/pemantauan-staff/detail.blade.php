@@ -199,7 +199,7 @@
                                     <div class="text-muted small group-summary-badge" style="font-size: 0.82rem;" 
                                          data-group-date="{{ $firstItem['date_group_label'] }}" 
                                          data-count="{{ count($groupItems) }}" 
-                                         data-base-seconds="{{ $groupTotalSec }}" 
+                                         data-base-seconds="{{ $groupTotalSeconds }}" 
                                          data-timestamp="{{ time() }}">
                                         {{ $groupSummaryText }}
                                     </div>
@@ -342,17 +342,17 @@
                                     @php
                                         $katLower = strtolower($t['kategori']);
                                     @endphp
-                                    @if(str_contains($katLower, 'rutin') || str_contains($katLower, 'rencana'))
+                                    @if(str_contains($katLower, 'panitia'))
                                         <span class="badge bg-light text-dark border px-2 py-1 small fw-normal">
-                                            <i class="bi bi-circle-fill text-success me-1" style="font-size: 6px; vertical-align: middle;"></i>Rutinitas
+                                            <i class="bi bi-circle-fill text-primary me-1" style="font-size: 6px; vertical-align: middle;"></i>Kepanitiaan
                                         </span>
-                                    @elseif(str_contains($katLower, 'panitia'))
+                                    @elseif(str_contains($katLower, 'insident'))
                                         <span class="badge bg-light text-dark border px-2 py-1 small fw-normal">
-                                            <i class="bi bi-circle-fill text-info me-1" style="font-size: 6px; vertical-align: middle;"></i>Panitia
+                                            <i class="bi bi-circle-fill text-warning me-1" style="font-size: 6px; vertical-align: middle;"></i>Insidentil
                                         </span>
                                     @else
                                         <span class="badge bg-light text-dark border px-2 py-1 small fw-normal">
-                                            <i class="bi bi-circle-fill text-warning me-1" style="font-size: 6px; vertical-align: middle;"></i>Insidental
+                                            <i class="bi bi-circle-fill text-success me-1" style="font-size: 6px; vertical-align: middle;"></i>Rutinitas
                                         </span>
                                     @endif
                                 </td>

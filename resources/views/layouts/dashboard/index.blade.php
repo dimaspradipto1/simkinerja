@@ -791,8 +791,12 @@
                                         </div>
                                     </td>
                                     <td class="pe-3 text-center">
-                                        @if($task->status == 'Selesai' || $task->status == 'Disetujui' || $task->status == 'Menunggu Validasi' || $task->status == 'Menunggu')
-                                            <span class="badge bg-success px-3 py-2 fw-semibold text-nowrap"><i class="bi bi-check-circle-fill me-1"></i>Selesai</span>
+                                        @if($task->status == 'Selesai' || $task->status == 'Disetujui')
+                                            <span class="badge px-3 py-2 fw-semibold text-nowrap" style="background-color: #046B26; color: #ffffff;"><i class="bi bi-check-circle-fill me-1"></i>Disetujui</span>
+                                        @elseif($task->status == 'Menunggu Validasi' || $task->status == 'Menunggu')
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2.5 py-2 fw-semibold text-nowrap"><i class="bi bi-clock-history me-1"></i>Menunggu Validasi</span>
+                                        @elseif($task->status == 'Perlu Revisi')
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-2 fw-semibold text-nowrap"><i class="bi bi-exclamation-circle-fill me-1"></i>Perlu Revisi</span>
                                         @elseif($task->status == 'Proses' || $task->status == 'Berjalan')
                                             <button type="button" class="btn btn-sm btn-danger px-3 py-1 fw-bold shadow-sm btn-action-dash text-nowrap" data-type="{{ $task->module_type }}" data-action="stop" data-id="{{ $task->id }}">
                                                 <i class="bi bi-stop-fill me-1"></i>Selesaikan
