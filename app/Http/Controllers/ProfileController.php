@@ -31,6 +31,7 @@ class ProfileController extends Controller
 
         $rules = [
             'name' => ['required', 'string', 'max:255'],
+            'username' => ['required', 'string', 'min:3', 'max:60', 'regex:/^[a-zA-Z0-9._-]+$/', Rule::unique('users', 'username')->ignore($user->id)],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'foto' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:2048'],
             'hapus_foto' => ['nullable'],
@@ -49,10 +50,16 @@ class ProfileController extends Controller
         }
 
         $validated = $request->validate($rules, [
+            'username.required' => 'Username wajib diisi.',
+            'username.min' => 'Username minimal 3 karakter.',
+            'username.regex' => 'Username hanya boleh berisi huruf, angka, titik (.), garis bawah (_), atau tanda hubung (-).',
+            'username.unique' => 'Username sudah digunakan oleh akun lain.',
             'foto.image' => 'File harus berupa gambar.',
             'foto.mimes' => 'Format foto harus jpeg, png, jpg, webp, atau gif.',
             'foto.max' => 'Ukuran foto maksimal 2MB.',
         ]);
+
+        $validated['username'] = strtolower(trim($validated['username']));
 
         if ($request->boolean('hapus_foto')) {
             if ($user->foto && Storage::disk('public')->exists($user->foto)) {
@@ -136,6 +143,27 @@ class ProfileController extends Controller
             ->autoClose(4000)
             ->timerProgressBar();
 
-        return redirect()->back();
+        return redirect()->back()->with('active_profile_tab', 'password');
+    }
+
+    /**
+     * Reset user password to the default system password (password123).
+     */
+    public function resetPassword()
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $defaultPassword = 'password123';
+
+        $user->update([
+            'password' => Hash::make($defaultPassword),
+        ]);
+
+        Alert::success('Password Direset', "Password akun Anda berhasil direset ke default: {$defaultPassword}")
+            ->toToast()
+            ->autoClose(5000)
+            ->timerProgressBar();
+
+        return redirect()->route('profile')->with('active_profile_tab', 'password');
     }
 }

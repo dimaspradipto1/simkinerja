@@ -27,6 +27,7 @@
                             <span class="badge bg-primary px-2 py-1 text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">{{ $r }}</span>
                         @endforeach
                     </div>
+                    <p class="text-muted small mb-1"><i class="bi bi-at me-1"></i> {{ $user->username ?: '-' }}</p>
                     <p class="text-muted small mb-3"><i class="bi bi-envelope me-1"></i> {{ $user->email }}</p>
 
                     <div class="w-100 border-top pt-3 text-start small">
@@ -61,17 +62,35 @@
         <div class="col-xl-8">
             <div class="card shadow-sm border-0">
                 <div class="card-body pt-3">
+                    @php
+                        $activeTab = session('active_profile_tab');
+                        if (!$activeTab) {
+                            if ($errors->has('password')) {
+                                $activeTab = 'password';
+                            } elseif ($errors->any()) {
+                                $activeTab = 'edit';
+                            } else {
+                                $activeTab = request('tab', 'overview');
+                            }
+                        }
+                    @endphp
                     <!-- Bordered Tabs -->
                     <ul class="nav nav-tabs nav-tabs-bordered" role="tablist">
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active fw-semibold d-inline-flex align-items-center gap-2" data-bs-toggle="tab" data-bs-target="#profile-overview" role="tab">
+                            <button class="nav-link {{ $activeTab === 'overview' ? 'active' : '' }} fw-semibold d-inline-flex align-items-center gap-2" data-bs-toggle="tab" data-bs-target="#profile-overview" role="tab">
                                 <i class="bi bi-person-lines-fill"></i><span>Ringkasan Profil</span>
                             </button>
                         </li>
 
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link fw-semibold d-inline-flex align-items-center gap-2" data-bs-toggle="tab" data-bs-target="#profile-edit" role="tab">
+                            <button class="nav-link {{ $activeTab === 'edit' ? 'active' : '' }} fw-semibold d-inline-flex align-items-center gap-2" data-bs-toggle="tab" data-bs-target="#profile-edit" role="tab">
                                 <i class="bi bi-pencil-square"></i><span>Edit Profil</span>
+                            </button>
+                        </li>
+
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link {{ $activeTab === 'password' ? 'active' : '' }} fw-semibold d-inline-flex align-items-center gap-2" data-bs-toggle="tab" data-bs-target="#profile-password" role="tab">
+                                <i class="bi bi-shield-lock"></i><span>Keamanan &amp; Password</span>
                             </button>
                         </li>
                     </ul>
@@ -79,12 +98,17 @@
                     <div class="tab-content pt-4">
 
                         <!-- Tab 1: Ringkasan Profil -->
-                        <div class="tab-pane fade show active profile-overview" id="profile-overview" role="tabpanel">
+                        <div class="tab-pane fade {{ $activeTab === 'overview' ? 'show active' : '' }} profile-overview" id="profile-overview" role="tabpanel">
                             <h6 class="card-title fw-bold text-success mb-3" style="color: #046B26 !important;">Informasi Kepegawaian</h6>
 
                             <div class="row mb-3">
                                 <div class="col-lg-4 col-md-4 text-muted fw-semibold">Nama Lengkap</div>
                                 <div class="col-lg-8 col-md-8 fw-bold text-dark">{{ $user->name }}</div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-lg-4 col-md-4 text-muted fw-semibold">Username Login</div>
+                                <div class="col-lg-8 col-md-8 font-monospace text-dark">{{ $user->username ?: '-' }}</div>
                             </div>
 
                             <div class="row mb-3">
@@ -144,7 +168,7 @@
                         </div>
 
                         <!-- Tab 2: Edit Profil Form -->
-                        <div class="tab-pane fade profile-edit pt-2" id="profile-edit" role="tabpanel">
+                        <div class="tab-pane fade {{ $activeTab === 'edit' ? 'show active' : '' }} profile-edit pt-2" id="profile-edit" role="tabpanel">
                             <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data">
                                 @csrf
                                 @method('PUT')
@@ -187,6 +211,20 @@
                                         @error('name')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <label for="username" class="col-md-4 col-lg-3 col-form-label fw-semibold">Username <span class="text-danger">*</span></label>
+                                    <div class="col-md-8 col-lg-9">
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light text-muted">@</span>
+                                            <input name="username" type="text" class="form-control font-monospace @error('username') is-invalid @enderror" id="username" value="{{ old('username', $user->username) }}" placeholder="contoh: andiakbar" required>
+                                            @error('username')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                        <small class="text-muted" style="font-size: 0.76rem;">Dipakai untuk login (huruf kecil, angka, titik, garis bawah, tanpa spasi).</small>
                                     </div>
                                 </div>
 
@@ -297,6 +335,68 @@
                             </form>
                         </div>
 
+                        <!-- Tab 3: Keamanan & Password -->
+                        <div class="tab-pane fade {{ $activeTab === 'password' ? 'show active' : '' }} pt-2" id="profile-password" role="tabpanel">
+                            <h6 class="card-title fw-bold mb-3" style="color: #046B26 !important;">Ganti Password Akun</h6>
+
+                            <form action="{{ route('profile.password.update') }}" method="POST" class="mb-4">
+                                @csrf
+                                @method('PUT')
+
+                                <div class="row mb-3">
+                                    <label for="new_password" class="col-md-4 col-lg-3 col-form-label fw-semibold">Password Baru <span class="text-danger">*</span></label>
+                                    <div class="col-md-8 col-lg-9">
+                                        <div class="input-group">
+                                            <input name="password" type="password" class="form-control @error('password') is-invalid @enderror" id="new_password" minlength="6" placeholder="Minimal 6 karakter" required>
+                                            <button type="button" class="btn btn-outline-secondary btn-toggle-pw" data-target="new_password" title="Tampilkan / Sembunyikan">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                            @error('password')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <label for="new_password_confirmation" class="col-md-4 col-lg-3 col-form-label fw-semibold">Konfirmasi Password <span class="text-danger">*</span></label>
+                                    <div class="col-md-8 col-lg-9">
+                                        <div class="input-group">
+                                            <input name="password_confirmation" type="password" class="form-control" id="new_password_confirmation" minlength="6" placeholder="Ulangi password baru" required>
+                                            <button type="button" class="btn btn-outline-secondary btn-toggle-pw" data-target="new_password_confirmation" title="Tampilkan / Sembunyikan">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="text-end mt-3">
+                                    <button type="submit" class="btn btn-success px-4 text-white fw-bold" style="background-color: #046B26; border-color: #046B26;">
+                                        <i class="bi bi-key me-1"></i> Simpan Password Baru
+                                    </button>
+                                </div>
+                            </form>
+
+                            <hr class="my-4">
+
+                            <div class="p-3 rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-3" style="background-color: #FEF9C3; border: 1px solid #fde047;">
+                                <div>
+                                    <div class="fw-bold text-dark" style="font-size: 0.9rem;">
+                                        <i class="bi bi-arrow-counterclockwise me-1" style="color: #b45309;"></i>Reset Password ke Default
+                                    </div>
+                                    <div class="small text-dark opacity-75">
+                                        Mengembalikan password akun Anda ke password standar sistem (<code>password123</code>). Segera ganti kembali setelah selesai.
+                                    </div>
+                                </div>
+                                <form action="{{ route('profile.password.reset') }}" method="POST" id="formResetProfilePassword" class="m-0">
+                                    @csrf
+                                    <button type="button" id="btnResetProfilePassword" class="btn btn-sm btn-warning fw-semibold px-3 py-2 text-dark border" style="background-color: #FED802; border-color: #e5c100 !important;">
+                                        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Password
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
                     </div><!-- End Bordered Tabs -->
                 </div>
             </div>
@@ -353,6 +453,40 @@
                     $('#avatarPreview').attr('src', evt.target.result);
                 };
                 reader.readAsDataURL(file);
+            }
+        });
+
+        // Show / Hide password toggle
+        $(document).on('click', '.btn-toggle-pw', function() {
+            const targetId = $(this).data('target');
+            const input = document.getElementById(targetId);
+            if (!input) return;
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            $(this).find('i').toggleClass('bi-eye bi-eye-slash');
+        });
+
+        // Konfirmasi Reset Password ke Default
+        $('#btnResetProfilePassword').on('click', function() {
+            const form = document.getElementById('formResetProfilePassword');
+            if (!form) return;
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: 'Reset Password ke Default?',
+                    text: 'Password akun Anda akan dikembalikan ke "password123". Lanjutkan?',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#046B26',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Ya, Reset Password',
+                    cancelButtonText: 'Batal'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            } else if (confirm('Reset password akun Anda ke "password123"?')) {
+                form.submit();
             }
         });
     });

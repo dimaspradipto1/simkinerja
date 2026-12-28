@@ -108,6 +108,7 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('profile/password', [ProfileController::class, 'editPassword'])->name('profile.password');
     Route::put('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+    Route::post('profile/password/reset', [ProfileController::class, 'resetPassword'])->name('profile.password.reset');
     Route::get('scan-absensi', [ScanAbsensiController::class, 'index'])->name('scan-absensi');
     Route::get('user/download-template', [UserController::class, 'downloadTemplate'])->name('user.download-template');
     Route::post('user/import-excel', [UserController::class, 'importExcel'])->name('user.import-excel');
