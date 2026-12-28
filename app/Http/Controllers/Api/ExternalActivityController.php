@@ -79,8 +79,8 @@ class ExternalActivityController extends Controller
             'waktu_selesai' => ['nullable', 'string', 'max:8'],
             'durasi_menit' => ['nullable', 'integer', 'min:0', 'max:1440'],
             'status' => ['nullable', 'string', 'max:50'],
-            'url_external' => ['nullable', 'url', 'max:500'],
-            'hasil_kerja' => ['nullable', 'string', 'max:1000'],
+            'url_external' => ['nullable', 'string', 'max:1000'],
+            'hasil_kerja' => ['nullable', 'string', 'max:2000'],
         ]);
 
         // Cocokkan user berdasarkan email / username, dengan fallback nama inti (tanpa gelar)
@@ -149,12 +149,12 @@ class ExternalActivityController extends Controller
         }
 
         $waktuMulai = !empty($validated['waktu_mulai']) ? $this->normalizeTime($validated['waktu_mulai']) : now()->format('H:i:s');
-        $waktuSelesai = !empty($validated['waktu_selesai']) ? $this->normalizeTime($validated['waktu_selesai']) : null;
+        $waktuSelesai = !empty($validated['waktu_selesai']) ? $this->normalizeTime($validated['waktu_selesai']) : $waktuMulai;
         $durasiDetik = 0;
 
         if (!empty($validated['durasi_menit'])) {
             $durasiDetik = ((int) $validated['durasi_menit']) * 60;
-            if (!$waktuSelesai) {
+            if (empty($validated['waktu_selesai'])) {
                 $waktuSelesai = Carbon::parse($tanggal . ' ' . $waktuMulai)->addMinutes((int) $validated['durasi_menit'])->format('H:i:s');
             }
         } elseif ($waktuMulai && $waktuSelesai) {
@@ -166,11 +166,18 @@ class ExternalActivityController extends Controller
         }
 
         $allowedStatuses = ['Belum Dimulai', 'Berjalan', 'Menunggu Validasi', 'Perlu Revisi', 'Ditolak', 'Disetujui', 'Selesai'];
+        // Aktivitas yang dikirim dari sistem eksternal (SIHUMAS/MyBAAK) adalah pekerjaan yang sudah dilaksanakan,
+        // sehingga default status-nya Menunggu Validasi (bukan Belum Dimulai).
         $status = !empty($validated['status']) && in_array($validated['status'], $allowedStatuses, true)
             ? $validated['status']
-            : ($waktuSelesai ? 'Menunggu Validasi' : 'Belum Dimulai');
+            : 'Menunggu Validasi';
 
-        // Upsert jika external_ref sudah ada -> perbarui status validasi, waktu, uraian, dan tautan
+        $cleanUrlExternal = !empty($validated['url_external']) ? trim((string) $validated['url_external']) : null;
+        $cleanHasilKerja = !empty($validated['hasil_kerja'])
+            ? trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) $validated['hasil_kerja']), ENT_QUOTES, 'UTF-8')))
+            : null;
+
+        // Upsert jika external_ref sudah ada -> perbarui status validasi, waktu, uraian, hasil kerja, dan tautan
         if ($externalRef !== null) {
             $existing = Kegiatan::where('user_id', $user->id)
                 ->where('source_type', $sourceTypeValue)
@@ -180,17 +187,17 @@ class ExternalActivityController extends Controller
                 $updateData = [
                     'uraian_tugas' => $cleanUraian,
                     'status' => $status,
+                    'tanggal_mulai' => $tanggal,
+                    'waktu_mulai' => $waktuMulai,
+                    'tanggal_selesai' => $tanggal,
+                    'waktu_selesai' => $waktuSelesai,
+                    'durasi_detik' => $durasiDetik,
                 ];
-                if (!empty($validated['url_external'])) {
-                    $updateData['url_external'] = $validated['url_external'];
+                if ($cleanUrlExternal !== null) {
+                    $updateData['url_external'] = $cleanUrlExternal;
                 }
-                if (!empty($validated['hasil_kerja'])) {
-                    $updateData['hasil_kerja'] = $validated['hasil_kerja'];
-                }
-                if ($waktuSelesai) {
-                    $updateData['waktu_selesai'] = $waktuSelesai;
-                    $updateData['tanggal_selesai'] = $tanggal;
-                    $updateData['durasi_detik'] = $durasiDetik;
+                if ($cleanHasilKerja !== null) {
+                    $updateData['hasil_kerja'] = $cleanHasilKerja;
                 }
                 if (in_array($status, ['Disetujui', 'Selesai'], true) && empty($existing->validated_at)) {
                     $updateData['validated_at'] = now();
@@ -231,7 +238,10 @@ class ExternalActivityController extends Controller
         $activePeriode = PeriodeAkademik::getActive() ?: PeriodeAkademik::first();
         $periodeId = $activePeriode ? $activePeriode->id : null;
 
-        $asStandalone = (bool) ($validated['as_standalone'] ?? false);
+        // Default langsung sebagai kegiatan utama (tanpa sub) kecuali diminta mengelompokkan via parent_title / as_standalone=false
+        $asStandalone = array_key_exists('as_standalone', $validated)
+            ? (bool) $validated['as_standalone']
+            : empty($validated['parent_title']);
 
         $created = DB::transaction(function () use (
             $asStandalone,
@@ -248,7 +258,9 @@ class ExternalActivityController extends Controller
             $waktuSelesai,
             $durasiDetik,
             $status,
-            $sourceTypeValue
+            $sourceTypeValue,
+            $cleanUrlExternal,
+            $cleanHasilKerja
         ) {
             $parentId = null;
 
@@ -297,15 +309,16 @@ class ExternalActivityController extends Controller
                 'estimasi_tanggal_mulai' => $tanggal,
                 'estimasi_tanggal_selesai' => $tanggal,
                 'estimasi_jam_mulai' => $waktuMulai,
-                'estimasi_jam_selesai' => $waktuSelesai ?: $waktuMulai,
-                'tanggal_mulai' => $waktuSelesai ? $tanggal : null,
-                'waktu_mulai' => $waktuSelesai ? $waktuMulai : null,
-                'tanggal_selesai' => $waktuSelesai ? $tanggal : null,
+                'estimasi_jam_selesai' => $waktuSelesai,
+                'tanggal_mulai' => $tanggal,
+                'waktu_mulai' => $waktuMulai,
+                'tanggal_selesai' => $tanggal,
                 'waktu_selesai' => $waktuSelesai,
                 'durasi_detik' => $durasiDetik,
                 'status' => $status,
-                'url_external' => $validated['url_external'] ?? null,
-                'hasil_kerja' => $validated['hasil_kerja'] ?? null,
+                'validated_at' => in_array($status, ['Disetujui', 'Selesai'], true) ? now() : null,
+                'url_external' => $cleanUrlExternal,
+                'hasil_kerja' => $cleanHasilKerja,
             ]);
         });
 
@@ -328,6 +341,80 @@ class ExternalActivityController extends Controller
                 'status' => $created->status,
             ],
         ], 201);
+    }
+
+    /**
+     * Sinkronisasi hapus: menghapus kegiatan di SIM Kinerja ketika data sumber dihapus di SIHUMAS/MyBAAK.
+     */
+    public function destroy(Request $request): JsonResponse
+    {
+        $sourceApp = strtolower(trim((string) $request->input('source_app', '')));
+        $appConfig = \App\Models\ExternalApp::findActiveByCode($sourceApp);
+
+        if ($sourceApp === '' || !$appConfig) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Aplikasi sumber (source_app) tidak terdaftar atau nonaktif.',
+            ], 403);
+        }
+
+        $expectedKey = (string) ($appConfig['api_key'] ?? '');
+        $providedKey = (string) ($request->header('X-API-Key') ?: $request->bearerToken() ?: '');
+        if ($expectedKey === '' || $providedKey === '' || !hash_equals($expectedKey, $providedKey)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'API Key tidak valid.',
+            ], 401);
+        }
+
+        $externalRef = trim((string) $request->input('external_ref', ''));
+        $externalRefPrefix = trim((string) $request->input('external_ref_prefix', ''));
+
+        if ($externalRef === '' && $externalRefPrefix === '') {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'external_ref atau external_ref_prefix wajib diisi.',
+            ], 422);
+        }
+
+        $query = Kegiatan::query();
+        if ($externalRef !== '') {
+            $query->where('source_type', $sourceApp . ':' . $externalRef);
+        } else {
+            $query->where('source_type', 'like', $sourceApp . ':' . $externalRefPrefix . '%');
+        }
+
+        $items = $query->get();
+        $deletedCount = 0;
+        $parentIds = [];
+
+        foreach ($items as $item) {
+            if ($item->parent_id) {
+                $parentIds[] = $item->parent_id;
+            }
+            $item->delete();
+            $deletedCount++;
+        }
+
+        // Bersihkan daily parent jika sudah tidak memiliki sub-kegiatan tersisa
+        foreach (array_unique($parentIds) as $pid) {
+            $parent = Kegiatan::withCount('subKegiatans')->find($pid);
+            if ($parent && $parent->source_type === ($sourceApp . ':daily_parent') && $parent->sub_kegiatans_count === 0) {
+                $parent->delete();
+            }
+        }
+
+        Log::info('[UIS Integration] Activity deleted via sync', [
+            'source_app' => $sourceApp,
+            'external_ref' => $externalRef ?: ($externalRefPrefix . '*'),
+            'deleted_count' => $deletedCount,
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'deleted_count' => $deletedCount,
+            'message' => "{$deletedCount} kegiatan berhasil disinkronkan (dihapus).",
+        ], 200);
     }
 
     private function extractBaseName(string $fullName): string
