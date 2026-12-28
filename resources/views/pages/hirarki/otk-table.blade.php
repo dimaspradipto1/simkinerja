@@ -1160,6 +1160,7 @@ tr.otk-row.otk-drag-over-bottom {
     // Fungsi Utama: Pindahkan dan Tata Ulang Baris di DOM serta Simpan ke Server
     async function reorderRowsToTarget(movingIds, targetRow, position = 'before') {
         if (!movingIds || movingIds.length === 0 || !targetRow) return false;
+        const originalTargetUserId = targetRow.dataset ? String(targetRow.dataset.userId || '') : '';
 
         const allRows = Array.from(document.querySelectorAll('#otkTable tbody tr.otk-row'))
             .filter(r => r.style.display !== 'none');
@@ -1169,11 +1170,13 @@ tr.otk-row.otk-drag-over-bottom {
         const rowSlots = allRows.map(row => {
             const jabatanCell = row.querySelector('.otk-cell-jabatan');
             const nameCell = row.querySelector('.employee-name');
+            const actionCell = row.querySelector('.otk-cell-actions') || row.lastElementChild;
             return {
                 userId: row.dataset.userId,
                 search: row.dataset.search,
-                jabatanHTML: jabatanCell.innerHTML,
-                nameHTML: nameCell.innerHTML,
+                jabatanHTML: jabatanCell ? jabatanCell.innerHTML : '',
+                nameHTML: nameCell ? nameCell.innerHTML : '',
+                actionHTML: actionCell ? actionCell.innerHTML : null,
                 isSelected: selectedUserIds.has(row.dataset.userId)
             };
         });
@@ -1207,8 +1210,10 @@ tr.otk-row.otk-drag-over-bottom {
 
             const jabatanCell = row.querySelector('.otk-cell-jabatan');
             const nameCell = row.querySelector('.employee-name');
+            const actionCell = row.querySelector('.otk-cell-actions') || row.lastElementChild;
             if (jabatanCell) jabatanCell.innerHTML = item.jabatanHTML;
             if (nameCell) nameCell.innerHTML = item.nameHTML;
+            if (actionCell && item.actionHTML !== null) actionCell.innerHTML = item.actionHTML;
 
             const cb = row.querySelector('.otk-row-checkbox');
             if (cb) cb.checked = item.isSelected;
@@ -1228,8 +1233,9 @@ tr.otk-row.otk-drag-over-bottom {
 
         updateBatchToolbar();
 
-        // Simpan urutan baru ke database via /hirarki/reorder (pastikan unik tanpa duplikat)
+        // Simpan urutan & posisi grup baru ke database secara otomatis via /hirarki/reorder
         const orderedUserIds = Array.from(new Set(newOrder.map(item => String(item.userId))));
+        const targetUserId = originalTargetUserId || null;
         try {
             const response = await fetch(@json(route('hirarki.reorder')), {
                 method: 'POST',
@@ -1238,11 +1244,28 @@ tr.otk-row.otk-drag-over-bottom {
                     'X-CSRF-TOKEN': csrfToken,
                     'Accept': 'application/json',
                 },
-                body: JSON.stringify({ ordered_user_ids: orderedUserIds }),
+                body: JSON.stringify({
+                    ordered_user_ids: orderedUserIds,
+                    moving_user_ids: movingIds.map(String),
+                    target_user_id: targetUserId,
+                }),
             });
             const result = await response.json();
             if (!response.ok || !result.success) {
                 throw new Error(result.message || 'Gagal menyimpan urutan baris ke server.');
+            }
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: result.message || 'Urutan OTK tersimpan otomatis.',
+                    showConfirmButton: false,
+                    timer: 1800,
+                });
+            }
+            if (result.moved_section) {
+                setTimeout(() => window.location.reload(), 450);
             }
             return true;
         } catch (error) {

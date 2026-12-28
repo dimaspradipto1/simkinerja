@@ -733,11 +733,17 @@ class HierarchyController extends Controller
         $validated = $request->validate([
             'ordered_user_ids' => 'required|array',
             'ordered_user_ids.*' => 'integer|exists:users,id',
+            'moving_user_ids' => 'nullable|array',
+            'moving_user_ids.*' => 'integer|exists:users,id',
+            'target_user_id' => 'nullable|integer|exists:users,id',
         ]);
 
         $orderedIds = $validated['ordered_user_ids'];
+        $movingIds = array_map('intval', $validated['moving_user_ids'] ?? []);
+        $targetUserId = !empty($validated['target_user_id']) ? (int) $validated['target_user_id'] : null;
+        $movedSection = false;
 
-        DB::transaction(function () use ($orderedIds) {
+        DB::transaction(function () use ($orderedIds, $movingIds, $targetUserId, &$movedSection) {
             foreach ($orderedIds as $index => $userId) {
                 DB::table('otk_members')->updateOrInsert(
                     ['user_id' => $userId],
@@ -748,12 +754,45 @@ class HierarchyController extends Controller
                     ]
                 );
             }
+
+            // Jika baris dipindahkan (drag) ke dekat target di grup/atasan berbeda,
+            // otomatis sesuaikan supervisor_id & unit agar posisi baru tersimpan permanen saat reload.
+            if ($targetUserId && !empty($movingIds)) {
+                $targetUser = User::find($targetUserId);
+                if ($targetUser) {
+                    $movingUsers = User::whereIn('id', $movingIds)->get();
+                    foreach ($movingUsers as $mUser) {
+                        if ($mUser->id === $targetUser->id) {
+                            continue;
+                        }
+                        // Jangan buat cycle jika target adalah bawahan dari user yang dipindah
+                        if ((int) $targetUser->supervisor_id === (int) $mUser->id) {
+                            continue;
+                        }
+
+                        $changes = [];
+                        if ($targetUser->supervisor_id && (int) $mUser->supervisor_id !== (int) $targetUser->supervisor_id) {
+                            $changes['supervisor_id'] = $targetUser->supervisor_id;
+                        }
+                        if (!empty($targetUser->unit) && strtoupper(trim((string) $mUser->unit)) !== strtoupper(trim((string) $targetUser->unit))) {
+                            $changes['unit'] = $targetUser->unit;
+                        }
+
+                        if (!empty($changes)) {
+                            $mUser->update($changes);
+                            $movedSection = true;
+                        }
+                    }
+                }
+            }
+
             DB::table('otk_sync_state')->updateOrInsert(['id' => 1], ['synced_at' => now()]);
         });
 
         return response()->json([
             'success' => true,
-            'message' => 'Urutan OTK berhasil diperbarui.',
+            'moved_section' => $movedSection,
+            'message' => 'Urutan & posisi OTK berhasil tersimpan otomatis.',
         ]);
     }
 
