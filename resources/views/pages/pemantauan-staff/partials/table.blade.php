@@ -18,7 +18,7 @@
                 </div>
             @endif
             <span class="badge bg-light text-dark border px-3 py-1.5 rounded-pill fw-semibold" style="font-size: 0.8rem;">
-                {{ count($pegawaiData) }} {{ ($isLeader ?? false) ? 'Anggota Terdaftar' : 'Pegawai' }}
+                {{ count($pegawaiData) }} {{ ($isLeader ?? false) ? 'Staff Terdaftar' : 'Staff' }}
             </span>
         </div>
     </div>
@@ -26,26 +26,26 @@
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0 pemantauan-table" style="font-size: 0.84rem;">
             <thead>
-                <!-- Row 1: Header Grup Sesuai Standar OTK -->
-                <tr class="text-white text-center align-middle" style="background-color: #046B26 !important; color: #ffffff !important;">
-                    <th rowspan="2" class="text-center py-3" style="width: 65px; border-bottom: none; border-color: #03541e;">No</th>
-                    <th rowspan="2" class="text-start py-3" style="min-width: 300px; border-bottom: none; border-color: #03541e;">Pegawai</th>
-                    <th colspan="2" class="text-center py-2" style="border-left: 1px solid rgba(255,255,255,0.18); border-right: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.08); border-color: #03541e;">
+                <!-- Row 1: Header Grup Kolaborasi Warna UIS (#046B26 & #FED802) -->
+                <tr class="text-center align-middle">
+                    <th rowspan="2" class="text-center py-3" style="width: 65px; background-color: #046B26 !important; color: #ffffff !important; border: 1px solid #03541e;">No</th>
+                    <th rowspan="2" class="text-start py-3" style="min-width: 300px; background-color: #046B26 !important; color: #ffffff !important; border: 1px solid #03541e;">Staff</th>
+                    <th colspan="2" class="text-center py-2 fw-bold" style="background-color: #FED802 !important; color: #034418 !important; border: 1px solid #e5c100;">
                         Bulan {{ $namaBulanIndonesia }} {{ $tahun }}
                     </th>
-                    <th colspan="4" class="text-center py-2" style="border-right: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.04); border-color: #03541e;">
+                    <th colspan="4" class="text-center py-2 fw-bold" style="background-color: #024B1A !important; color: #ffffff !important; border: 1px solid #023b15;">
                         Tahun Kinerja Berjalan ({{ $tahun }})
                     </th>
-                    <th rowspan="2" class="text-center py-3" style="width: 140px; border-bottom: none; border-color: #03541e;">Aksi</th>
+                    <th rowspan="2" class="text-center py-3" style="width: 140px; background-color: #046B26 !important; color: #ffffff !important; border: 1px solid #03541e;">Aksi</th>
                 </tr>
-                <!-- Row 2: Sub-Header Kolom -->
-                <tr class="text-white text-center align-middle" style="background-color: #03541e !important; color: #ffffff !important; font-size: 0.77rem;">
-                    <th class="py-2" style="border-left: 1px solid rgba(255,255,255,0.18); min-width: 105px; border-color: #023814;">Jum. Kegiatan</th>
-                    <th class="py-2" style="border-right: 1px solid rgba(255,255,255,0.18); min-width: 110px; border-color: #023814;">Jum. Jam Kerja</th>
-                    <th class="py-2" style="min-width: 75px; border-color: #023814;">Total</th>
-                    <th class="py-2" style="min-width: 85px; border-color: #023814;">Rutinitas</th>
-                    <th class="py-2" style="min-width: 95px; border-color: #023814;">Kepanitiaan</th>
-                    <th class="py-2" style="border-right: 1px solid rgba(255,255,255,0.18); min-width: 85px; border-color: #023814;">Insidental</th>
+                <!-- Row 2: Sub-Header Kolom (Palet Harmonis UIS: Cream Gold & Botanical Mist) -->
+                <tr class="text-center align-middle" style="font-size: 0.76rem;">
+                    <th class="py-2 fw-semibold" style="min-width: 105px; background-color: #FEF9C3 !important; color: #034418 !important; border: 1px solid #fde047;">Jum. Kegiatan</th>
+                    <th class="py-2 fw-semibold" style="min-width: 110px; background-color: #FEF9C3 !important; color: #034418 !important; border: 1px solid #fde047;">Jum. Jam Kerja</th>
+                    <th class="py-2 fw-semibold" style="min-width: 75px; background-color: #E8F5EC !important; color: #046B26 !important; border: 1px solid #c6e6d0;">Total</th>
+                    <th class="py-2 fw-semibold" style="min-width: 85px; background-color: #E8F5EC !important; color: #046B26 !important; border: 1px solid #c6e6d0;">Rutinitas</th>
+                    <th class="py-2 fw-semibold" style="min-width: 95px; background-color: #E8F5EC !important; color: #046B26 !important; border: 1px solid #c6e6d0;">Kepanitiaan</th>
+                    <th class="py-2 fw-semibold" style="min-width: 85px; background-color: #E8F5EC !important; color: #046B26 !important; border: 1px solid #c6e6d0;">Insidental</th>
                 </tr>
             </thead>
             <tbody>
