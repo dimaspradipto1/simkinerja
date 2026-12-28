@@ -965,7 +965,13 @@ class PemantauanStaffController extends Controller
         $recalculated = 0;
         if (!empty($validated['apply_existing'])) {
             $hasManualCol = Schema::hasColumn('kegiatans', 'is_durasi_manual');
-            $query = Kegiatan::where('source_type', 'like', 'external_%');
+            $query = Kegiatan::where(function ($q) {
+                $q->where('source_type', 'like', 'sihumas:%')
+                  ->orWhere('source_type', 'like', 'mybaak:%')
+                  ->orWhere('source_type', 'like', 'external_%')
+                  ->orWhere('source_type', 'sihumas')
+                  ->orWhere('source_type', 'mybaak');
+            });
             if ($hasManualCol) {
                 $query->where(function ($q) {
                     $q->whereNull('is_durasi_manual')->orWhere('is_durasi_manual', false);
@@ -975,7 +981,10 @@ class PemantauanStaffController extends Controller
             $query->chunkById(200, function ($items) use (&$recalculated) {
                 foreach ($items as $item) {
                     $sourceApp = 'sihumas';
-                    if (preg_match('/^external_([a-z0-9_-]+)_/i', (string) $item->source_type, $m)) {
+                    $src = (string) $item->source_type;
+                    if (preg_match('/^([a-z0-9_-]+):/i', $src, $m)) {
+                        $sourceApp = strtolower($m[1]);
+                    } elseif (preg_match('/^external_([a-z0-9_-]+)_/i', $src, $m)) {
                         $sourceApp = strtolower($m[1]);
                     }
                     $minutes = StandarJamKerja::resolveMinutesForTask((string) $item->uraian_tugas, $sourceApp);

@@ -93,10 +93,32 @@ class ExternalActivityController extends Controller
         if (!$user) {
             $nameCandidate = trim((string) ($validated['user_name'] ?? $identifier));
             $baseName = $this->extractBaseName($nameCandidate);
+            $normalizedTarget = $this->normalizeIndonesianName($baseName);
+
             if (mb_strlen($baseName) >= 4) {
-                $user = User::get(['id', 'name', 'email', 'username'])->first(function (User $u) use ($baseName) {
-                    return $this->extractBaseName($u->name) === $baseName;
-                });
+                $allUsers = User::get(['id', 'name', 'email', 'username']);
+
+                // 1. Exact base name (setelah buang gelar depan & belakang, dengan/tanpa koma)
+                $user = $allUsers->first(fn (User $u) => $this->extractBaseName($u->name) === $baseName);
+
+                // 2. Varian ejaan Indonesia (mis. Muhammad vs Mohammad, Ahmad vs Achmad)
+                if (!$user) {
+                    $user = $allUsers->first(fn (User $u) => $this->normalizeIndonesianName($this->extractBaseName($u->name)) === $normalizedTarget);
+                }
+
+                // 3. Fallback toleransi typo ringan (levenshtein <= 2 & kata terakhir sama persis)
+                if (!$user && mb_strlen($normalizedTarget) >= 8) {
+                    $targetParts = explode(' ', $normalizedTarget);
+                    $targetLast = end($targetParts);
+                    $user = $allUsers->first(function (User $u) use ($normalizedTarget, $targetLast) {
+                        $cand = $this->normalizeIndonesianName($this->extractBaseName($u->name));
+                        if (mb_strlen($cand) < 8) {
+                            return false;
+                        }
+                        $candParts = explode(' ', $cand);
+                        return end($candParts) === $targetLast && levenshtein($cand, $normalizedTarget) <= 2;
+                    });
+                }
             }
         }
 
@@ -419,12 +441,32 @@ class ExternalActivityController extends Controller
 
     private function extractBaseName(string $fullName): string
     {
-        // Ambil bagian sebelum koma pertama (buang gelar belakang seperti , S.Kom., M.Kom)
+        // 1. Ambil bagian sebelum koma pertama (buang gelar belakang seperti , S.Kom., M.Kom)
         $beforeComma = explode(',', $fullName)[0] ?? $fullName;
-        // Buang gelar depan umum (Dr., Prof., Ir., H., Hj., Drs., Dra.)
-        $cleaned = preg_replace('/^(prof\.|dr\.|drs\.|dra\.|ir\.|h\.|hj\.)\s*/iu', '', trim($beforeComma));
+        // 2. Buang gelar depan umum (Dr., Prof., Ir., H., Hj., Drs., Dra.)
+        $cleaned = preg_replace('/^(?:(?:prof|dr|drs|dra|ir|h|hj)\.?\s+)+/iu', '', trim($beforeComma));
+        // 3. Buang gelar belakang yang ditulis TANPA koma (mis. "MUTIARA AYU MAWADDAH S.Kom M.IT", "RAGA PRASANDI SE")
+        $degreePattern = '/(?:\s+(?:s\.?\s?(?:kom|t|e|sos|si|pd|h|ak|tr\.?\s?kom|ked|farm|kep|km|psi|ip|ag|pt|pi|ik|sn|hum|fil|th\.?i|pdi)|m\.?\s?(?:kom|it|m|t|e|si|pd|h|ak|cs|c\.s|kn|kes|sc|eng|ba|pa|ap|hum|ag|pdi)|a\.?\s?md(?:\.?\s?[a-z]+)?|ph\.?\s?d|se|st|mm|mt|sh|mh|sp|mp))+\.?$/iu';
+        $cleaned = preg_replace($degreePattern, '', trim((string) $cleaned));
         $cleaned = preg_replace('/\s+/u', ' ', trim((string) $cleaned));
         return mb_strtolower($cleaned);
+    }
+
+    private function normalizeIndonesianName(string $baseName): string
+    {
+        $words = preg_split('/\s+/u', trim($baseName)) ?: [];
+        $normalized = array_map(function (string $w) {
+            $wClean = rtrim($w, '.');
+            if (in_array($wClean, ['mohammad', 'mohamad', 'muhamad', 'mochammad', 'mochamad', 'muh', 'moh'], true)) {
+                return 'muhammad';
+            }
+            if (in_array($wClean, ['achmad', 'akhmad'], true)) {
+                return 'ahmad';
+            }
+            return $wClean;
+        }, $words);
+
+        return implode(' ', $normalized);
     }
 
     private function normalizeTime(string $time): string
