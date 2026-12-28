@@ -10,6 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class ExternalActivityController extends Controller
 {
@@ -49,6 +50,7 @@ class ExternalActivityController extends Controller
         $providedKey = (string) ($request->header('X-API-Key') ?: $request->bearerToken() ?: '');
 
         if ($expectedKey === '' || $providedKey === '' || !hash_equals($expectedKey, $providedKey)) {
+            Log::warning('[UIS Integration] Invalid API Key', ['source_app' => $sourceApp]);
             return response()->json([
                 'status' => 'error',
                 'message' => 'API Key tidak valid atau belum dikonfigurasi.',
@@ -58,6 +60,7 @@ class ExternalActivityController extends Controller
         $validated = $request->validate([
             'source_app' => ['required', 'string', 'max:50'],
             'user_identifier' => ['required', 'string', 'max:150'],
+            'user_name' => ['nullable', 'string', 'max:150'],
             'uraian_tugas' => ['required', 'string', 'max:1000'],
             'external_ref' => ['nullable', 'string', 'max:120'],
             'parent_title' => ['nullable', 'string', 'max:255'],
@@ -72,13 +75,28 @@ class ExternalActivityController extends Controller
             'hasil_kerja' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        // Cocokkan user berdasarkan email atau username
+        // Cocokkan user berdasarkan email / username, dengan fallback nama inti (tanpa gelar)
         $identifier = trim($validated['user_identifier']);
         $user = User::where('email', $identifier)
             ->orWhere('username', $identifier)
             ->first();
 
         if (!$user) {
+            $nameCandidate = trim((string) ($validated['user_name'] ?? $identifier));
+            $baseName = $this->extractBaseName($nameCandidate);
+            if (mb_strlen($baseName) >= 4) {
+                $user = User::get(['id', 'name', 'email', 'username'])->first(function (User $u) use ($baseName) {
+                    return $this->extractBaseName($u->name) === $baseName;
+                });
+            }
+        }
+
+        if (!$user) {
+            Log::warning('[UIS Integration] User not found', [
+                'source_app' => $sourceApp,
+                'user_identifier' => $identifier,
+                'user_name' => $validated['user_name'] ?? null,
+            ]);
             return response()->json([
                 'status' => 'error',
                 'message' => "Pengguna dengan identitas '{$identifier}' tidak ditemukan di SIM Kinerja.",
@@ -242,6 +260,14 @@ class ExternalActivityController extends Controller
             ]);
         });
 
+        Log::info('[UIS Integration] Activity recorded', [
+            'source_app' => $sourceApp,
+            'user_id' => $user->id,
+            'kegiatan_id' => $created->id,
+            'parent_id' => $created->parent_id,
+            'tanggal' => $tanggal,
+        ]);
+
         return response()->json([
             'status' => 'success',
             'message' => 'Aktivitas kinerja harian berhasil dicatat di SIM Kinerja.',
@@ -253,6 +279,16 @@ class ExternalActivityController extends Controller
                 'status' => $created->status,
             ],
         ], 201);
+    }
+
+    private function extractBaseName(string $fullName): string
+    {
+        // Ambil bagian sebelum koma pertama (buang gelar belakang seperti , S.Kom., M.Kom)
+        $beforeComma = explode(',', $fullName)[0] ?? $fullName;
+        // Buang gelar depan umum (Dr., Prof., Ir., H., Hj., Drs., Dra.)
+        $cleaned = preg_replace('/^(prof\.|dr\.|drs\.|dra\.|ir\.|h\.|hj\.)\s*/iu', '', trim($beforeComma));
+        $cleaned = preg_replace('/\s+/u', ' ', trim((string) $cleaned));
+        return mb_strtolower($cleaned);
     }
 
     private function normalizeTime(string $time): string
