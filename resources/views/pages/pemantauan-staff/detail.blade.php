@@ -468,6 +468,27 @@
             </div>
         </div>
 
+        <!-- DataTables-style Toolbar: Tampilkan & Cari Tugas -->
+        <div class="px-4 py-3 bg-white border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2" style="font-size: 0.83rem; color: #334155;">
+                <span>Tampilkan</span>
+                <select id="psPageLength" class="form-select form-select-sm fw-semibold" style="width: auto; min-width: 72px; border-color: #cbd5e1;">
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="-1">Semua</option>
+                </select>
+                <span>data</span>
+            </div>
+            <div class="d-flex align-items-center gap-2" style="font-size: 0.83rem; color: #334155;">
+                <label for="psSearchInput" class="mb-0 fw-medium">Cari Tugas:</label>
+                <input type="search" id="psSearchInput" class="form-control form-control-sm"
+                       placeholder="Ketik judul, status, atau tanggal..."
+                       style="width: 240px; max-width: 100%; border-color: #cbd5e1;">
+            </div>
+        </div>
+
         <!-- Table Section -->
         <div class="table-responsive">
             <table class="table align-middle mb-0" id="tableCatatanKegiatan">
@@ -509,7 +530,7 @@
                         @endphp
 
                         <!-- Header Baris Per Tanggal (Persis Referensi Gambar) -->
-                        <tr class="date-group-header-row" style="background-color: #f8fafc; border-top: 2px solid #e2e8f0; border-bottom: 1px solid #cbd5e1;">
+                        <tr class="date-group-header-row" data-date-group="{{ $dateKey }}" style="background-color: #f8fafc; border-top: 2px solid #e2e8f0; border-bottom: 1px solid #cbd5e1;">
                             <td colspan="7" class="py-2.5 px-3 align-middle">
                                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
                                     <div class="d-flex align-items-center gap-2">
@@ -537,7 +558,19 @@
                                 $isRunning = in_array($t['status'], ['Berjalan', 'Proses']);
                                 $isDraft = ($t['status'] === 'Belum Mulai');
                             @endphp
-                            <tr class="task-row {{ $isApproved ? 'task-row-approved' : ($isPending ? 'task-row-pending' : '') }}" id="task-row-{{ $t['id'] }}">
+                            @php
+                                $searchHaystack = mb_strtolower(
+                                    ($t['uraian_tugas'] ?? '') . ' ' .
+                                    ($t['hasil_kerja'] ?? '') . ' ' .
+                                    ($t['kategori'] ?? '') . ' ' .
+                                    ($t['status'] ?? '') . ' ' .
+                                    ($firstItem['date_group_label'] ?? '')
+                                );
+                            @endphp
+                            <tr class="task-row {{ $isApproved ? 'task-row-approved' : ($isPending ? 'task-row-pending' : '') }}"
+                                id="task-row-{{ $t['id'] }}"
+                                data-date-group="{{ $dateKey }}"
+                                data-search-text="{{ e($searchHaystack) }}">
                                 <!-- Checkbox -->
                                 <td class="text-center align-middle px-1">
                                     <input type="checkbox" class="form-check-input check-task-item" 
@@ -768,8 +801,25 @@
                             </td>
                         </tr>
                     @endforelse
+                    <tr id="psEmptySearchRow" class="d-none">
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-search fs-3 d-block mb-2 opacity-50"></i>
+                            <div class="fw-semibold">Tidak ada kegiatan yang cocok dengan pencarian</div>
+                            <div class="small">Coba kata kunci lain atau kosongkan kolom pencarian.</div>
+                        </td>
+                    </tr>
                 </tbody>
             </table>
+        </div>
+
+        <!-- DataTables-style Pagination Footer -->
+        <div class="px-4 py-3 bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2" id="psPaginationFooter">
+            <div class="small text-muted" id="psPaginationInfo" style="font-size: 0.82rem;">
+                Menampilkan 0 tugas
+            </div>
+            <nav aria-label="Navigasi halaman kegiatan">
+                <ul class="pagination pagination-sm mb-0" id="psPaginationControls"></ul>
+            </nav>
         </div>
     </div>
 </div>
@@ -883,12 +933,148 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (checkAll) {
         checkAll.addEventListener('change', function () {
-            taskCheckboxes.forEach(cb => {
+            const visibleCheckboxes = document.querySelectorAll('tr.task-row:not(.d-none) .check-task-item:not([disabled])');
+            visibleCheckboxes.forEach(cb => {
                 cb.checked = this.checked;
             });
             updateBatchButton();
         });
     }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Client-Side Pagination (Default 10) & Live Search dengan Date Group Header
+    // ─────────────────────────────────────────────────────────────────────────
+    const psPageLengthEl = document.getElementById('psPageLength');
+    const psSearchInputEl = document.getElementById('psSearchInput');
+    const psPaginationInfo = document.getElementById('psPaginationInfo');
+    const psPaginationControls = document.getElementById('psPaginationControls');
+    const psEmptySearchRow = document.getElementById('psEmptySearchRow');
+    const psPaginationFooter = document.getElementById('psPaginationFooter');
+    const allTaskRows = Array.from(document.querySelectorAll('#tableCatatanKegiatan tbody tr.task-row'));
+    const allDateHeaders = Array.from(document.querySelectorAll('#tableCatatanKegiatan tbody tr.date-group-header-row'));
+
+    let psCurrentPage = 1;
+
+    function renderPsTablePage() {
+        if (allTaskRows.length === 0) {
+            if (psPaginationFooter) psPaginationFooter.classList.add('d-none');
+            return;
+        }
+
+        const pageLen = parseInt(psPageLengthEl?.value || '10', 10);
+        const query = (psSearchInputEl?.value || '').trim().toLowerCase();
+
+        const matchedRows = allTaskRows.filter(row => {
+            if (!query) return true;
+            const hay = (row.getAttribute('data-search-text') || row.textContent || '').toLowerCase();
+            return hay.includes(query);
+        });
+
+        const totalMatched = matchedRows.length;
+        const effectiveLen = pageLen === -1 ? Math.max(1, totalMatched) : pageLen;
+        const totalPages = Math.max(1, Math.ceil(totalMatched / effectiveLen));
+        if (psCurrentPage > totalPages) psCurrentPage = totalPages;
+        if (psCurrentPage < 1) psCurrentPage = 1;
+
+        const startIdx = (psCurrentPage - 1) * effectiveLen;
+        const endIdx = Math.min(startIdx + effectiveLen, totalMatched);
+        const visibleSet = new Set(matchedRows.slice(startIdx, endIdx));
+        const visibleDateGroups = new Set();
+
+        allTaskRows.forEach(row => {
+            if (visibleSet.has(row)) {
+                row.classList.remove('d-none');
+                visibleDateGroups.add(row.getAttribute('data-date-group'));
+            } else {
+                row.classList.add('d-none');
+            }
+        });
+
+        allDateHeaders.forEach(hdr => {
+            const grp = hdr.getAttribute('data-date-group');
+            hdr.classList.toggle('d-none', !visibleDateGroups.has(grp));
+        });
+
+        if (psEmptySearchRow) {
+            psEmptySearchRow.classList.toggle('d-none', totalMatched > 0);
+        }
+
+        if (checkAll) {
+            const visibleEnabled = Array.from(document.querySelectorAll('tr.task-row:not(.d-none) .check-task-item:not([disabled])'));
+            checkAll.checked = visibleEnabled.length > 0 && visibleEnabled.every(c => c.checked);
+        }
+
+        // Info text
+        if (psPaginationInfo) {
+            if (totalMatched === 0) {
+                psPaginationInfo.textContent = 'Menampilkan 0 dari ' + allTaskRows.length + ' tugas';
+            } else {
+                let info = `Menampilkan ${startIdx + 1} sampai ${endIdx} dari ${totalMatched} tugas`;
+                if (query && totalMatched !== allTaskRows.length) {
+                    info += ` (disaring dari ${allTaskRows.length} total tugas)`;
+                }
+                psPaginationInfo.textContent = info;
+            }
+        }
+
+        // Pagination buttons
+        if (psPaginationControls) {
+            psPaginationControls.innerHTML = '';
+            const makeItem = (label, page, disabled, active) => {
+                const li = document.createElement('li');
+                li.className = 'page-item' + (disabled ? ' disabled' : '') + (active ? ' active' : '');
+                const a = document.createElement('a');
+                a.className = 'page-link';
+                a.href = '#';
+                a.innerHTML = label;
+                if (active) {
+                    a.style.backgroundColor = '#046B26';
+                    a.style.borderColor = '#046B26';
+                    a.style.color = '#ffffff';
+                } else if (!disabled) {
+                    a.style.color = '#046B26';
+                }
+                a.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    if (disabled || active) return;
+                    psCurrentPage = page;
+                    renderPsTablePage();
+                });
+                li.appendChild(a);
+                return li;
+            };
+
+            psPaginationControls.appendChild(makeItem('&laquo;', 1, psCurrentPage === 1, false));
+            psPaginationControls.appendChild(makeItem('&lsaquo;', psCurrentPage - 1, psCurrentPage === 1, false));
+
+            const maxButtons = 5;
+            let pStart = Math.max(1, psCurrentPage - Math.floor(maxButtons / 2));
+            let pEnd = Math.min(totalPages, pStart + maxButtons - 1);
+            pStart = Math.max(1, pEnd - maxButtons + 1);
+
+            for (let p = pStart; p <= pEnd; p++) {
+                psPaginationControls.appendChild(makeItem(String(p), p, false, p === psCurrentPage));
+            }
+
+            psPaginationControls.appendChild(makeItem('&rsaquo;', psCurrentPage + 1, psCurrentPage === totalPages, false));
+            psPaginationControls.appendChild(makeItem('&raquo;', totalPages, psCurrentPage === totalPages, false));
+        }
+    }
+
+    if (psPageLengthEl) {
+        psPageLengthEl.addEventListener('change', function () {
+            psCurrentPage = 1;
+            renderPsTablePage();
+        });
+    }
+    if (psSearchInputEl) {
+        psSearchInputEl.addEventListener('input', function () {
+            psCurrentPage = 1;
+            renderPsTablePage();
+        });
+    }
+
+    renderPsTablePage();
 
     taskCheckboxes.forEach(cb => {
         cb.addEventListener('change', function () {
