@@ -1,45 +1,337 @@
 @extends('layouts.dashboard.template')
 
 @section('content')
-<div class="pagetitle d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-    <div>
-        <h1 class="fw-bold mb-1" style="color: #15432D; font-size: 1.55rem;">
-            <i class="bi bi-person-badge-fill me-2"></i>Rincian Kegiatan &amp; Validasi Staf
-        </h1>
-        <nav>
-            <ol class="breadcrumb mb-0" style="font-size: 0.85rem;">
-                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('pemantauan-staff.index') }}">Pemantauan Staff</a></li>
-                <li class="breadcrumb-item active">{{ $pegawai->name }}</li>
-            </ol>
-        </nav>
-    </div>
+<style>
+    .ps-page-wrap {
+        padding-top: 4px;
+    }
+    .ps-page-title {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #0f172a;
+        letter-spacing: -0.02em;
+        margin: 0 0 4px 0;
+        line-height: 1.25;
+    }
+    .ps-breadcrumb {
+        font-size: 0.8rem;
+        color: #64748b;
+        margin: 0;
+    }
+    .ps-breadcrumb a {
+        color: #475569;
+        text-decoration: none;
+    }
+    .ps-breadcrumb a:hover {
+        color: #046B26;
+    }
+    .ps-btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #334155;
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+    .ps-btn-back:hover {
+        border-color: #046B26;
+        color: #046B26;
+        background-color: #f8fbf9;
+    }
 
-    <!-- Tombol Kembali -->
-    <div>
-        <a href="{{ route('pemantauan-staff.index', ['bulan' => $bulan === 'all' ? now()->month : $bulan, 'tahun' => $tahun]) }}" 
-           class="btn btn-sm btn-outline-secondary fw-semibold d-inline-flex align-items-center gap-1.5 px-3 py-2 rounded-2 shadow-xs bg-white">
-            <i class="bi bi-arrow-left me-1"></i>
-            <span>Kembali ke Pemantauan Staf</span>
-        </a>
-    </div>
-</div>
+    /* Main unified architectural card */
+    .ps-detail-card {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+    .ps-profile-header {
+        padding: 20px 24px;
+        background-color: #ffffff;
+    }
+    .ps-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background-color: #046B26;
+        color: #ffffff;
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .ps-staff-name {
+        font-size: 1.06rem;
+        font-weight: 700;
+        color: #0f172a;
+        letter-spacing: -0.01em;
+        line-height: 1.3;
+        margin: 0;
+    }
+    .ps-staff-meta {
+        font-size: 0.81rem;
+        color: #64748b;
+        margin-top: 2px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+    .ps-staff-meta-role {
+        color: #046B26;
+        font-weight: 600;
+    }
 
-<!-- Top Indicator Bar (Sesuai Referensi Gambar) -->
-<div class="d-flex align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom" style="font-size: 0.85rem;">
-    <div class="badge bg-light text-dark border px-3 py-2 fw-medium d-inline-flex align-items-center gap-2">
-        <i class="bi bi-people-fill text-success"></i>
-        <span>Tim saya <strong class="text-success ms-1">{{ $totalTeam }}</strong></span>
-    </div>
-    <div class="badge bg-light text-dark border px-3 py-2 fw-medium d-inline-flex align-items-center gap-2">
-        <i class="bi bi-check2-square text-warning"></i>
-        <span>Menunggu verifikasi <strong class="text-warning-emphasis ms-1">{{ $totalPendingTeam }}</strong></span>
-    </div>
-    <div class="badge bg-light text-secondary border px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2">
-        <i class="bi bi-person-fill text-secondary"></i>
-        <span class="text-dark">{{ $pegawai->name }}</span>
-    </div>
-</div>
+    /* Toolbar buttons */
+    .ps-btn-control {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 36px;
+        padding: 0 14px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: all 0.15s ease;
+    }
+    .ps-btn-neutral {
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #334155;
+    }
+    .ps-btn-neutral:hover {
+        border-color: #94a3b8;
+        background-color: #f8fafc;
+        color: #0f172a;
+    }
+    .ps-btn-primary {
+        background-color: #046B26;
+        border: 1px solid #046B26;
+        color: #ffffff;
+    }
+    .ps-btn-primary:hover:not(:disabled) {
+        background-color: #03541e;
+        border-color: #03541e;
+        color: #ffffff;
+    }
+    .ps-btn-primary:disabled {
+        background-color: #94a3b8;
+        border-color: #94a3b8;
+        color: #ffffff;
+        opacity: 0.72;
+        cursor: not-allowed;
+    }
+
+    /* Executive KPI Strip */
+    .ps-kpi-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        background-color: #f8fafc;
+        border-top: 1px solid #e2e8f0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .ps-kpi-item {
+        padding: 12px 24px;
+        border-right: 1px solid #e2e8f0;
+    }
+    .ps-kpi-item:last-child {
+        border-right: none;
+    }
+    .ps-kpi-label {
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        margin-bottom: 3px;
+    }
+    .ps-kpi-value {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #0f172a;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.25;
+    }
+    .ps-kpi-value.is-green { color: #046B26; }
+    .ps-kpi-value.is-amber { color: #b45309; }
+
+    /* Clean horizontal-ruled table */
+    #tableCatatanKegiatan {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+    }
+    #tableCatatanKegiatan thead th {
+        background-color: #046B26 !important;
+        color: #ffffff !important;
+        font-size: 0.72rem !important;
+        font-weight: 600 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 11px 14px !important;
+        border: none !important;
+        border-bottom: 1px solid #03541e !important;
+        vertical-align: middle;
+    }
+    #tableCatatanKegiatan tbody tr.date-group-header-row td {
+        background-color: #f8fafc !important;
+        border: none !important;
+        border-top: 1px solid #e2e8f0 !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        padding: 9px 18px !important;
+    }
+    #tableCatatanKegiatan tbody tr.task-row td {
+        background-color: #ffffff;
+        border: none !important;
+        border-bottom: 1px solid #eef2f6 !important;
+        padding: 14px 14px !important;
+        vertical-align: middle;
+        transition: background-color 0.12s ease;
+    }
+    #tableCatatanKegiatan tbody tr.task-row:hover td {
+        background-color: #f8fbf9 !important;
+    }
+    #tableCatatanKegiatan tbody tr.task-row:last-child td {
+        border-bottom: none !important;
+    }
+
+    /* Refined tags & status chips (architectural 6px radius, no bubbly pills) */
+    .ps-type-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 9px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: #334155;
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+    .ps-status-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        font-size: 0.74rem;
+        font-weight: 600;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+    .ps-status-approved { background-color: #ecfdf5; color: #046B26; border: 1px solid #bbf7d0; }
+    .ps-status-pending  { background-color: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .ps-status-revisi   { background-color: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .ps-status-rejected { background-color: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .ps-status-running  { background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .ps-status-draft    { background-color: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; }
+
+    .ps-evidence-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        font-size: 0.74rem;
+        font-weight: 500;
+        color: #046B26;
+        background-color: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 6px;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .ps-evidence-link:hover {
+        background-color: #046B26;
+        border-color: #046B26;
+        color: #ffffff;
+    }
+
+    /* Uniform 32x32 action buttons */
+    .ps-act-btn {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.88rem;
+        transition: all 0.15s ease;
+    }
+    .ps-act-view {
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #475569;
+    }
+    .ps-act-view:hover {
+        border-color: #046B26;
+        color: #046B26;
+        background-color: #f0fdf4;
+    }
+    .ps-act-approve {
+        background-color: #046B26;
+        border: 1px solid #046B26;
+        color: #ffffff;
+    }
+    .ps-act-approve:hover {
+        background-color: #03541e;
+        border-color: #03541e;
+        color: #ffffff;
+    }
+    .ps-act-revise {
+        background-color: #ffffff;
+        border: 1px solid #f59e0b;
+        color: #b45309;
+    }
+    .ps-act-revise:hover {
+        background-color: #fffbeb;
+        color: #92400e;
+    }
+    .ps-act-reject {
+        background-color: #ffffff;
+        border: 1px solid #fca5a5;
+        color: #dc2626;
+    }
+    .ps-act-reject:hover {
+        background-color: #fef2f2;
+        border-color: #dc2626;
+        color: #b91c1c;
+    }
+
+    @media (max-width: 991.98px) {
+        .ps-kpi-strip {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .ps-kpi-item {
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .ps-kpi-item:nth-child(2n) {
+            border-right: none;
+        }
+        .ps-kpi-item:nth-last-child(-n+2) {
+            border-bottom: none;
+        }
+    }
+    @media (max-width: 575.98px) {
+        .ps-profile-header {
+            padding: 16px;
+        }
+        .ps-kpi-item {
+            padding: 10px 14px;
+        }
+    }
+</style>
 
 @php
     $cleanWa = preg_replace('/\D/', '', $pegawai->nomor_wa ?? '');
@@ -47,121 +339,144 @@
         $cleanWa = '62' . substr($cleanWa, 1);
     }
     $waMsg = rawurlencode("Halo {$pegawai->name}, saya sedang meninjau catatan kegiatan Anda di SIMKINERJA.");
+
+    $nameParts = array_values(array_filter(explode(' ', trim(explode(',', (string) $pegawai->name)[0] ?? ''))));
+    $initials = strtoupper(
+        (isset($nameParts[0]) ? mb_substr($nameParts[0], 0, 1) : '') .
+        (isset($nameParts[1]) ? mb_substr($nameParts[1], 0, 1) : '')
+    ) ?: 'ST';
+
+    $pendingStaffCount = collect($groupedTasks)->flatten(1)->where('status', 'Menunggu Validasi')->count();
 @endphp
 
-<!-- Main Container Card -->
-<div class="card card-table mb-4">
-    <!-- Card Header Info Pegawai & Filter Periode -->
-    <div class="card-header bg-white p-3 p-md-4 border-bottom">
-        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
-            <!-- Left Info -->
-            <div class="d-flex align-items-center gap-3">
-                <div class="rounded-3 d-flex align-items-center justify-content-center text-white fw-bold shadow-xs flex-shrink-0" 
-                     style="width: 52px; height: 52px; background: linear-gradient(135deg, #046B26, #15432D); font-size: 1.25rem;">
-                    <i class="bi bi-journal-check"></i>
-                </div>
-                <div>
-                    <h5 class="fw-bold text-dark mb-1 d-flex align-items-center gap-2 flex-wrap" style="font-size: 1.15rem;">
-                        <span>Catatan kegiatan · {{ $pegawai->name }}</span>
-                        @if($pegawai->jabatan)
-                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill fw-normal" style="font-size: 0.72rem;">
-                                {{ $pegawai->jabatan }}
-                            </span>
-                        @endif
-                    </h5>
-                    <div class="text-muted small d-flex flex-wrap align-items-center gap-1.5" style="font-size: 0.83rem;">
-                        <span>{{ $pegawai->unit ?: 'Universitas Ibnu Sina' }}</span>
-                        <span class="text-secondary opacity-50">•</span>
-                        <span>{{ $totalTasks }} kegiatan (<strong class="text-success">{{ $disetujuiCount }} terverifikasi</strong>)</span>
-                        <span class="text-secondary opacity-50">•</span>
-                        <span>Total: <strong class="text-dark font-monospace">{{ $totalJamFormatted }}</strong></span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right Controls: Filter & Bulk Action -->
-            <div class="d-flex align-items-center flex-wrap gap-2">
-                <!-- Dropdown Periode -->
-                <div class="dropdown">
-                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-inline-flex align-items-center gap-2 px-3 py-2 rounded-2 bg-white fw-medium shadow-xs" 
-                            type="button" id="dropdownPeriode" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 0.84rem;">
-                        <i class="bi bi-calendar-event text-secondary"></i>
-                        <span>
-                            @if($isAllPeriod)
-                                Sepanjang periode
-                            @else
-                                {{ $daftarBulan[$bulan] ?? 'Bulan ' . $bulan }} {{ $tahun }}
-                            @endif
-                        </span>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="dropdownPeriode" style="max-height: 320px; overflow-y: auto; font-size: 0.84rem;">
-                        <li><h6 class="dropdown-header">Pilihan Periode</h6></li>
-                        <li>
-                            <a class="dropdown-item {{ $isAllPeriod ? 'active bg-success' : '' }}" 
-                               href="{{ route('pemantauan-staff.detail', ['id' => $pegawai->id, 'periode' => 'all', 'tahun' => $tahun]) }}">
-                                <i class="bi bi-clock-history me-1.5"></i>Sepanjang periode
-                            </a>
-                        </li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><h6 class="dropdown-header">Bulan (Tahun {{ $tahun }})</h6></li>
-                        @foreach($daftarBulan as $num => $namaBln)
-                            <li>
-                                <a class="dropdown-item {{ (!$isAllPeriod && (int)$bulan === $num) ? 'active bg-success' : '' }}" 
-                                   href="{{ route('pemantauan-staff.detail', ['id' => $pegawai->id, 'bulan' => $num, 'tahun' => $tahun]) }}">
-                                    {{ $namaBln }} {{ $tahun }}
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
-
-                <!-- Tombol Hubungi WhatsApp -->
-                @if(!empty($cleanWa))
-                    <a href="https://wa.me/{{ $cleanWa }}?text={{ $waMsg }}" target="_blank" 
-                       class="btn btn-sm btn-outline-success fw-semibold d-inline-flex align-items-center gap-1.5 px-3 py-2 rounded-2 shadow-xs bg-white" 
-                       style="font-size: 0.84rem;" title="Kirim Pesan WhatsApp ke {{ $pegawai->name }}">
-                        <i class="bi bi-whatsapp me-1"></i>
-                        <span>Beri umpan balik</span>
-                    </a>
-                @endif
-
-                <!-- Tombol Batch Approve -->
-                <button type="button" class="btn btn-sm text-white fw-bold d-inline-flex align-items-center gap-1.5 px-3 py-2 rounded-2 shadow-xs" 
-                        id="btnBatchApprove" style="background-color: #046B26; border-color: #046B26; font-size: 0.84rem;" disabled>
-                    <i class="bi bi-check2-all me-1"></i>
-                    <span>Setujui Terpilih (<span id="selectedCountBadge">0</span>)</span>
-                </button>
-            </div>
+<div class="ps-page-wrap">
+    <!-- Top Header Bar -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="ps-page-title">Rincian Kegiatan &amp; Validasi Staf</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb ps-breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('pemantauan-staff.index') }}">Pemantauan Staf</a></li>
+                    <li class="breadcrumb-item active text-dark fw-medium" aria-current="page">{{ $pegawai->name }}</li>
+                </ol>
+            </nav>
         </div>
+
+        <a href="{{ route('pemantauan-staff.index', ['bulan' => $bulan === 'all' ? now()->month : $bulan, 'tahun' => $tahun]) }}"
+           class="ps-btn-back">
+            <i class="bi bi-arrow-left"></i>
+            <span>Kembali ke Pemantauan Staf</span>
+        </a>
     </div>
 
-    <!-- Table Card Body -->
-    <div class="card-body p-0">
+    <!-- Main Unified Card -->
+    <div class="ps-detail-card mb-4">
+        <!-- Profile & Action Toolbar -->
+        <div class="ps-profile-header">
+            <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="ps-avatar" aria-hidden="true">{{ $initials }}</div>
+                    <div>
+                        <h2 class="ps-staff-name">{{ $pegawai->name }}</h2>
+                        <div class="ps-staff-meta">
+                            @if($pegawai->jabatan)
+                                <span class="ps-staff-meta-role">{{ $pegawai->jabatan }}</span>
+                                <span aria-hidden="true">&middot;</span>
+                            @endif
+                            <span>{{ $pegawai->unit ?: 'Universitas Ibnu Sina Batam' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Period Filter, Feedback & Batch Approve -->
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <div class="dropdown">
+                        <button class="ps-btn-control ps-btn-neutral dropdown-toggle"
+                                type="button" id="dropdownPeriode" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-calendar3 text-secondary"></i>
+                            <span>
+                                @if($isAllPeriod)
+                                    Sepanjang Periode
+                                @else
+                                    {{ $daftarBulan[$bulan] ?? 'Bulan ' . $bulan }} {{ $tahun }}
+                                @endif
+                            </span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border" aria-labelledby="dropdownPeriode" style="max-height: 320px; overflow-y: auto; font-size: 0.83rem;">
+                            <li><h6 class="dropdown-header text-uppercase" style="font-size: 0.68rem; letter-spacing: 0.05em;">Pilihan Periode</h6></li>
+                            <li>
+                                <a class="dropdown-item {{ $isAllPeriod ? 'active' : '' }}"
+                                   style="{{ $isAllPeriod ? 'background-color: #046B26;' : '' }}"
+                                   href="{{ route('pemantauan-staff.detail', ['id' => $pegawai->id, 'periode' => 'all', 'tahun' => $tahun]) }}">
+                                    <i class="bi bi-clock-history me-1.5"></i>Sepanjang Periode
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><h6 class="dropdown-header text-uppercase" style="font-size: 0.68rem; letter-spacing: 0.05em;">Bulan ({{ $tahun }})</h6></li>
+                            @foreach($daftarBulan as $num => $namaBln)
+                                <li>
+                                    <a class="dropdown-item {{ (!$isAllPeriod && (int)$bulan === $num) ? 'active' : '' }}"
+                                       style="{{ (!$isAllPeriod && (int)$bulan === $num) ? 'background-color: #046B26;' : '' }}"
+                                       href="{{ route('pemantauan-staff.detail', ['id' => $pegawai->id, 'bulan' => $num, 'tahun' => $tahun]) }}">
+                                        {{ $namaBln }} {{ $tahun }}
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+
+                    @if(!empty($cleanWa))
+                        <a href="https://wa.me/{{ $cleanWa }}?text={{ $waMsg }}" target="_blank"
+                           class="ps-btn-control ps-btn-neutral text-decoration-none"
+                           title="Kirim Pesan WhatsApp ke {{ $pegawai->name }}">
+                            <i class="bi bi-whatsapp" style="color: #046B26;"></i>
+                            <span>Umpan Balik</span>
+                        </a>
+                    @endif
+
+                    <button type="button" class="ps-btn-control ps-btn-primary" id="btnBatchApprove" disabled>
+                        <i class="bi bi-check2-all"></i>
+                        <span>Setujui Terpilih (<span id="selectedCountBadge">0</span>)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Executive Summary KPI Strip -->
+        <div class="ps-kpi-strip">
+            <div class="ps-kpi-item">
+                <div class="ps-kpi-label">Total Kegiatan</div>
+                <div class="ps-kpi-value">{{ $totalTasks }}</div>
+            </div>
+            <div class="ps-kpi-item">
+                <div class="ps-kpi-label">Terverifikasi</div>
+                <div class="ps-kpi-value is-green">{{ $disetujuiCount }}</div>
+            </div>
+            <div class="ps-kpi-item">
+                <div class="ps-kpi-label">Menunggu Validasi</div>
+                <div class="ps-kpi-value {{ $pendingStaffCount > 0 ? 'is-amber' : '' }}">{{ $pendingStaffCount }}</div>
+            </div>
+            <div class="ps-kpi-item">
+                <div class="ps-kpi-label">Total Jam Kerja</div>
+                <div class="ps-kpi-value">{{ $totalJamFormatted }}</div>
+            </div>
+        </div>
+
+        <!-- Table Section -->
         <div class="table-responsive">
-            <table class="table table-bordered align-middle mb-0 w-100" id="tableCatatanKegiatan" style="border-collapse: collapse; border-color: #e2e8f0;">
-                <thead style="background-color: #046B26 !important; color: #ffffff !important;">
+            <table class="table align-middle mb-0" id="tableCatatanKegiatan">
+                <thead>
                     <tr>
-                        <th width="38px" class="text-center align-middle" style="background-color: #046B26 !important; color: #ffffff !important; border: 1px solid #03541e; padding: 12px 6px;">
+                        <th width="42px" class="text-center">
                             <input type="checkbox" id="checkAllMaster" class="form-check-input" style="cursor: pointer; width: 16px; height: 16px;">
                         </th>
-                        <th width="125px" class="text-center align-middle" style="background-color: #046B26 !important; color: #ffffff !important; font-weight: 600; font-size: 0.85rem; border: 1px solid #03541e; padding: 12px 8px;">
-                            Jam
-                        </th>
-                        <th width="140px" class="text-center align-middle" style="background-color: #046B26 !important; color: #ffffff !important; font-weight: 600; font-size: 0.85rem; border: 1px solid #03541e; padding: 12px 8px;">
-                            Total jam kerja
-                        </th>
-                        <th class="align-middle" style="background-color: #046B26 !important; color: #ffffff !important; font-weight: 600; font-size: 0.85rem; border: 1px solid #03541e; padding: 12px 14px;">
-                            Kegiatan
-                        </th>
-                        <th width="115px" class="text-center align-middle" style="background-color: #046B26 !important; color: #ffffff !important; font-weight: 600; font-size: 0.85rem; border: 1px solid #03541e; padding: 12px 8px;">
-                            Jenis
-                        </th>
-                        <th width="135px" class="text-center align-middle" style="background-color: #046B26 !important; color: #ffffff !important; font-weight: 600; font-size: 0.85rem; border: 1px solid #03541e; padding: 12px 8px;">
-                            Status
-                        </th>
-                        <th width="150px" class="text-center align-middle" style="background-color: #046B26 !important; color: #ffffff !important; font-weight: 600; font-size: 0.85rem; border: 1px solid #03541e; padding: 12px 8px;">
-                            Aksi
-                        </th>
+                        <th width="130px" class="text-center">Jam</th>
+                        <th width="135px" class="text-center">Total Jam Kerja</th>
+                        <th>Kegiatan &amp; Bukti Pelaksanaan</th>
+                        <th width="120px" class="text-center">Jenis</th>
+                        <th width="135px" class="text-center">Status</th>
+                        <th width="160px" class="text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -310,9 +625,7 @@
                                         @endif
 
                                         @if(!empty($t['url_external']))
-                                            <a href="{{ $t['url_external'] }}" target="_blank" 
-                                               class="badge bg-light text-primary border border-primary-subtle text-decoration-none py-1 px-2 d-inline-flex align-items-center gap-1"
-                                               style="font-size: 0.73rem;">
+                                            <a href="{{ $t['url_external'] }}" target="_blank" class="ps-evidence-link">
                                                 <i class="bi bi-link-45deg"></i>
                                                 <span>Bukti Tautan</span>
                                             </a>
@@ -338,84 +651,84 @@
                                 </td>
 
                                 <!-- Jenis Kegiatan -->
-                                <td class="text-center align-middle px-2">
+                                <td class="text-center align-middle">
                                     @php
                                         $katLower = strtolower($t['kategori']);
                                     @endphp
                                     @if(str_contains($katLower, 'panitia'))
-                                        <span class="badge bg-light text-dark border px-2 py-1 small fw-normal">
-                                            <i class="bi bi-circle-fill text-primary me-1" style="font-size: 6px; vertical-align: middle;"></i>Kepanitiaan
+                                        <span class="ps-type-chip">
+                                            <i class="bi bi-circle-fill text-primary" style="font-size: 6px;"></i>Kepanitiaan
                                         </span>
                                     @elseif(str_contains($katLower, 'insident'))
-                                        <span class="badge bg-light text-dark border px-2 py-1 small fw-normal">
-                                            <i class="bi bi-circle-fill text-warning me-1" style="font-size: 6px; vertical-align: middle;"></i>Insidentil
+                                        <span class="ps-type-chip">
+                                            <i class="bi bi-circle-fill text-warning" style="font-size: 6px;"></i>Insidentil
                                         </span>
                                     @else
-                                        <span class="badge bg-light text-dark border px-2 py-1 small fw-normal">
-                                            <i class="bi bi-circle-fill text-success me-1" style="font-size: 6px; vertical-align: middle;"></i>Rutinitas
+                                        <span class="ps-type-chip">
+                                            <i class="bi bi-circle-fill" style="font-size: 6px; color: #046B26;"></i>Rutinitas
                                         </span>
                                     @endif
                                 </td>
 
                                 <!-- Status Badge -->
-                                <td class="text-center align-middle px-2 status-cell">
+                                <td class="text-center align-middle status-cell">
                                     @if($isApproved)
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1 fw-bold" style="font-size: 0.78rem;">
-                                            <i class="bi bi-check2-circle me-1"></i>Terverifikasi
+                                        <span class="ps-status-chip ps-status-approved">
+                                            <i class="bi bi-check2-circle"></i>Terverifikasi
                                         </span>
                                     @elseif($isPending)
-                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning px-2.5 py-1 fw-bold" style="font-size: 0.78rem;">
-                                            <i class="bi bi-hourglass-split me-1"></i>Menunggu
+                                        <span class="ps-status-chip ps-status-pending">
+                                            <i class="bi bi-clock-history"></i>Menunggu
                                         </span>
                                     @elseif($isRevisi)
-                                        <span class="badge bg-danger-subtle text-danger border border-danger px-2.5 py-1 fw-bold" style="font-size: 0.78rem;">
-                                            <i class="bi bi-arrow-repeat me-1"></i>Revisi
+                                        <span class="ps-status-chip ps-status-revisi">
+                                            <i class="bi bi-arrow-repeat"></i>Revisi
                                         </span>
                                     @elseif($isRejected)
-                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary px-2.5 py-1 fw-bold" style="font-size: 0.78rem;">
-                                            <i class="bi bi-x-circle me-1"></i>Ditolak
+                                        <span class="ps-status-chip ps-status-rejected">
+                                            <i class="bi bi-x-circle"></i>Ditolak
                                         </span>
                                     @elseif($isRunning)
-                                        <span class="badge bg-primary-subtle text-primary border border-primary px-2.5 py-1 fw-bold" style="font-size: 0.78rem;">
-                                            <i class="bi bi-play-circle me-1"></i>Berjalan
+                                        <span class="ps-status-chip ps-status-running">
+                                            <i class="bi bi-play-circle"></i>Berjalan
                                         </span>
                                     @else
-                                        <span class="badge bg-light text-muted border px-2.5 py-1 fw-medium" style="font-size: 0.78rem;">
+                                        <span class="ps-status-chip ps-status-draft">
                                             Draft
                                         </span>
                                     @endif
                                 </td>
 
                                 <!-- Aksi Validasi Atasan -->
-                                <td class="text-center align-middle px-2 action-cell">
-                                    <div class="d-inline-flex align-items-center gap-1">
+                                <td class="text-center align-middle action-cell">
+                                    <div class="d-inline-flex align-items-center gap-1.5">
                                         <!-- Tombol Preview Detail -->
-                                        <button type="button" class="btn btn-sm btn-light border px-2 py-1 btn-view-task-detail" 
+                                        <button type="button" class="ps-act-btn ps-act-view btn-view-task-detail"
                                                 data-id="{{ $t['id'] }}" title="Lihat Rincian Tugas">
-                                            <i class="bi bi-eye text-primary"></i>
+                                            <i class="bi bi-eye"></i>
                                         </button>
 
                                         @if($t['can_validate'])
                                             @if(!$isApproved)
                                                 <!-- Tombol Setujui -->
-                                                <button type="button" class="btn btn-sm btn-success px-2 py-1 btn-action-approve" 
+                                                <button type="button" class="ps-act-btn ps-act-approve btn-action-approve"
                                                         data-id="{{ $t['id'] }}" data-title="{{ $t['uraian_tugas'] }}" title="Setujui Tugas">
                                                     <i class="bi bi-check-lg"></i>
                                                 </button>
 
                                                 <!-- Tombol Minta Revisi -->
-                                                <button type="button" class="btn btn-sm btn-outline-warning px-2 py-1 btn-action-revise" 
+                                                <button type="button" class="ps-act-btn ps-act-revise btn-action-revise"
                                                         data-id="{{ $t['id'] }}" data-title="{{ $t['uraian_tugas'] }}" title="Minta Revisi">
                                                     <i class="bi bi-arrow-repeat"></i>
                                                 </button>
 
                                                 <!-- Tombol Tolak -->
-                                                <button type="button" class="btn btn-sm btn-outline-danger px-2 py-1 btn-action-reject" 
+                                                <button type="button" class="ps-act-btn ps-act-reject btn-action-reject"
                                                         data-id="{{ $t['id'] }}" data-title="{{ $t['uraian_tugas'] }}" title="Tolak Tugas">
                                                     <i class="bi bi-x-lg"></i>
                                                 </button>
                                             @else
-                                                <span class="text-success small fw-medium" title="Telah Disetujui">
+                                                <span class="small fw-semibold" style="color: #046B26;" title="Telah Disetujui">
                                                     <i class="bi bi-check-all fs-6"></i>
                                                 </span>
                                             @endif

@@ -1,6 +1,6 @@
 @extends('layouts.dashboard.template')
 
-@push('style')
+@section('content')
 <style>
     .uis-choice-group {
         display: flex;
@@ -51,9 +51,6 @@
         }
     }
 </style>
-@endpush
-
-@section('content')
 <div class="pagetitle">
     <h1>Edit Kegiatan</h1>
     <nav>
