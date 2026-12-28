@@ -93,11 +93,29 @@
             -webkit-font-smoothing: antialiased;
         }
         #main {
-            padding: 18px 24px 32px 24px !important;
+            padding-top: 20px !important;
+            padding-bottom: 32px !important;
         }
-        @media (max-width: 767.98px) {
+        @media (min-width: 992px) {
+            .header,
+            .topbar-nav .topbar-container,
+            #main,
+            #footer {
+                padding-left: 48px !important;
+                padding-right: 48px !important;
+            }
+        }
+        @media (max-width: 991.98px) {
+            .header,
+            .topbar-nav .topbar-container,
+            #main,
+            #footer {
+                padding-left: 20px !important;
+                padding-right: 20px !important;
+            }
             #main {
-                padding: 14px 14px 24px 14px !important;
+                padding-top: 16px !important;
+                padding-bottom: 24px !important;
             }
         }
 
