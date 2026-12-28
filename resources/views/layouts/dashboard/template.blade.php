@@ -82,6 +82,192 @@
         .flatpickr-day.today {
             border-color: #046B26 !important;
         }
+
+        /* =====================================================================
+           UIS EXECUTIVE ACADEMIC DESIGN SYSTEM (Global Anti-AI Polish)
+           Applied cleanly across all menus & pages
+           ===================================================================== */
+        body {
+            background-color: #f8fafc !important;
+            color: #1e293b;
+            -webkit-font-smoothing: antialiased;
+        }
+        #main {
+            padding: 18px 24px 32px 24px !important;
+        }
+        @media (max-width: 767.98px) {
+            #main {
+                padding: 14px 14px 24px 14px !important;
+            }
+        }
+
+        /* Editorial Page Header & Breadcrumb */
+        #main .pagetitle {
+            margin-bottom: 18px !important;
+        }
+        #main .pagetitle h1 {
+            font-size: 1.32rem !important;
+            font-weight: 700 !important;
+            color: #0f172a !important;
+            letter-spacing: -0.02em;
+            line-height: 1.25;
+            margin-bottom: 4px !important;
+        }
+        #main .pagetitle .breadcrumb {
+            font-size: 0.79rem !important;
+            color: #64748b;
+            margin-bottom: 0 !important;
+        }
+        #main .pagetitle .breadcrumb a {
+            color: #475569;
+            text-decoration: none;
+        }
+        #main .pagetitle .breadcrumb a:hover {
+            color: #046B26;
+        }
+        #main .pagetitle .breadcrumb .breadcrumb-item.active {
+            color: #0f172a;
+            font-weight: 500;
+        }
+
+        /* Architectural Cards */
+        #main .card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 12px !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        #main .card .card-body {
+            padding: 20px 22px;
+        }
+        #main .card .card-title {
+            font-size: 1rem !important;
+            font-weight: 700 !important;
+            color: #0f172a !important;
+            letter-spacing: -0.015em;
+            padding: 0 0 12px 0;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        #main .card-header-green {
+            background: #046B26 !important;
+            background-image: none !important;
+            color: #ffffff !important;
+            padding: 13px 20px !important;
+            border-bottom: 1px solid #03541e !important;
+        }
+
+        /* Editorial Tables & DataTables */
+        #main table.table {
+            border-color: #e2e8f0;
+            font-variant-numeric: tabular-nums;
+        }
+        #main table.table thead th {
+            font-size: 0.74rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            vertical-align: middle;
+        }
+        #main table.table tbody td {
+            vertical-align: middle;
+            border-color: #eef2f6;
+            color: #1e293b;
+        }
+        #main table.table-hover tbody tr:hover td {
+            background-color: #f8fbf9 !important;
+        }
+        #main .dataTables_wrapper .dataTables_length,
+        #main .dataTables_wrapper .dataTables_filter {
+            margin-bottom: 12px;
+            font-size: 0.82rem;
+            color: #475569;
+        }
+        #main .dataTables_wrapper .dataTables_filter input,
+        #main .dataTables_wrapper .dataTables_length select {
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 8px !important;
+            padding: 4px 10px !important;
+            font-size: 0.82rem !important;
+            background-color: #ffffff;
+        }
+        #main .dataTables_wrapper .dataTables_filter input:focus,
+        #main .dataTables_wrapper .dataTables_length select:focus {
+            border-color: #046B26 !important;
+            box-shadow: 0 0 0 3px rgba(4, 107, 38, 0.12) !important;
+            outline: none;
+        }
+        #main .dataTables_wrapper .dataTables_info,
+        #main .dataTables_wrapper .dataTables_paginate {
+            margin-top: 12px;
+            font-size: 0.81rem;
+            color: #64748b;
+        }
+        #main .pagination .page-link {
+            border-radius: 7px;
+            margin: 0 2px;
+            border-color: #e2e8f0;
+            color: #334155;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        #main .pagination .page-item.active .page-link {
+            background-color: #046B26 !important;
+            border-color: #046B26 !important;
+            color: #ffffff !important;
+        }
+
+        /* Crisp Form Controls & Buttons */
+        #main .form-label {
+            font-size: 0.83rem;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+        #main .form-control,
+        #main .form-select {
+            border-color: #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.86rem;
+            color: #0f172a;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        #main .form-control:focus,
+        #main .form-select:focus {
+            border-color: #046B26 !important;
+            box-shadow: 0 0 0 3px rgba(4, 107, 38, 0.12) !important;
+        }
+        #main .btn {
+            border-radius: 8px;
+            font-weight: 600;
+            letter-spacing: 0.005em;
+        }
+        #main .btn-success {
+            background-color: #046B26;
+            border-color: #046B26;
+        }
+        #main .btn-success:hover {
+            background-color: #03541e;
+            border-color: #03541e;
+        }
+
+        /* Clean Modals */
+        .modal-content {
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 12px !important;
+            box-shadow: 0 18px 42px rgba(15, 23, 42, 0.14) !important;
+            overflow: hidden;
+        }
+        .modal-header {
+            padding: 14px 20px;
+        }
+        .modal-body {
+            padding: 18px 20px;
+        }
+        .modal-footer {
+            padding: 12px 20px;
+            border-top: 1px solid #e2e8f0;
+        }
     </style>
 
 </head>

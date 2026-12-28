@@ -615,7 +615,7 @@
 <div class="modal fade" id="modalExportRekapitulasi" tabindex="-1" aria-labelledby="modalExportRekapitulasiLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
-            <div class="modal-header text-white px-4 py-3" style="background-color: #15432d;">
+            <div class="modal-header text-white px-4 py-3" style="background-color: #046B26;">
                 <h5 class="modal-title fw-bold fs-6 d-flex align-items-center gap-2" id="modalExportRekapitulasiLabel">
                     <i class="bi bi-file-earmark-arrow-down-fill"></i>
                     <span>Export Rekapitulasi Capaian & Diagnosis Kinerja</span>
@@ -732,7 +732,7 @@
                     Batal
                 </button>
                 <div class="d-flex gap-2">
-                    <button type="button" id="btn-modal-export-excel" class="btn btn-success px-3 fw-bold text-white shadow-xs d-inline-flex align-items-center gap-1.5" style="background-color: #15432d; border-color: #15432d;">
+                    <button type="button" id="btn-modal-export-excel" class="btn btn-success px-3 fw-bold text-white shadow-xs d-inline-flex align-items-center gap-1.5" style="background-color: #046B26; border-color: #046B26;">
                         <i class="bi bi-file-earmark-excel-fill"></i>
                         <span>Unduh Excel</span>
                     </button>
@@ -1150,7 +1150,7 @@ $(document).ready(function() {
                         icon: 'warning',
                         title: 'Perhatian',
                         text: 'Silakan tentukan minimal tanggal mulai atau tanggal selesai.',
-                        confirmButtonColor: '#15432d'
+                        confirmButtonColor: '#046B26'
                     });
                 } else {
                     alert('Silakan tentukan minimal tanggal mulai atau tanggal selesai.');
@@ -1164,7 +1164,7 @@ $(document).ready(function() {
                         icon: 'warning',
                         title: 'Perhatian',
                         text: 'Tanggal mulai tidak boleh lebih besar dari tanggal selesai.',
-                        confirmButtonColor: '#15432d'
+                        confirmButtonColor: '#046B26'
                     });
                 } else {
                     alert('Tanggal mulai tidak boleh lebih besar dari tanggal selesai.');

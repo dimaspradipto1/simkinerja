@@ -30,7 +30,7 @@
 </div>
 
 <!-- Filter Bar -->
-<div class="card border-0 shadow-sm rounded-4 mb-4 bg-white" style="border-left: 5px solid #15432D !important;">
+<div class="card border-0 shadow-sm rounded-4 mb-4 bg-white" style="border-left: 5px solid #046B26 !important;">
     <div class="card-body p-3.5">
         <form method="GET" action="{{ route('laporan-kinerja-pegawai.index') }}" class="row g-2.5 align-items-end">
             <div class="col-md-3">

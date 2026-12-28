@@ -47,7 +47,7 @@
 <div class="modal fade" id="modalImportExcel" tabindex="-1" aria-labelledby="modalImportExcelLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
-            <div class="modal-header text-white" style="background-color: #15432d;">
+            <div class="modal-header text-white" style="background-color: #046B26;">
                 <h5 class="modal-title fw-bold" id="modalImportExcelLabel">
                     <i class="bi bi-file-earmark-excel me-2"></i> Import User Excel
                 </h5>
@@ -79,7 +79,7 @@
                 </div>
                 <div class="modal-footer bg-light">
                     <button type="button" class="btn btn-secondary px-3" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-success px-4 text-white fw-bold" style="background-color: #15432d; border-color: #15432d;">
+                    <button type="submit" class="btn btn-success px-4 text-white fw-bold" style="background-color: #046B26; border-color: #046B26;">
                         <i class="bi bi-upload me-1"></i> Import Data
                     </button>
                 </div>

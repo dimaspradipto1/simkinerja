@@ -17,7 +17,7 @@
         <div class="col-xl-4">
             <div class="card shadow-sm border-0">
                 <div class="card-body profile-card pt-4 d-flex flex-column align-items-center text-center">
-                    <img src="{{ $user->avatar_url }}" alt="Profile" class="rounded-circle shadow-sm mb-3" style="width: 110px; height: 110px; object-fit: cover; border: 3px solid #15432d;">
+                    <img src="{{ $user->avatar_url }}" alt="Profile" class="rounded-circle shadow-sm mb-3" style="width: 110px; height: 110px; object-fit: cover; border: 3px solid #046B26;">
                     <h5 class="fw-bold text-dark mb-1">{{ $user->name }}</h5>
                     <div class="d-flex flex-wrap justify-content-center gap-1 mb-2">
                         @php
@@ -80,7 +80,7 @@
 
                         <!-- Tab 1: Ringkasan Profil -->
                         <div class="tab-pane fade show active profile-overview" id="profile-overview" role="tabpanel">
-                            <h6 class="card-title fw-bold text-success mb-3" style="color: #15432d !important;">Informasi Kepegawaian</h6>
+                            <h6 class="card-title fw-bold text-success mb-3" style="color: #046B26 !important;">Informasi Kepegawaian</h6>
 
                             <div class="row mb-3">
                                 <div class="col-lg-4 col-md-4 text-muted fw-semibold">Nama Lengkap</div>
@@ -123,7 +123,7 @@
 
                             <hr class="my-4">
 
-                            <h6 class="card-title fw-bold text-success mb-3" style="color: #15432d !important;">Jabatan Kepanitiaan</h6>
+                            <h6 class="card-title fw-bold text-success mb-3" style="color: #046B26 !important;">Jabatan Kepanitiaan</h6>
 
                             @php
                                 $daftarKepanitiaan = $user->daftar_jabatan_kepanitiaan;
@@ -155,7 +155,7 @@
                                     <div class="col-md-8 col-lg-9">
                                         <div class="d-flex align-items-center gap-3 flex-wrap">
                                             <div class="position-relative">
-                                                <img id="avatarPreview" src="{{ $user->avatar_url }}" alt="Preview Foto" class="rounded-circle shadow-sm" style="width: 85px; height: 85px; object-fit: cover; border: 2px solid #15432d;">
+                                                <img id="avatarPreview" src="{{ $user->avatar_url }}" alt="Preview Foto" class="rounded-circle shadow-sm" style="width: 85px; height: 85px; object-fit: cover; border: 2px solid #046B26;">
                                             </div>
                                             <div class="d-flex flex-column gap-1 flex-grow-1">
                                                 <div class="input-group input-group-sm">
@@ -242,7 +242,7 @@
 
                                 <hr class="my-4">
                                 <div class="d-flex align-items-center justify-content-between mb-3">
-                                    <h6 class="fw-bold text-success mb-0" style="color: #15432d !important;">Jabatan Kepanitiaan (Dinamis / Nullable)</h6>
+                                    <h6 class="fw-bold text-success mb-0" style="color: #046B26 !important;">Jabatan Kepanitiaan (Dinamis / Nullable)</h6>
                                     <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" id="btn-add-profile-kepanitiaan">
                                         <i class="bi bi-plus-circle me-1"></i> Tambah Kepanitiaan
                                     </button>
@@ -290,7 +290,7 @@
                                 @endif
 
                                 <div class="text-end mt-4">
-                                    <button type="submit" class="btn btn-success px-4 text-white fw-bold" style="background-color: #15432d; border-color: #15432d;">
+                                    <button type="submit" class="btn btn-success px-4 text-white fw-bold" style="background-color: #046B26; border-color: #046B26;">
                                         <i class="bi bi-save me-1"></i> Simpan Perubahan
                                     </button>
                                 </div>

@@ -40,7 +40,7 @@
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
                 <div class="d-flex align-items-center gap-3">
                     <div class="rounded-3 d-flex align-items-center justify-content-center text-white shadow-2xs flex-shrink-0" 
-                         style="width: 44px; height: 44px; background: linear-gradient(135deg, #046B26, #15432D); font-size: 1.2rem;">
+                         style="width: 44px; height: 44px; background-color: #046B26; font-size: 1.2rem;">
                         <i class="bi bi-diagram-3-fill"></i>
                     </div>
                     <div>
@@ -75,7 +75,7 @@
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
                 <div class="d-flex align-items-center gap-3">
                     <div class="rounded-3 d-flex align-items-center justify-content-center text-white shadow-2xs flex-shrink-0" 
-                         style="width: 44px; height: 44px; background: linear-gradient(135deg, #046B26, #15432D); font-size: 1.2rem;">
+                         style="width: 44px; height: 44px; background-color: #046B26; font-size: 1.2rem;">
                         <i class="bi bi-person-badge"></i>
                     </div>
                     <div>
@@ -198,7 +198,7 @@
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
             <!-- Modal Header -->
-            <div class="modal-header text-white px-4 py-3" style="background: linear-gradient(135deg, #15432D 0%, #1e5c3e 100%);">
+            <div class="modal-header text-white px-4 py-3" style="background-color: #046B26;">
                 <div class="d-flex align-items-center gap-3">
                     <div id="modalStaffAvatar" class="avatar-circle rounded-circle text-white d-flex align-items-center justify-content-center fw-bold shadow-sm me-3" style="width: 44px; height: 44px; min-width: 44px; font-size: 14px; background: #047857; margin-right: 14px !important;">
                         ST
