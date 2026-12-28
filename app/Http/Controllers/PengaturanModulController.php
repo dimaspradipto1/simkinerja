@@ -254,7 +254,6 @@ class PengaturanModulController extends Controller
         }
 
         $validated = $request->validate([
-            'access_mode' => ['required', 'in:all,restricted'],
             'user_ids' => ['nullable', 'array'],
             'user_ids.*' => ['integer', 'exists:users,id'],
             'is_active' => ['nullable', 'boolean'],
@@ -265,18 +264,16 @@ class PengaturanModulController extends Controller
             $isActive = true;
         }
 
+        // Konsep tegas: Dicentang = Aktif, Tidak dicentang = Tidak Aktif
         $userIds = $validated['user_ids'] ?? [];
-        ModuleAccess::syncModuleAccess($code, $validated['access_mode'], $userIds, Auth::id(), $isActive);
+        ModuleAccess::syncModuleAccess($code, 'restricted', $userIds, Auth::id(), $isActive);
 
         if (!empty($module['external_app_id'])) {
             ExternalApp::where('id', $module['external_app_id'])->update(['is_active' => $isActive]);
         }
 
-        $modeText = $validated['access_mode'] === 'all'
-            ? 'Semua Pengguna Aktif'
-            : ('Terbatas (' . count($userIds) . ' pengguna terpilih)');
-
-        Alert::success('Hak Akses Disimpan', "Akses modul \"{$module['name']}\" diperbarui menjadi: {$modeText}.")
+        $count = count($userIds);
+        Alert::success('Hak Akses Disimpan', "Akses modul \"{$module['name']}\" diperbarui: {$count} pengguna aktif (dicentang).")
             ->toToast()->autoClose(4000)->timerProgressBar();
 
         return redirect()->route('pengaturan-modul.detail', $code);

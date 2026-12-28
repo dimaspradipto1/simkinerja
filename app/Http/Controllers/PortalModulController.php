@@ -21,8 +21,8 @@ class PortalModulController extends Controller
 
         KepanitiaanSesiAbsensi::deleteWithoutKepanitiaan();
 
-        $canAccessKinerja = ($user->canAccessKinerja() && \App\Models\ModuleAccess::userCanAccess($user, 'simkinerja')) || $user->hasActualAdminPrivilege();
-        $canAccessKepanitiaan = ($user->canAccessAbsensi() && \App\Models\ModuleAccess::userCanAccess($user, 'kepanitiaan')) || $user->hasActualAdminPrivilege();
+        $canAccessKinerja = ($user->canAccessKinerja() || $user->hasActualAdminPrivilege()) && \App\Models\ModuleAccess::userCanAccess($user, 'simkinerja');
+        $canAccessKepanitiaan = ($user->canAccessAbsensi() || $user->hasActualAdminPrivilege()) && \App\Models\ModuleAccess::userCanAccess($user, 'kepanitiaan');
 
         // Ambil sesi absensi kepanitiaan yang sedang aktif (is_active = true), terbaru -> lama
         $activeKepanitiaanSessions = collect();

@@ -29,32 +29,21 @@
 <form action="{{ route('pengaturan-modul.save-access', $module['code']) }}" method="POST" id="formModuleAccess">
     @csrf
 
-    <!-- Card 1: Kebijakan Mode Akses -->
+    <!-- Card 1: Ringkasan Status & Simpan -->
     <div class="card border shadow-xs rounded-3 bg-white mb-4" style="border-color: #e2e8f0 !important;">
         <div class="card-body p-4">
             <div class="row g-3 align-items-center justify-content-between">
-                <div class="col-lg-8">
-                    <div class="fw-bold text-dark mb-2" style="font-size: 0.92rem;">Mode Akses Modul</div>
-                    <div class="d-flex flex-wrap gap-3">
-                        <label class="d-flex align-items-start gap-2.5 p-3 rounded-2 border flex-grow-1" style="cursor: pointer; min-width: 240px; border-color: {{ $module['access_mode'] === 'all' ? '#046B26' : '#cbd5e1' }} !important; background-color: {{ $module['access_mode'] === 'all' ? '#f0fdf4' : '#ffffff' }};" id="labelModeAll">
-                            <input type="radio" name="access_mode" value="all" class="form-check-input mt-1" id="radioModeAll" {{ $module['access_mode'] === 'all' ? 'checked' : '' }}>
-                            <div>
-                                <div class="fw-bold text-dark" style="font-size: 0.86rem;">Semua Pengguna Aktif OTK</div>
-                                <div class="text-muted" style="font-size: 0.76rem;">Seluruh {{ $users->count() }} staf aktif otomatis dapat melihat &amp; membuka modul ini.</div>
-                            </div>
-                        </label>
-
-                        <label class="d-flex align-items-start gap-2.5 p-3 rounded-2 border flex-grow-1" style="cursor: pointer; min-width: 240px; border-color: {{ $module['access_mode'] === 'restricted' ? '#046B26' : '#cbd5e1' }} !important; background-color: {{ $module['access_mode'] === 'restricted' ? '#f0fdf4' : '#ffffff' }};" id="labelModeRestricted">
-                            <input type="radio" name="access_mode" value="restricted" class="form-check-input mt-1" id="radioModeRestricted" {{ $module['access_mode'] === 'restricted' ? 'checked' : '' }}>
-                            <div>
-                                <div class="fw-bold text-dark" style="font-size: 0.86rem;">Hanya Pengguna / Unit Terpilih</div>
-                                <div class="text-muted" style="font-size: 0.76rem;">Hanya staf OTK yang dicentang di bawah (+ Admin) yang bisa mengakses modul ini.</div>
-                            </div>
-                        </label>
+                <div class="col-lg-7">
+                    <div class="d-flex align-items-start gap-2.5 p-3 rounded-2" style="background-color: #E8F5EC; border: 1px solid #bbf7d0; color: #034418; font-size: 0.83rem;">
+                        <i class="bi bi-check2-square mt-0.5 flex-shrink-0" style="color: #046B26; font-size: 1rem;"></i>
+                        <div>
+                            <strong>Aturan Hak Akses Modul:</strong>
+                            Pengguna yang <strong>dicentang (☑)</strong> berstatus <strong>Aktif</strong> (modul tampil di Daftar Modul &amp; dapat diakses). Pengguna yang <strong>tidak dicentang (☐)</strong> berstatus <strong>Tidak Aktif</strong> (modul disembunyikan &amp; tidak dapat diakses).
+                        </div>
                     </div>
                 </div>
 
-                <div class="col-lg-4 d-flex flex-column align-items-lg-end gap-2">
+                <div class="col-lg-5 d-flex flex-column align-items-lg-end gap-2">
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" name="is_active" value="1" id="switchModulActive"
                                {{ $module['is_active'] ? 'checked' : '' }} {{ $module['code'] === 'simkinerja' ? 'disabled' : '' }}>
@@ -64,9 +53,13 @@
                         <label class="form-check-label fw-semibold small text-dark" for="switchModulActive">Modul Aktif di Portal</label>
                     </div>
 
+                    @php
+                        $isInitiallyAll = ($module['access_mode'] ?? 'all') === 'all';
+                        $initialCheckedCount = $isInitiallyAll ? $users->count() : count($allowedUserIds);
+                    @endphp
                     <div class="d-flex align-items-center gap-2">
                         <span class="badge rounded-2 px-2.5 py-1.5 fw-semibold" id="selectedSummaryBadge" style="background-color: #FEF9C3; color: #034418; border: 1px solid #fde047; font-size: 0.78rem;">
-                            <span id="selectedUsersCount">{{ count($allowedUserIds) }}</span> / {{ $users->count() }} staf dipilih
+                            <span id="selectedUsersCount">{{ $initialCheckedCount }}</span> / {{ $users->count() }} pengguna aktif
                         </span>
                         <button type="submit" class="btn btn-sm text-white fw-semibold px-3 py-2 rounded-2" style="background-color: #046B26; border-color: #046B26;">
                             <i class="bi bi-check2-circle me-1"></i>Simpan Akses
@@ -120,7 +113,9 @@
                     @foreach($groupedUnits as $unitLabel => $unitUsers)
                         @php
                             $unitKey = md5($unitLabel);
-                            $unitSelectedCount = $unitUsers->filter(fn ($u) => in_array((int) $u->id, $allowedUserIds, true))->count();
+                            $unitSelectedCount = $isInitiallyAll
+                                ? $unitUsers->count()
+                                : $unitUsers->filter(fn ($u) => in_array((int) $u->id, $allowedUserIds, true))->count();
                         @endphp
                         <!-- Unit OTK Group Header -->
                         <tr class="otk-unit-header" data-unit="{{ $unitLabel }}" data-unit-key="{{ $unitKey }}" style="background-color: #E8F5EC; border-top: 2px solid #c6e6d0; border-bottom: 1px solid #c6e6d0;">
@@ -145,7 +140,7 @@
 
                         @foreach($unitUsers as $u)
                             @php
-                                $isChecked = in_array((int) $u->id, $allowedUserIds, true);
+                                $isChecked = $isInitiallyAll || in_array((int) $u->id, $allowedUserIds, true);
                                 $rolesLower = strtolower((string) ($u->roles ?? ''));
                                 $isAdminUser = str_contains($rolesLower, 'superadmin') || str_contains($rolesLower, 'admin');
                                 $searchStr = mb_strtolower(($u->name ?? '') . ' ' . ($u->jabatan ?? '') . ' ' . ($u->username ?? '') . ' ' . ($u->email ?? '') . ' ' . ($u->nidn ?? '') . ' ' . $unitLabel);
@@ -161,8 +156,8 @@
                                 <td class="px-3">
                                     <div class="d-flex align-items-center gap-2 flex-wrap">
                                         <span class="fw-bold text-dark">{{ $u->name }}</span>
-                                        @if($isAdminUser)
-                                            <span class="badge rounded-2 px-1.5 py-0.5 fw-semibold" style="background-color: #f1f5f9; color: #475569; font-size: 0.68rem;">Admin (Akses Otomatis)</span>
+                                        @if($isAdminUser && $module['code'] === 'simkinerja')
+                                            <span class="badge rounded-2 px-1.5 py-0.5 fw-semibold" style="background-color: #f1f5f9; color: #475569; font-size: 0.68rem;">Admin Inti</span>
                                         @endif
                                     </div>
                                     <div class="text-muted small" style="font-size: 0.77rem;">
@@ -188,7 +183,7 @@
 
         <div class="card-footer bg-light py-3 px-4 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div class="small text-muted">
-                <i class="bi bi-info-circle me-1"></i>Super Admin &amp; Admin selalu memiliki akses penuh ke seluruh modul.
+                <i class="bi bi-info-circle me-1"></i>Dicentang (☑) = Aktif / Tampil di Daftar Modul &middot; Tidak dicentang (☐) = Tidak Aktif / Disembunyikan.
             </div>
             <button type="submit" class="btn btn-sm text-white fw-semibold px-4 py-2 rounded-2" style="background-color: #046B26; border-color: #046B26;">
                 <i class="bi bi-check2-circle me-1"></i>Simpan Pengaturan Akses

@@ -143,6 +143,8 @@ class ModuleAccess
 
     /**
      * Periksa apakah seorang user berhak mengakses modul tertentu.
+     * Aturan tegas: jika modul sudah diatur, hanya pengguna yang DICENTANG yang aktif/tampil
+     * (pengecualian safety-net: Admin/Superadmin selalu punya akses ke modul inti 'simkinerja').
      */
     public static function userCanAccess(?User $user, string $moduleCode): bool
     {
@@ -150,8 +152,10 @@ class ModuleAccess
             return false;
         }
 
-        // Super Admin & Admin selalu memiliki akses penuh
-        if ($user->isAdmin() || $user->isSuperAdmin()) {
+        $code = strtolower(trim($moduleCode));
+
+        // Safety-net agar Admin/Superadmin tidak pernah terkunci keluar dari modul inti SIM Kinerja
+        if ($code === 'simkinerja' && ($user->isAdmin() || $user->isSuperAdmin())) {
             return true;
         }
 
@@ -159,7 +163,6 @@ class ModuleAccess
             return true;
         }
 
-        $code = strtolower(trim($moduleCode));
         $rule = self::getRulesMap()->get($code);
 
         if (!$rule) {
