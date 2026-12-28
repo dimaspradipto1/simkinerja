@@ -47,6 +47,7 @@ class Kegiatan extends Model
         'alasan_pause',
         'last_started_at',
         'durasi_detik',
+        'is_durasi_manual',
         'is_paused',
         'paused_at',
         'total_paused_seconds',

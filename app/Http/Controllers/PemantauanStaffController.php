@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Helpers\KinerjaWaktuHelper;
 use App\Models\Kegiatan;
+use App\Models\StandarJamKerja;
 use App\Models\User;
 use App\Traits\ManagesKegiatanLifecycle;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -11,6 +12,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
@@ -259,17 +261,21 @@ class PemantauanStaffController extends Controller
 
             $jumKegiatanBulan = $userTasksMonth->count();
 
-            // Hitung jam kerja dan rincian status bulan ini
+            // Hitung jam kerja resmi (Poin B: HANYA status Disetujui / Selesai) dan rincian status bulan ini
             $detikBulan = 0;
             $selesaiBulan = 0;
+            $pendingBulan = 0;
             $prosesBulan = 0;
             $belumBulan = 0;
 
             foreach ($userTasksMonth as $task) {
-                $detikBulan += KinerjaWaktuHelper::hitungDetikRealisasi($task);
-                if ($task->status === 'Selesai') {
+                $isApprovedStatus = in_array($task->status, ['Disetujui', 'Selesai'], true);
+                if ($isApprovedStatus) {
+                    $detikBulan += KinerjaWaktuHelper::hitungDetikRealisasi($task);
                     $selesaiBulan++;
-                } elseif (in_array($task->status, ['Proses', 'Berjalan'])) {
+                } elseif (in_array($task->status, ['Menunggu Validasi', 'Perlu Revisi'], true)) {
+                    $pendingBulan++;
+                } elseif (in_array($task->status, ['Proses', 'Berjalan'], true)) {
                     $prosesBulan++;
                 } else {
                     $belumBulan++;
@@ -319,6 +325,7 @@ class PemantauanStaffController extends Controller
                 'jum_kegiatan_bulan' => $jumKegiatanBulan,
                 'jam_kerja_bulan' => $jamKerjaBulan,
                 'selesai_bulan' => $selesaiBulan,
+                'pending_bulan' => $pendingBulan,
                 'proses_bulan' => $prosesBulan,
                 'belum_bulan' => $belumBulan,
                 'persentase_selesai' => $persentaseSelesai,
@@ -389,6 +396,8 @@ class PemantauanStaffController extends Controller
             ]);
         }
 
+        $standarJamList = StandarJamKerja::getCachedAll();
+
         return view('pages.pemantauan-staff.index', compact(
             'pegawaiData',
             'bulan',
@@ -404,7 +413,8 @@ class PemantauanStaffController extends Controller
             'prevDate',
             'nextDate',
             'isLeader',
-            'hasHierarchy'
+            'hasHierarchy',
+            'standarJamList'
         ));
     }
 
@@ -757,6 +767,8 @@ class PemantauanStaffController extends Controller
                 'real_text' => $realText,
                 'est_text' => $estText,
                 'durasi_detik' => $durasiDetik,
+                'durasi_menit' => (int) round($durasiDetik / 60),
+                'is_durasi_manual' => (bool) ($t->is_durasi_manual ?? false),
                 'durasi_jam_menit' => $durasiJamMenit,
                 'durasi_jam_dec' => round($durasiDetik / 3600, 1),
                 'is_owner' => $isOwner,
@@ -775,12 +787,20 @@ class PemantauanStaffController extends Controller
         });
 
         $ownedTasks = $tasksData->where('is_owner', true);
-        $totalDetik = $ownedTasks->sum('durasi_detik');
+        // Poin B: Total Jam Kerja Resmi hanya menghitung kegiatan yang berstatus Disetujui / Selesai
+        $totalDetik = $ownedTasks->whereIn('status', ['Disetujui', 'Selesai'])->sum('durasi_detik');
         $totH = floor($totalDetik / 3600);
         $totM = floor(($totalDetik % 3600) / 60);
         $totalJamFormatted = $totH > 0 
             ? ($totM > 0 ? "{$totH} jam {$totM} menit" : "{$totH} jam") 
             : ($totM > 0 ? "{$totM} menit" : "0 jam");
+
+        $pendingDetik = $ownedTasks->whereIn('status', ['Menunggu Validasi', 'Perlu Revisi'])->sum('durasi_detik');
+        $pH = floor($pendingDetik / 3600);
+        $pM = floor(($pendingDetik % 3600) / 60);
+        $pendingJamFormatted = $pH > 0
+            ? ($pM > 0 ? "{$pH}j {$pM}m" : "{$pH} jam")
+            : ($pM > 0 ? "{$pM} menit" : "0 jam");
 
         $totalTasks = $ownedTasks->count();
         $disetujuiCount = $ownedTasks->whereIn('status', ['Disetujui', 'Selesai'])->count();
@@ -844,6 +864,8 @@ class PemantauanStaffController extends Controller
             'daftarBulan',
             'totalTasks',
             'totalJamFormatted',
+            'pendingJamFormatted',
+            'pendingDetik',
             'disetujuiCount',
             'menungguCount',
             'revisiCount',
@@ -869,6 +891,179 @@ class PemantauanStaffController extends Controller
     public function batchValidate(Request $request)
     {
         return $this->executeBatchValidate($request);
+    }
+
+    /**
+     * Simpan / perbarui Standar Jam Kerja (ABK) oleh Kabid / Pimpinan Unit / Admin.
+     */
+    public function saveStandarJam(Request $request)
+    {
+        $authUser = Auth::user();
+        if (!$authUser || !$this->isPimpinanAtauKepala($authUser)) {
+            return response()->json(['success' => false, 'message' => 'Hanya Pimpinan/Kabid atau Admin yang dapat mengatur Standar Jam Kerja.'], 403);
+        }
+
+        if (!StandarJamKerja::tableReady()) {
+            return response()->json(['success' => false, 'message' => 'Tabel standar_jam_kerjas belum tersedia. Jalankan php artisan migrate.'], 500);
+        }
+
+        $validated = $request->validate([
+            'standards' => 'required|array|min:1',
+            'standards.*.id' => 'required|integer|exists:standar_jam_kerjas,id',
+            'standards.*.durasi_menit' => 'required|integer|min:5|max:720',
+            'standards.*.nama_tugas' => 'nullable|string|max:120',
+            'standards.*.kata_kunci' => 'nullable|string|max:255',
+            'new_nama_tugas' => 'nullable|string|max:120',
+            'new_kata_kunci' => 'nullable|string|max:255',
+            'new_durasi_menit' => 'nullable|integer|min:5|max:720',
+            'apply_existing' => 'nullable|boolean',
+        ]);
+
+        foreach ($validated['standards'] as $row) {
+            $std = StandarJamKerja::find($row['id']);
+            if ($std) {
+                $update = [
+                    'durasi_menit' => (int) $row['durasi_menit'],
+                    'updated_by' => $authUser->id,
+                ];
+                if (!empty($row['nama_tugas'])) {
+                    $update['nama_tugas'] = trim($row['nama_tugas']);
+                }
+                if (array_key_exists('kata_kunci', $row) && $std->kode !== 'lainnya') {
+                    $update['kata_kunci'] = trim((string) $row['kata_kunci']);
+                }
+                $std->update($update);
+            }
+        }
+
+        // Tambah jenis standar baru jika diisi
+        if (!empty($validated['new_nama_tugas']) && !empty($validated['new_durasi_menit'])) {
+            $kode = \Illuminate\Support\Str::slug($validated['new_nama_tugas'], '_');
+            StandarJamKerja::updateOrCreate(
+                ['source_app' => 'sihumas', 'kode' => substr($kode, 0, 55)],
+                [
+                    'nama_tugas' => trim($validated['new_nama_tugas']),
+                    'kata_kunci' => trim((string) ($validated['new_kata_kunci'] ?: $validated['new_nama_tugas'])),
+                    'durasi_menit' => (int) $validated['new_durasi_menit'],
+                    'keterangan' => 'Standar khusus ditambahkan oleh ' . $authUser->name,
+                    'prioritas' => 25,
+                    'is_active' => true,
+                    'updated_by' => $authUser->id,
+                ]
+            );
+        }
+
+        StandarJamKerja::clearCache();
+
+        // Opsional: terapkan ulang ke seluruh kegiatan integrasi eksternal yang belum dikoreksi manual
+        $recalculated = 0;
+        if (!empty($validated['apply_existing'])) {
+            $hasManualCol = Schema::hasColumn('kegiatans', 'is_durasi_manual');
+            $query = Kegiatan::where('source_type', 'like', 'external_%');
+            if ($hasManualCol) {
+                $query->where(function ($q) {
+                    $q->whereNull('is_durasi_manual')->orWhere('is_durasi_manual', false);
+                });
+            }
+
+            $query->chunkById(200, function ($items) use (&$recalculated) {
+                foreach ($items as $item) {
+                    $sourceApp = 'sihumas';
+                    if (preg_match('/^external_([a-z0-9_-]+)_/i', (string) $item->source_type, $m)) {
+                        $sourceApp = strtolower($m[1]);
+                    }
+                    $minutes = StandarJamKerja::resolveMinutesForTask((string) $item->uraian_tugas, $sourceApp);
+                    $tgl = $item->tanggal_mulai ?: ($item->created_at ? $item->created_at->format('Y-m-d') : now()->format('Y-m-d'));
+                    $mulai = (!empty($item->waktu_mulai) && $item->waktu_mulai !== '00:00:00') ? $item->waktu_mulai : '14:00:00';
+                    $selesai = Carbon::parse($tgl . ' ' . $mulai)->addMinutes($minutes)->format('H:i:s');
+
+                    $item->update([
+                        'durasi_detik' => $minutes * 60,
+                        'waktu_selesai' => $selesai,
+                    ]);
+                    $recalculated++;
+                }
+            });
+        }
+
+        $msg = 'Standar Jam Kerja (ABK) berhasil disimpan.';
+        if ($recalculated > 0) {
+            $msg .= " {$recalculated} kegiatan integrasi ikut diperbarui durasinya.";
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => $msg,
+            'recalculated' => $recalculated,
+        ]);
+    }
+
+    /**
+     * Koreksi / penetapan durasi jam kerja satu kegiatan langsung oleh Kabid / Atasan (dan opsional langsung Setujui).
+     */
+    public function updateTaskDuration(Request $request, $kegiatanId)
+    {
+        $authUser = Auth::user();
+        $kegiatan = Kegiatan::findOrFail($kegiatanId);
+
+        if (!$authUser || (!$authUser->canValidateTask($kegiatan) && !$this->isPimpinanAtauKepala($authUser))) {
+            return response()->json(['success' => false, 'message' => 'Anda tidak memiliki wewenang mengubah durasi kegiatan ini.'], 403);
+        }
+
+        $validated = $request->validate([
+            'durasi_menit' => 'required|integer|min:5|max:1440',
+            'approve_now' => 'nullable|boolean',
+            'catatan_validasi' => 'nullable|string|max:500',
+        ]);
+
+        $menit = (int) $validated['durasi_menit'];
+        $detik = $menit * 60;
+        $tgl = $kegiatan->tanggal_mulai ?: ($kegiatan->created_at ? $kegiatan->created_at->format('Y-m-d') : now()->format('Y-m-d'));
+        $mulai = (!empty($kegiatan->waktu_mulai) && $kegiatan->waktu_mulai !== '00:00:00') ? $kegiatan->waktu_mulai : '14:00:00';
+        $selesai = Carbon::parse($tgl . ' ' . $mulai)->addMinutes($menit)->format('H:i:s');
+
+        $updateData = [
+            'durasi_detik' => $detik,
+            'waktu_mulai' => $mulai,
+            'waktu_selesai' => $selesai,
+        ];
+
+        if (Schema::hasColumn('kegiatans', 'is_durasi_manual')) {
+            $updateData['is_durasi_manual'] = true;
+        }
+
+        $approveNow = !empty($validated['approve_now']);
+        if ($approveNow) {
+            $updateData['status'] = 'Disetujui';
+            $updateData['validated_by'] = $authUser->id;
+            $updateData['validated_at'] = now();
+            if (!empty($validated['catatan_validasi'])) {
+                $updateData['catatan_validasi'] = trim($validated['catatan_validasi']);
+            }
+        }
+
+        $kegiatan->update($updateData);
+
+        $h = floor($detik / 3600);
+        $m = floor(($detik % 3600) / 60);
+        $formatted = $h > 0
+            ? ($m > 0 ? "{$h} jam {$m} menit" : "{$h} jam")
+            : "{$m} menit";
+
+        return response()->json([
+            'success' => true,
+            'message' => $approveNow
+                ? "Durasi ditetapkan ({$formatted}) dan kegiatan resmi disetujui."
+                : "Durasi kerja berhasil diperbarui menjadi {$formatted}.",
+            'data' => [
+                'id' => $kegiatan->id,
+                'durasi_detik' => $detik,
+                'durasi_menit' => $menit,
+                'durasi_formatted' => $formatted,
+                'durasi_jam_dec' => round($detik / 3600, 1),
+                'status' => $kegiatan->status,
+            ],
+        ]);
     }
 
     /**
@@ -1028,7 +1223,9 @@ class PemantauanStaffController extends Controller
 
             $detikBulan = 0;
             foreach ($userTasksMonth as $task) {
-                $detikBulan += KinerjaWaktuHelper::hitungDetikRealisasi($task);
+                if (in_array($task->status, ['Disetujui', 'Selesai'], true)) {
+                    $detikBulan += KinerjaWaktuHelper::hitungDetikRealisasi($task);
+                }
             }
             $jamKerjaBulan = round($detikBulan / 3600, 1);
 
@@ -1181,7 +1378,9 @@ class PemantauanStaffController extends Controller
 
             $detikBulan = 0;
             foreach ($userTasksMonth as $task) {
-                $detikBulan += KinerjaWaktuHelper::hitungDetikRealisasi($task);
+                if (in_array($task->status, ['Disetujui', 'Selesai'], true)) {
+                    $detikBulan += KinerjaWaktuHelper::hitungDetikRealisasi($task);
+                }
             }
             $jamKerjaBulan = round($detikBulan / 3600, 1);
 

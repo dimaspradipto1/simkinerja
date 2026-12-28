@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Kegiatan;
 use App\Models\PeriodeAkademik;
+use App\Models\StandarJamKerja;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -149,31 +150,17 @@ class ExternalActivityController extends Controller
         }
 
         $waktuMulai = !empty($validated['waktu_mulai']) ? $this->normalizeTime($validated['waktu_mulai']) : now()->format('H:i:s');
-        $waktuSelesai = !empty($validated['waktu_selesai']) ? $this->normalizeTime($validated['waktu_selesai']) : $waktuMulai;
-        $durasiDetik = 0;
 
+        // Poin A: Jam acara di pengajuan SIHUMAS bukan acuan lama kerja staf.
+        // Gunakan durasi_menit eksplisit jika dikirim, atau Standar Jam Kerja (ABK) yang ditetapkan Kabid/Admin.
         if (!empty($validated['durasi_menit'])) {
-            $durasiDetik = ((int) $validated['durasi_menit']) * 60;
-            if (empty($validated['waktu_selesai']) || $waktuSelesai === $waktuMulai) {
-                $waktuSelesai = Carbon::parse($tanggal . ' ' . $waktuMulai)->addMinutes((int) $validated['durasi_menit'])->format('H:i:s');
-            }
-        } elseif ($waktuMulai && $waktuSelesai) {
-            $t1 = Carbon::parse($tanggal . ' ' . $waktuMulai);
-            $t2 = Carbon::parse($tanggal . ' ' . $waktuSelesai);
-            if ($t2->gt($t1)) {
-                // Carbon 3: $t1->diffInSeconds($t2) menghasilkan nilai positif
-                $durasiDetik = (int) abs($t1->diffInSeconds($t2));
-            }
+            $resolvedMinutes = max(5, (int) $validated['durasi_menit']);
+        } else {
+            $resolvedMinutes = StandarJamKerja::resolveMinutesForTask($cleanUraian, $sourceApp);
         }
 
-        // Jika tugas fleksibel tanpa jam mulai-selesai (mis. Desain / Publikasi di SIHUMAS),
-        // berikan standar durasi wajar (ABK): Desain = 120 menit (2 jam), lainnya = 60 menit (1 jam)
-        if ($durasiDetik <= 0) {
-            $uraianLower = mb_strtolower($cleanUraian);
-            $defaultMinutes = str_contains($uraianLower, 'desain') ? 120 : 60;
-            $durasiDetik = $defaultMinutes * 60;
-            $waktuSelesai = Carbon::parse($tanggal . ' ' . $waktuMulai)->addMinutes($defaultMinutes)->format('H:i:s');
-        }
+        $durasiDetik = $resolvedMinutes * 60;
+        $waktuSelesai = Carbon::parse($tanggal . ' ' . $waktuMulai)->addMinutes($resolvedMinutes)->format('H:i:s');
 
         $allowedStatuses = ['Belum Dimulai', 'Berjalan', 'Menunggu Validasi', 'Perlu Revisi', 'Ditolak', 'Disetujui', 'Selesai'];
         // Aktivitas yang dikirim dari sistem eksternal (SIHUMAS/MyBAAK) adalah pekerjaan yang sudah dilaksanakan,
@@ -198,11 +185,14 @@ class ExternalActivityController extends Controller
                     'uraian_tugas' => $cleanUraian,
                     'status' => $status,
                     'tanggal_mulai' => $tanggal,
-                    'waktu_mulai' => $waktuMulai,
                     'tanggal_selesai' => $tanggal,
-                    'waktu_selesai' => $waktuSelesai,
-                    'durasi_detik' => $durasiDetik,
                 ];
+                // Pertahankan durasi jika sudah pernah dikoreksi/ditetapkan manual oleh Kabid/Atasan
+                if (empty($existing->is_durasi_manual)) {
+                    $updateData['waktu_mulai'] = $waktuMulai;
+                    $updateData['waktu_selesai'] = $waktuSelesai;
+                    $updateData['durasi_detik'] = $durasiDetik;
+                }
                 if ($cleanUrlExternal !== null) {
                     $updateData['url_external'] = $cleanUrlExternal;
                 }

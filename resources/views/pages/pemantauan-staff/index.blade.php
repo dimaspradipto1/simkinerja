@@ -15,8 +15,18 @@
         </nav>
     </div>
 
-    <!-- Export Actions -->
-    <div class="d-flex align-items-center gap-2">
+    <!-- Export & Standar Jam Actions -->
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        @if($isLeader ?? false)
+            <button type="button"
+                    class="btn btn-sm bg-white fw-semibold d-inline-flex align-items-center gap-2 shadow-xs px-3 py-2 rounded-2 border"
+                    style="border-color: #046B26; color: #046B26; font-size: 0.84rem;"
+                    data-bs-toggle="modal" data-bs-target="#modalStandarJamKerja"
+                    title="Atur bobot standar jam kerja (ABK) untuk tugas SIHUMAS & modul terintegrasi">
+                <i class="bi bi-sliders"></i>
+                <span>Standar Jam Kerja</span>
+            </button>
+        @endif
         <a id="btnExportExcel" href="{{ route('pemantauan-staff.export-excel', request()->all()) }}" 
            class="btn btn-sm btn-success fw-semibold d-inline-flex align-items-center gap-2 shadow-xs px-3 py-2 text-white rounded-2" 
            style="background-color: #046B26; border-color: #046B26; font-size: 0.84rem;">
@@ -1198,6 +1208,202 @@ document.addEventListener('DOMContentLoaded', function () {
         if (inputSearch) inputSearch.value = s;
         loadPemantauanData(b, y, s);
     });
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Modal Pengaturan Standar Jam Kerja (ABK) oleh Kabid / Pimpinan
+    // ─────────────────────────────────────────────────────────────────────────
+    document.querySelectorAll('.input-standar-menit').forEach(function (inp) {
+        inp.addEventListener('input', function () {
+            const val = parseInt(this.value, 10) || 0;
+            const preview = this.closest('tr')?.querySelector('.preview-standar-jam');
+            if (preview) {
+                const jam = (val / 60).toFixed(1).replace('.', ',');
+                preview.textContent = jam + ' jam';
+            }
+        });
+    });
+
+    const formStandarJam = document.getElementById('formStandarJamKerja');
+    if (formStandarJam) {
+        formStandarJam.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const btnSave = document.getElementById('btnSaveStandarJam');
+            const origHtml = btnSave.innerHTML;
+            btnSave.disabled = true;
+            btnSave.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan...';
+
+            const standards = [];
+            document.querySelectorAll('.standar-jam-row').forEach(function (row) {
+                const id = parseInt(row.getAttribute('data-id'), 10);
+                if (!id) return;
+                standards.push({
+                    id: id,
+                    nama_tugas: row.querySelector('.input-standar-nama')?.value?.trim() || '',
+                    kata_kunci: row.querySelector('.input-standar-keyword')?.value?.trim() || '',
+                    durasi_menit: parseInt(row.querySelector('.input-standar-menit')?.value, 10) || 60
+                });
+            });
+
+            const payload = {
+                standards: standards,
+                new_nama_tugas: document.getElementById('newStandarNama')?.value?.trim() || null,
+                new_kata_kunci: document.getElementById('newStandarKeyword')?.value?.trim() || null,
+                new_durasi_menit: parseInt(document.getElementById('newStandarMenit')?.value, 10) || null,
+                apply_existing: document.getElementById('checkApplyExisting')?.checked ? 1 : 0
+            };
+
+            fetch('{{ route('pemantauan-staff.standar-jam.save') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}'
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(r => r.json())
+            .then(res => {
+                btnSave.disabled = false;
+                btnSave.innerHTML = origHtml;
+                if (res.success) {
+                    const modalEl = document.getElementById('modalStandarJamKerja');
+                    bootstrap.Modal.getInstance(modalEl)?.hide();
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Standar Jam Kerja Disimpan',
+                            text: res.message,
+                            confirmButtonColor: '#046B26'
+                        }).then(() => window.location.reload());
+                    } else {
+                        window.location.reload();
+                    }
+                } else {
+                    alert(res.message || 'Gagal menyimpan standar jam kerja.');
+                }
+            })
+            .catch(() => {
+                btnSave.disabled = false;
+                btnSave.innerHTML = origHtml;
+                alert('Terjadi kesalahan jaringan saat menyimpan standar jam kerja.');
+            });
+        });
+    }
 });
 </script>
+
+@if($isLeader ?? false)
+<!-- Modal Pengaturan Standar Jam Kerja (ABK) -->
+<div class="modal fade" id="modalStandarJamKerja" tabindex="-1" aria-labelledby="modalStandarJamKerjaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
+            <div class="modal-header py-3 px-4" style="background-color: #046B26; color: #ffffff;">
+                <div>
+                    <h5 class="modal-title fw-bold mb-0" id="modalStandarJamKerjaLabel" style="font-size: 1.02rem;">
+                        <i class="bi bi-sliders me-2"></i>Pengaturan Standar Jam Kerja (ABK)
+                    </h5>
+                    <div style="font-size: 0.76rem; color: #dcfce7;">
+                        Acuan bobot durasi awal kegiatan dari SIHUMAS &amp; modul terintegrasi
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="formStandarJamKerja">
+                <div class="modal-body p-4">
+                    <div class="p-3 rounded-2 mb-3 d-flex align-items-start gap-2.5" style="background-color: #FEF9C3; border: 1px solid #fde047; color: #034418; font-size: 0.81rem;">
+                        <i class="bi bi-info-circle-fill mt-0.5 flex-shrink-0" style="color: #046B26;"></i>
+                        <div>
+                            <strong>Acuan Jam Kerja Normal UIS: 14:00 – 20:00 (6 jam/hari).</strong>
+                            Jam acara pemohon di SIHUMAS tidak lagi dipakai sebagai durasi kerja staf. Setiap tugas memakai standar ABK di bawah ini dan <strong>hanya masuk ke Jum. Jam Kerja setelah disetujui Kabid/Atasan</strong> (durasi tetap dapat dikoreksi per kegiatan di halaman <em>Rincian &amp; Validasi</em>).
+                        </div>
+                    </div>
+
+                    <div class="table-responsive border rounded-2">
+                        <table class="table table-sm align-middle mb-0" style="font-size: 0.83rem;">
+                            <thead>
+                                <tr style="background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                                    <th class="py-2.5 px-3 fw-bold text-dark">Jenis Tugas / Output</th>
+                                    <th class="py-2.5 px-2 fw-bold text-dark">Kata Kunci Pencocokan</th>
+                                    <th class="py-2.5 px-2 text-center fw-bold text-dark" style="width: 120px;">Durasi (Menit)</th>
+                                    <th class="py-2.5 px-3 text-center fw-bold text-dark" style="width: 90px;">Setara</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach(($standarJamList ?? collect()) as $std)
+                                    @php
+                                        $stdId = $std->id ?? null;
+                                        $stdMenit = (int) ($std->durasi_menit ?? 60);
+                                        $stdJamStr = number_format($stdMenit / 60, 1, ',', '.');
+                                        $isDefaultRow = ($std->kode ?? '') === 'lainnya';
+                                    @endphp
+                                    <tr class="standar-jam-row" data-id="{{ $stdId }}">
+                                        <td class="py-2 px-3">
+                                            <input type="text" class="form-control form-control-sm fw-semibold input-standar-nama"
+                                                   value="{{ $std->nama_tugas }}" style="font-size: 0.82rem; border-color: #cbd5e1;" {{ $isDefaultRow ? 'readonly' : '' }}>
+                                            @if(!empty($std->keterangan))
+                                                <div class="text-muted mt-0.5" style="font-size: 0.71rem;">{{ $std->keterangan }}</div>
+                                            @endif
+                                        </td>
+                                        <td class="py-2 px-2">
+                                            <input type="text" class="form-control form-control-sm input-standar-keyword"
+                                                   value="{{ $std->kata_kunci }}" style="font-size: 0.78rem; border-color: #cbd5e1;"
+                                                   {{ $isDefaultRow ? 'readonly' : '' }}
+                                                   placeholder="pisahkan dengan koma">
+                                        </td>
+                                        <td class="py-2 px-2 text-center">
+                                            <input type="number" min="5" max="720" step="5"
+                                                   class="form-control form-control-sm text-center fw-bold input-standar-menit"
+                                                   value="{{ $stdMenit }}" style="font-size: 0.84rem; border-color: #cbd5e1;">
+                                        </td>
+                                        <td class="py-2 px-3 text-center">
+                                            <span class="badge rounded-2 fw-semibold preview-standar-jam"
+                                                  style="background-color: #E8F5EC; color: #046B26; font-size: 0.78rem;">
+                                                {{ $stdJamStr }} jam
+                                            </span>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Tambah Jenis Tugas Baru (Opsional) -->
+                    <div class="mt-3 p-3 rounded-2" style="background-color: #f8fafc; border: 1px dashed #cbd5e1;">
+                        <div class="fw-bold text-dark mb-2" style="font-size: 0.8rem;">
+                            <i class="bi bi-plus-circle me-1" style="color: #046B26;"></i>Tambah Kategori Standar Baru <span class="text-muted fw-normal">(Opsional)</span>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-5">
+                                <input type="text" id="newStandarNama" class="form-control form-control-sm" placeholder="Contoh: Produksi Video / Reels" style="font-size: 0.81rem;">
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" id="newStandarKeyword" class="form-control form-control-sm" placeholder="Kata kunci: video,reels,aftermovie" style="font-size: 0.81rem;">
+                            </div>
+                            <div class="col-md-3">
+                                <div class="input-group input-group-sm">
+                                    <input type="number" id="newStandarMenit" min="5" max="720" step="5" class="form-control text-center" placeholder="180" style="font-size: 0.81rem;">
+                                    <span class="input-group-text">menit</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" value="1" id="checkApplyExisting" checked>
+                        <label class="form-check-label small text-dark" for="checkApplyExisting">
+                            Terapkan langsung ke seluruh kegiatan integrasi (SIHUMAS) yang <strong>belum dikoreksi manual</strong> oleh Kabid
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer py-2.5 px-4 bg-light border-top">
+                    <button type="button" class="btn btn-sm btn-outline-secondary px-3" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" id="btnSaveStandarJam" class="btn btn-sm text-white fw-semibold px-4" style="background-color: #046B26; border-color: #046B26;">
+                        <i class="bi bi-check2-circle me-1"></i>Simpan Standar Jam Kerja
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endif
 @endsection

@@ -268,6 +268,8 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::resource('analisis-keterlambatan', AnalisisKeterlambatanController::class)->only(['index']);
 
     // Pemantauan Staff Routes
+    Route::post('pemantauan-staff/standar-jam', [PemantauanStaffController::class, 'saveStandarJam'])->name('pemantauan-staff.standar-jam.save');
+    Route::post('pemantauan-staff/update-durasi/{kegiatan}', [PemantauanStaffController::class, 'updateTaskDuration'])->name('pemantauan-staff.update-durasi');
     Route::get('pemantauan-staff/detail/{id}', [PemantauanStaffController::class, 'detail'])->name('pemantauan-staff.detail');
     Route::post('pemantauan-staff/validate-task/{kegiatan}', [PemantauanStaffController::class, 'validateTask'])->name('pemantauan-staff.validate-task');
     Route::post('pemantauan-staff/batch-validate', [PemantauanStaffController::class, 'batchValidate'])->name('pemantauan-staff.batch-validate');

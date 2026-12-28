@@ -458,8 +458,13 @@
                 <div class="ps-kpi-value {{ $pendingStaffCount > 0 ? 'is-amber' : '' }}">{{ $pendingStaffCount }}</div>
             </div>
             <div class="ps-kpi-item">
-                <div class="ps-kpi-label">Total Jam Kerja</div>
-                <div class="ps-kpi-value">{{ $totalJamFormatted }}</div>
+                <div class="ps-kpi-label">Jam Kerja Disetujui</div>
+                <div class="ps-kpi-value is-green">{{ $totalJamFormatted }}</div>
+                @if(($pendingDetik ?? 0) > 0)
+                    <div style="font-size: 0.72rem; color: #b45309; margin-top: 2px;">
+                        +{{ $pendingJamFormatted }} menunggu validasi
+                    </div>
+                @endif
             </div>
         </div>
 
@@ -573,25 +578,40 @@
                                     @endif
                                 </td>
 
-                                <!-- Total Jam Kerja -->
-                                <td class="text-center align-middle px-2">
+                                <!-- Total Jam Kerja (Bisa dikoreksi langsung oleh Kabid/Atasan) -->
+                                <td class="text-center align-middle px-2 durasi-cell">
                                     @php
                                         $isTaskRunning = in_array($t['status'] ?? '', ['Proses', 'Berjalan']);
                                     @endphp
-                                    @if($t['durasi_detik'] > 0 || $isTaskRunning)
-                                        @if($isTaskRunning)
-                                            <span class="live-running-timer fw-medium text-dark small text-nowrap" 
-                                                  data-base-seconds="{{ $t['durasi_detik'] }}" 
-                                                  data-timestamp="{{ time() }}" 
-                                                  data-group-date="{{ $firstItem['date_group_label'] }}" 
-                                                  title="Setara {{ $t['durasi_jam_dec'] }} jam (Sedang Berjalan)">
-                                                {{ $t['durasi_jam_menit'] ?: '< 1 menit' }}
-                                            </span>
-                                        @else
-                                            <span class="fw-medium text-dark small text-nowrap" title="Setara {{ $t['durasi_jam_dec'] }} jam">
-                                                {{ $t['durasi_jam_menit'] }}
-                                            </span>
+                                    @if($isTaskRunning)
+                                        <span class="live-running-timer fw-medium text-dark small text-nowrap" 
+                                              data-base-seconds="{{ $t['durasi_detik'] }}" 
+                                              data-timestamp="{{ time() }}" 
+                                              data-group-date="{{ $firstItem['date_group_label'] }}" 
+                                              title="Setara {{ $t['durasi_jam_dec'] }} jam (Sedang Berjalan)">
+                                            {{ $t['durasi_jam_menit'] ?: '< 1 menit' }}
+                                        </span>
+                                    @elseif($t['can_validate'])
+                                        <button type="button"
+                                                class="btn btn-sm px-2 py-1 rounded-2 d-inline-flex align-items-center gap-1 btn-edit-durasi"
+                                                style="font-size: 0.79rem; background-color: {{ $t['is_durasi_manual'] ? '#E8F5EC' : '#f8fafc' }}; border: 1px solid {{ $t['is_durasi_manual'] ? '#bbf7d0' : '#cbd5e1' }}; color: {{ $t['is_durasi_manual'] ? '#046B26' : '#0f172a' }};"
+                                                data-id="{{ $t['id'] }}"
+                                                data-title="{{ $t['uraian_tugas'] }}"
+                                                data-menit="{{ $t['durasi_menit'] > 0 ? $t['durasi_menit'] : 60 }}"
+                                                data-approved="{{ $isApproved ? '1' : '0' }}"
+                                                title="{{ $t['is_durasi_manual'] ? 'Ditetapkan oleh Kabid · Klik untuk ubah' : 'Estimasi standar ABK · Klik untuk koreksi/tetapkan jam kerja' }}">
+                                            <span class="fw-semibold durasi-label-text">{{ $t['durasi_detik'] > 0 ? $t['durasi_jam_menit'] : 'Atur Jam' }}</span>
+                                            <i class="bi bi-pencil-square" style="font-size: 0.72rem; opacity: 0.75;"></i>
+                                        </button>
+                                        @if(!$isApproved && $t['durasi_detik'] > 0)
+                                            <div style="font-size: 0.67rem; color: #b45309; margin-top: 2px;">Estimasi</div>
+                                        @elseif($t['is_durasi_manual'])
+                                            <div style="font-size: 0.67rem; color: #046B26; margin-top: 2px;">Ditetapkan</div>
                                         @endif
+                                    @elseif($t['durasi_detik'] > 0)
+                                        <span class="fw-medium text-dark small text-nowrap" title="Setara {{ $t['durasi_jam_dec'] }} jam">
+                                            {{ $t['durasi_jam_menit'] }}
+                                        </span>
                                     @else
                                         <span class="text-muted small">-</span>
                                     @endif
@@ -790,6 +810,54 @@
             <div class="modal-footer py-2 px-3">
                 <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
                 <button type="button" class="btn btn-sm text-white fw-semibold" id="btnSubmitEvaluasi">Kirim Evaluasi</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Penentuan / Koreksi Jam Kerja oleh Kabid -->
+<div class="modal fade" id="modalEditDurasi" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 460px;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
+            <div class="modal-header py-3 px-4" style="background-color: #046B26; color: #ffffff;">
+                <h6 class="modal-title fw-bold mb-0">
+                    <i class="bi bi-clock-history me-2"></i>Tetapkan Jam Kerja Kegiatan
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="text-muted text-uppercase fw-bold mb-1" style="font-size: 0.68rem; letter-spacing: 0.05em;">Kegiatan Staf</div>
+                <div class="fw-bold text-dark mb-3" id="editDurasiTaskTitle" style="font-size: 0.9rem; line-height: 1.35;"></div>
+
+                <label class="form-label small fw-bold text-dark mb-1.5">Pilih Cepat (Preset ABK)</label>
+                <div class="d-flex flex-wrap gap-1.5 mb-3" id="durasiPresetGroup">
+                    @foreach([30 => '30 mnt', 45 => '45 mnt', 60 => '1 jam', 90 => '1,5 jam', 120 => '2 jam', 180 => '3 jam', 240 => '4 jam'] as $pMin => $pLabel)
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 px-2.5 py-1 fw-semibold btn-durasi-preset"
+                                data-menit="{{ $pMin }}" style="font-size: 0.76rem;">
+                            {{ $pLabel }}
+                        </button>
+                    @endforeach
+                </div>
+
+                <label for="inputEditDurasiMenit" class="form-label small fw-bold text-dark mb-1">Durasi Kerja (Menit)</label>
+                <div class="input-group">
+                    <input type="number" id="inputEditDurasiMenit" class="form-control fw-bold" min="5" max="1440" step="5" value="60">
+                    <span class="input-group-text bg-light fw-semibold" id="previewEditDurasiLabel" style="color: #046B26;">1 jam</span>
+                </div>
+                <div class="form-text" style="font-size: 0.74rem;">
+                    Durasi yang ditetapkan Kabid akan terkunci dan tidak tertimpa oleh sinkronisasi ulang SIHUMAS.
+                </div>
+            </div>
+            <div class="modal-footer py-2.5 px-4 bg-light border-top d-flex justify-content-between">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-success fw-semibold" id="btnSaveDurasiOnly" style="border-color: #046B26; color: #046B26;">
+                        Simpan Durasi
+                    </button>
+                    <button type="button" class="btn btn-sm text-white fw-semibold" id="btnSaveDurasiApprove" style="background-color: #046B26; border-color: #046B26;">
+                        <i class="bi bi-check2-circle me-1"></i>Tetapkan &amp; Setujui
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1107,6 +1175,129 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             });
         }, 1000);
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Modal Koreksi / Penetapan Jam Kerja Per Kegiatan oleh Kabid
+    // ─────────────────────────────────────────────────────────────────────────
+    const modalDurasiEl = document.getElementById('modalEditDurasi');
+    const inputDurasiMenit = document.getElementById('inputEditDurasiMenit');
+    const previewDurasiLabel = document.getElementById('previewEditDurasiLabel');
+    const editDurasiTaskTitle = document.getElementById('editDurasiTaskTitle');
+    const btnSaveDurasiOnly = document.getElementById('btnSaveDurasiOnly');
+    const btnSaveDurasiApprove = document.getElementById('btnSaveDurasiApprove');
+    let activeDurasiTaskId = null;
+
+    function updateDurasiPreview(menit) {
+        const mVal = Math.max(0, parseInt(menit, 10) || 0);
+        const h = Math.floor(mVal / 60);
+        const m = mVal % 60;
+        if (previewDurasiLabel) {
+            previewDurasiLabel.textContent = h > 0
+                ? (m > 0 ? `${h} jam ${m} menit` : `${h} jam`)
+                : `${m} menit`;
+        }
+        document.querySelectorAll('.btn-durasi-preset').forEach(function (btn) {
+            const isMatch = parseInt(btn.getAttribute('data-menit'), 10) === mVal;
+            btn.style.backgroundColor = isMatch ? '#046B26' : '';
+            btn.style.borderColor = isMatch ? '#046B26' : '';
+            btn.style.color = isMatch ? '#ffffff' : '';
+        });
+    }
+
+    if (inputDurasiMenit) {
+        inputDurasiMenit.addEventListener('input', function () {
+            updateDurasiPreview(this.value);
+        });
+    }
+
+    document.querySelectorAll('.btn-durasi-preset').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const m = parseInt(this.getAttribute('data-menit'), 10) || 60;
+            if (inputDurasiMenit) inputDurasiMenit.value = m;
+            updateDurasiPreview(m);
+        });
+    });
+
+    document.querySelectorAll('.btn-edit-durasi').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            activeDurasiTaskId = this.getAttribute('data-id');
+            const title = this.getAttribute('data-title') || '';
+            const menit = parseInt(this.getAttribute('data-menit'), 10) || 60;
+            const isApproved = this.getAttribute('data-approved') === '1';
+
+            if (editDurasiTaskTitle) editDurasiTaskTitle.textContent = title;
+            if (inputDurasiMenit) inputDurasiMenit.value = menit;
+            updateDurasiPreview(menit);
+
+            if (btnSaveDurasiApprove) {
+                btnSaveDurasiApprove.classList.toggle('d-none', isApproved);
+            }
+
+            if (modalDurasiEl) {
+                bootstrap.Modal.getOrCreateInstance(modalDurasiEl).show();
+            }
+        });
+    });
+
+    function submitTaskDuration(approveNow) {
+        if (!activeDurasiTaskId) return;
+        const menit = parseInt(inputDurasiMenit?.value, 10);
+        if (!menit || menit < 5 || menit > 1440) {
+            alert('Durasi harus antara 5 sampai 1440 menit.');
+            return;
+        }
+
+        const activeBtn = approveNow ? btnSaveDurasiApprove : btnSaveDurasiOnly;
+        const origHtml = activeBtn.innerHTML;
+        activeBtn.disabled = true;
+        activeBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan...';
+
+        fetch(`{{ url('pemantauan-staff/update-durasi') }}/${activeDurasiTaskId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: JSON.stringify({
+                durasi_menit: menit,
+                approve_now: approveNow ? 1 : 0
+            })
+        })
+        .then(r => r.json())
+        .then(res => {
+            activeBtn.disabled = false;
+            activeBtn.innerHTML = origHtml;
+            if (res.success) {
+                bootstrap.Modal.getInstance(modalDurasiEl)?.hide();
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: approveNow ? 'Disetujui & Ditetapkan' : 'Durasi Diperbarui',
+                        text: res.message,
+                        timer: 1400,
+                        showConfirmButton: false
+                    }).then(() => window.location.reload());
+                } else {
+                    window.location.reload();
+                }
+            } else {
+                alert(res.message || 'Gagal memperbarui durasi kerja.');
+            }
+        })
+        .catch(() => {
+            activeBtn.disabled = false;
+            activeBtn.innerHTML = origHtml;
+            alert('Terjadi kesalahan jaringan.');
+        });
+    }
+
+    if (btnSaveDurasiOnly) {
+        btnSaveDurasiOnly.addEventListener('click', () => submitTaskDuration(false));
+    }
+    if (btnSaveDurasiApprove) {
+        btnSaveDurasiApprove.addEventListener('click', () => submitTaskDuration(true));
     }
 });
 </script>

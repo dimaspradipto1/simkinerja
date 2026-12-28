@@ -156,14 +156,19 @@
                             @endif
                         </td>
 
-                        <!-- Bulan Ini: Jum Jam Kerja -->
+                        <!-- Bulan Ini: Jum Jam Kerja (Poin B: Hanya status Disetujui / Selesai) -->
                         <td class="text-center">
                             @if($row['jam_kerja_bulan'] > 0)
-                                <span class="badge bg-light text-dark border px-2.5 py-1.5 fw-bold" style="font-size: 0.82rem;">
-                                    <i class="bi bi-clock me-1 text-primary"></i>{{ number_format($row['jam_kerja_bulan'], 1, ',', '.') }}
+                                <span class="badge bg-light text-dark border px-2.5 py-1.5 fw-bold" style="font-size: 0.82rem;" title="Total jam kerja resmi dari kegiatan yang telah disetujui">
+                                    <i class="bi bi-clock me-1" style="color: #046B26;"></i>{{ number_format($row['jam_kerja_bulan'], 1, ',', '.') }}
                                 </span>
                             @else
                                 <span class="text-muted small">0</span>
+                            @endif
+                            @if(($row['pending_bulan'] ?? 0) > 0)
+                                <div class="mt-1" style="font-size: 0.68rem; color: #b45309; font-weight: 600;" title="Belum masuk jam kerja resmi sebelum divalidasi atasan">
+                                    {{ $row['pending_bulan'] }} menunggu validasi
+                                </div>
                             @endif
                         </td>
 
