@@ -255,6 +255,24 @@
             border-color: #046B26 !important;
             box-shadow: 0 0 0 3px rgba(4, 107, 38, 0.12) !important;
         }
+        /* Seamless joined borders inside Bootstrap .input-group */
+        #main .input-group > .form-control,
+        #main .input-group > .form-select,
+        #main .input-group > .input-group-text,
+        #main .input-group > .btn {
+            border-radius: 0;
+        }
+        #main .input-group > :first-child {
+            border-top-left-radius: 8px !important;
+            border-bottom-left-radius: 8px !important;
+        }
+        #main .input-group > :last-child {
+            border-top-right-radius: 8px !important;
+            border-bottom-right-radius: 8px !important;
+        }
+        #main .input-group-text {
+            border-color: #cbd5e1;
+        }
         #main .btn {
             border-radius: 8px;
             font-weight: 600;

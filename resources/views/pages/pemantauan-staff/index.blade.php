@@ -36,7 +36,7 @@
 
     <!-- Banner Info Scope OTK -->
     @if($pimpinanTerpilih)
-        <div class="card card-scope mb-4 p-3.5">
+        <div class="card card-scope mb-3 px-4 py-3">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
                 <div class="d-flex align-items-center gap-3">
                     <div class="rounded-3 d-flex align-items-center justify-content-center text-white shadow-2xs flex-shrink-0" 
@@ -71,7 +71,7 @@
             </div>
         </div>
     @elseif(!($isLeader ?? false))
-        <div class="card card-scope mb-4 p-3.5">
+        <div class="card card-scope mb-3 px-4 py-3">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
                 <div class="d-flex align-items-center gap-3">
                     <div class="rounded-3 d-flex align-items-center justify-content-center text-white shadow-2xs flex-shrink-0" 
@@ -100,7 +100,7 @@
 
     <!-- Filter Toolbar -->
     <div class="card card-filter mb-4">
-        <div class="card-body p-3 p-md-3.5">
+        <div class="card-body px-4 py-3">
             <form action="{{ route('pemantauan-staff.index') }}" method="GET" id="formFilterPemantauan">
                 <div class="row g-3 align-items-end">
 
