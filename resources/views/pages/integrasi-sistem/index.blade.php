@@ -274,7 +274,11 @@ SIMKINERJA_API_KEY={{ $app->api_key }}</code></pre>
                             <div class="mb-3">
                                 <div class="fw-bold small mb-1" style="color: #046B26;">2. Kirim Log Kinerja Harian dari {{ $app->name }} → SIM Kinerja:</div>
                                 <pre class="bg-light border rounded p-2.5 small mb-0"><code>Http::timeout(5)
-    -&gt;withHeaders(['X-API-Key' =&gt; env('SIMKINERJA_API_KEY'), 'Accept' =&gt; 'application/json'])
+    -&gt;withHeaders([
+        'X-API-Key' =&gt; env('SIMKINERJA_API_KEY'),
+        'Accept' =&gt; 'application/json',
+        'User-Agent' =&gt; 'UIS-{{ strtoupper($app->code) }}-Integration/1.0',
+    ])
     -&gt;post('{{ $apiEndpoint }}', [
         'source_app' =&gt; '{{ $app->code }}',
         'user_identifier' =&gt; auth()-&gt;user()-&gt;email,

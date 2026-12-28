@@ -112,6 +112,7 @@ Http::timeout(5)
     ->withHeaders([
         'X-API-Key' => env('SIMKINERJA_API_KEY'),
         'Accept' => 'application/json',
+        'User-Agent' => 'UIS-Integration-Client/1.0',
     ])
     ->post(rtrim(env('SIMKINERJA_URL'), '/') . '/api/v1/integrations/kegiatan-harian', [
         'source_app' => 'mybaak', // atau 'sihumas'
