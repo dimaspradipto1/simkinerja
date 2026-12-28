@@ -38,6 +38,14 @@ class ExternalActivityController extends Controller
     public function store(Request $request): JsonResponse
     {
         $sourceApp = strtolower(trim((string) $request->input('source_app', '')));
+        Log::info('[UIS Integration] Incoming request', [
+            'source_app' => $sourceApp,
+            'user_identifier' => $request->input('user_identifier'),
+            'user_name' => $request->input('user_name'),
+            'external_ref' => $request->input('external_ref'),
+            'status' => $request->input('status'),
+        ]);
+
         $appConfig = \App\Models\ExternalApp::findActiveByCode($sourceApp);
 
         if ($sourceApp === '' || !$appConfig) {
@@ -112,25 +120,9 @@ class ExternalActivityController extends Controller
             ], 422);
         }
 
-        // Idempotency check jika external_ref disertakan (cegah duplikasi saat webhook retry)
+        // Siapkan normalisasi tanggal, jam, durasi, dan status terlebih dahulu (dipakai baik untuk insert maupun upsert/update status)
         $externalRef = !empty($validated['external_ref']) ? trim($validated['external_ref']) : null;
-        if ($externalRef !== null) {
-            $sourceKey = $sourceApp . ':' . $externalRef;
-            $existing = Kegiatan::where('user_id', $user->id)
-                ->where('source_type', $sourceKey)
-                ->first();
-
-            if ($existing) {
-                return response()->json([
-                    'status' => 'duplicate',
-                    'message' => 'Aktivitas dengan external_ref ini sudah tercatat sebelumnya.',
-                    'data' => [
-                        'id' => $existing->id,
-                        'parent_id' => $existing->parent_id,
-                    ],
-                ], 200);
-            }
-        }
+        $sourceTypeValue = $externalRef !== null ? ($sourceApp . ':' . $externalRef) : $sourceApp;
 
         $tanggal = !empty($validated['tanggal'])
             ? Carbon::parse($validated['tanggal'])->format('Y-m-d')
@@ -173,16 +165,73 @@ class ExternalActivityController extends Controller
             }
         }
 
-        $allowedStatuses = ['Belum Dimulai', 'Berjalan', 'Menunggu Validasi', 'Selesai'];
+        $allowedStatuses = ['Belum Dimulai', 'Berjalan', 'Menunggu Validasi', 'Perlu Revisi', 'Ditolak', 'Disetujui', 'Selesai'];
         $status = !empty($validated['status']) && in_array($validated['status'], $allowedStatuses, true)
             ? $validated['status']
             : ($waktuSelesai ? 'Menunggu Validasi' : 'Belum Dimulai');
+
+        // Upsert jika external_ref sudah ada -> perbarui status validasi, waktu, uraian, dan tautan
+        if ($externalRef !== null) {
+            $existing = Kegiatan::where('user_id', $user->id)
+                ->where('source_type', $sourceTypeValue)
+                ->first();
+
+            if ($existing) {
+                $updateData = [
+                    'uraian_tugas' => $cleanUraian,
+                    'status' => $status,
+                ];
+                if (!empty($validated['url_external'])) {
+                    $updateData['url_external'] = $validated['url_external'];
+                }
+                if (!empty($validated['hasil_kerja'])) {
+                    $updateData['hasil_kerja'] = $validated['hasil_kerja'];
+                }
+                if ($waktuSelesai) {
+                    $updateData['waktu_selesai'] = $waktuSelesai;
+                    $updateData['tanggal_selesai'] = $tanggal;
+                    $updateData['durasi_detik'] = $durasiDetik;
+                }
+                if (in_array($status, ['Disetujui', 'Selesai'], true) && empty($existing->validated_at)) {
+                    $updateData['validated_at'] = now();
+                }
+
+                $existing->update($updateData);
+
+                // Jika semua sub di bawah induk sudah Disetujui/Selesai, ikut perbarui status induk harian
+                if ($existing->parent_id && ($parent = Kegiatan::with('subKegiatans')->find($existing->parent_id))) {
+                    $allDone = $parent->subKegiatans->isNotEmpty()
+                        && $parent->subKegiatans->every(fn ($s) => in_array($s->status, ['Disetujui', 'Selesai'], true));
+                    if ($allDone) {
+                        $parent->update(['status' => 'Disetujui', 'validated_at' => $parent->validated_at ?? now()]);
+                    } else {
+                        $parent->touch();
+                    }
+                }
+
+                Log::info('[UIS Integration] Activity updated (upsert)', [
+                    'source_app' => $sourceApp,
+                    'user_id' => $user->id,
+                    'kegiatan_id' => $existing->id,
+                    'status' => $status,
+                ]);
+
+                return response()->json([
+                    'status' => 'updated',
+                    'message' => 'Status & data aktivitas kinerja berhasil diperbarui di SIM Kinerja.',
+                    'data' => [
+                        'id' => $existing->id,
+                        'parent_id' => $existing->parent_id,
+                        'status' => $existing->status,
+                    ],
+                ], 200);
+            }
+        }
 
         $activePeriode = PeriodeAkademik::getActive() ?: PeriodeAkademik::first();
         $periodeId = $activePeriode ? $activePeriode->id : null;
 
         $asStandalone = (bool) ($validated['as_standalone'] ?? false);
-        $sourceTypeValue = $externalRef !== null ? ($sourceApp . ':' . $externalRef) : $sourceApp;
 
         $created = DB::transaction(function () use (
             $asStandalone,
