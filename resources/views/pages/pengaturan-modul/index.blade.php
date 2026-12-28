@@ -168,15 +168,15 @@
                         <td class="text-center px-3">
                             <div class="d-inline-flex align-items-center gap-1.5">
                                 <a href="{{ route('pengaturan-modul.detail', $m['code']) }}"
-                                   class="btn btn-sm text-white fw-semibold px-2.5 py-1.5 rounded-2 d-inline-flex align-items-center gap-1"
-                                   style="background-color: #046B26; border-color: #046B26; font-size: 0.78rem;">
+                                   class="btn btn-sm text-white fw-semibold px-3 rounded-2 d-inline-flex align-items-center justify-content-center gap-1.5 text-nowrap"
+                                   style="height: 32px; background-color: #046B26; border-color: #046B26; font-size: 0.78rem;">
                                     <i class="bi bi-person-check-fill"></i>
                                     <span>Atur Akses</span>
                                 </a>
 
                                 <button type="button"
-                                        class="btn btn-sm btn-outline-secondary bg-white px-2 py-1.5 rounded-2 btn-edit-modul"
-                                        style="border-color: #cbd5e1; font-size: 0.78rem;"
+                                        class="btn btn-sm btn-outline-secondary bg-white p-0 rounded-2 d-inline-flex align-items-center justify-content-center btn-edit-modul"
+                                        style="width: 32px; height: 32px; border-color: #cbd5e1; font-size: 0.82rem;"
                                         title="Edit Pengaturan Modul"
                                         data-code="{{ $m['code'] }}"
                                         data-type="{{ $m['type'] }}"
@@ -196,10 +196,12 @@
                                     <form action="{{ route('pengaturan-modul.destroy', $m['code']) }}" method="POST" class="m-0 d-inline" onsubmit="return confirm('Hapus modul {{ $m['name'] }} beserta seluruh aturan aksesnya?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger bg-white px-2 py-1.5 rounded-2" style="font-size: 0.78rem;" title="Hapus Modul">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger bg-white p-0 rounded-2 d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 0.82rem;" title="Hapus Modul">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </form>
+                                @else
+                                    <span class="d-inline-block" style="width: 32px; height: 32px;" aria-hidden="true"></span>
                                 @endif
                             </div>
                         </td>
