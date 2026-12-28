@@ -75,15 +75,12 @@ class DashboardController extends Controller
             }
         }
 
-        // Scope untuk tabel kegiatan dashboard: hanya menampilkan tugas milik pengguna yang sedang login
+        // Scope untuk tabel kegiatan & jadwal dashboard: ketat hanya menampilkan tugas milik pengguna yang sedang login
         $personalScope = function ($q) use ($user) {
             if ($user) {
-                $q->where(function ($sub) use ($user) {
-                    $sub->where('user_id', $user->id)
-                        ->orWhereHas('taggedUsers', function ($qu) use ($user) {
-                            $qu->where('users.id', $user->id);
-                        });
-                });
+                $q->where('user_id', $user->id);
+            } else {
+                $q->whereRaw('1 = 0');
             }
         };
 
@@ -104,20 +101,6 @@ class DashboardController extends Controller
         $startOfWeek = $todayCarbon->copy()->startOfWeek(Carbon::MONDAY);
         $endOfWeek = $startOfWeek->copy()->endOfWeek(Carbon::SUNDAY);
         $todayFormatted = Carbon::now()->translatedFormat('d F Y');
-
-        // Filter Jadwal Minggu Ini khusus untuk user yang sedang login (masing-masing pengguna melihat kegiatan pribadinya)
-        $personalScope = function ($q) use ($user) {
-            if ($user) {
-                $q->where(function ($sub) use ($user) {
-                    $sub->where('user_id', $user->id)
-                        ->orWhereHas('taggedUsers', function ($qu) use ($user) {
-                            $qu->where('users.id', $user->id);
-                        });
-                });
-            } else {
-                $q->whereRaw('1 = 0');
-            }
-        };
 
         // Pre-query all tasks for the entire week from the 3 modules in one batch
         $getWeeklyTasks = function ($queryModel, $kategori, $kategoriCode, $badgeClass) use ($startOfWeek, $endOfWeek, $personalScope) {
