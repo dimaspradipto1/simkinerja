@@ -129,9 +129,16 @@ class User extends Authenticatable
     public function getAvatarUrlAttribute(): string
     {
         if ($this->foto && \Illuminate\Support\Facades\Storage::disk('public')->exists($this->foto)) {
-            return asset('storage/' . $this->foto);
+            $ver = substr(md5((string) $this->foto), 0, 8);
+            if (is_file(public_path('storage/' . $this->foto))) {
+                return asset('storage/' . $this->foto) . '?v=' . $ver;
+            }
+            if (\Illuminate\Support\Facades\Route::has('profile.avatar')) {
+                return route('profile.avatar', ['user' => $this->id, 'v' => $ver]);
+            }
+            return asset('storage/' . $this->foto) . '?v=' . $ver;
         }
-        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=15432d&color=ffffff&bold=true';
+        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=046B26&color=ffffff&bold=true';
     }
 
     public function getJabatanAttribute($value): ?string

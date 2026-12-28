@@ -106,6 +106,8 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
         ->name('notifications.mark-read');
     Route::get('profile', [ProfileController::class, 'index'])->name('profile');
     Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('profile/photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
+    Route::get('profile/avatar/{user}', [ProfileController::class, 'avatar'])->name('profile.avatar');
     Route::get('profile/password', [ProfileController::class, 'editPassword'])->name('profile.password');
     Route::put('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
     Route::post('profile/password/reset', [ProfileController::class, 'resetPassword'])->name('profile.password.reset');

@@ -17,7 +17,31 @@
         <div class="col-xl-4">
             <div class="card shadow-sm border-0">
                 <div class="card-body profile-card pt-4 d-flex flex-column align-items-center text-center">
-                    <img src="{{ $user->avatar_url }}" alt="Profile" class="rounded-circle shadow-sm mb-3" style="width: 110px; height: 110px; object-fit: cover; border: 3px solid #046B26;">
+                    <form action="{{ route('profile.photo.update') }}" method="POST" enctype="multipart/form-data" id="formQuickAvatarUpload" class="position-relative mb-3">
+                        @csrf
+                        <input type="file" name="foto" id="quickAvatarInput" class="d-none" accept="image/jpeg,image/png,image/jpg,image/webp,image/gif">
+                        <label for="quickAvatarInput" class="d-inline-block position-relative mb-0" style="cursor: pointer;" title="Klik untuk ganti foto profil">
+                            <img id="cardAvatarPreview" src="{{ $user->avatar_url }}" alt="Profile" class="rounded-circle shadow-sm" style="width: 112px; height: 112px; object-fit: cover; border: 3px solid #046B26;">
+                            <span class="position-absolute bottom-0 end-0 rounded-circle d-flex align-items-center justify-content-center shadow-sm text-white"
+                                  style="width: 34px; height: 34px; background-color: #046B26; border: 2px solid #ffffff;">
+                                <i class="bi bi-camera-fill" style="font-size: 0.9rem;"></i>
+                            </span>
+                        </label>
+                    </form>
+                    <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
+                        <button type="button" class="btn btn-sm btn-outline-success py-0.5 px-2.5 rounded-pill fw-semibold" style="font-size: 0.74rem; border-color: #046B26; color: #046B26;" onclick="document.getElementById('quickAvatarInput').click();">
+                            <i class="bi bi-camera me-1"></i>Ubah Foto
+                        </button>
+                        @if($user->foto)
+                            <form action="{{ route('profile.photo.update') }}" method="POST" class="m-0">
+                                @csrf
+                                <input type="hidden" name="hapus_foto" value="1">
+                                <button type="submit" class="btn btn-sm btn-outline-danger py-0.5 px-2.5 rounded-pill fw-semibold" style="font-size: 0.74rem;" onclick="return confirm('Hapus foto profil ini?')">
+                                    <i class="bi bi-trash me-1"></i>Hapus
+                                </button>
+                            </form>
+                        @endif
+                    </div>
                     <h5 class="fw-bold text-dark mb-1">{{ $user->name }}</h5>
                     <div class="d-flex flex-wrap justify-content-center gap-1 mb-2">
                         @php
@@ -99,7 +123,12 @@
 
                         <!-- Tab 1: Ringkasan Profil -->
                         <div class="tab-pane fade {{ $activeTab === 'overview' ? 'show active' : '' }} profile-overview" id="profile-overview" role="tabpanel">
-                            <h6 class="card-title fw-bold text-success mb-3" style="color: #046B26 !important;">Informasi Kepegawaian</h6>
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <h6 class="card-title fw-bold text-success mb-0 p-0" style="color: #046B26 !important;">Informasi Kepegawaian</h6>
+                                <button type="button" class="btn btn-sm btn-outline-success fw-semibold px-3 py-1 rounded-2" style="border-color: #046B26; color: #046B26; font-size: 0.78rem;" onclick="document.querySelector('[data-bs-target=\'#profile-edit\']').click();">
+                                    <i class="bi bi-pencil-square me-1"></i>Edit Profil
+                                </button>
+                            </div>
 
                             <div class="row mb-3">
                                 <div class="col-lg-4 col-md-4 text-muted fw-semibold">Nama Lengkap</div>
@@ -454,6 +483,23 @@
                 };
                 reader.readAsDataURL(file);
             }
+        });
+
+        // Quick upload foto profil langsung dari avatar kartu kiri
+        $('#quickAvatarInput').on('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                alert('Ukuran foto maksimal 2MB.');
+                this.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                $('#cardAvatarPreview').attr('src', evt.target.result);
+            };
+            reader.readAsDataURL(file);
+            document.getElementById('formQuickAvatarUpload').submit();
         });
 
         // Show / Hide password toggle

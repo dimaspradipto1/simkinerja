@@ -166,4 +166,64 @@ class ProfileController extends Controller
 
         return redirect()->route('profile')->with('active_profile_tab', 'password');
     }
+
+    /**
+     * Quick upload / remove profile photo directly from the profile avatar card.
+     */
+    public function updatePhoto(Request $request)
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        if ($request->boolean('hapus_foto')) {
+            if ($user->foto && Storage::disk('public')->exists($user->foto)) {
+                Storage::disk('public')->delete($user->foto);
+            }
+            $user->update(['foto' => null]);
+
+            Alert::success('Berhasil', 'Foto profil berhasil dihapus.')
+                ->toToast()
+                ->autoClose(3000)
+                ->timerProgressBar();
+
+            return redirect()->route('profile');
+        }
+
+        $request->validate([
+            'foto' => ['required', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:2048'],
+        ], [
+            'foto.required' => 'Silakan pilih file foto terlebih dahulu.',
+            'foto.image' => 'File harus berupa gambar.',
+            'foto.mimes' => 'Format foto harus JPG, PNG, WEBP, atau GIF.',
+            'foto.max' => 'Ukuran foto maksimal 2MB.',
+        ]);
+
+        if ($user->foto && Storage::disk('public')->exists($user->foto)) {
+            Storage::disk('public')->delete($user->foto);
+        }
+
+        $path = $request->file('foto')->store('profile_photos', 'public');
+        $user->update(['foto' => $path]);
+
+        Alert::success('Berhasil', 'Foto profil berhasil diperbarui.')
+            ->toToast()
+            ->autoClose(3500)
+            ->timerProgressBar();
+
+        return redirect()->route('profile');
+    }
+
+    /**
+     * Serve profile avatar directly from public storage (cPanel-safe fallback if storage symlink is unavailable).
+     */
+    public function avatar(User $user)
+    {
+        if (!$user->foto || !Storage::disk('public')->exists($user->foto)) {
+            abort(404);
+        }
+
+        return Storage::disk('public')->response($user->foto, null, [
+            'Cache-Control' => 'public, max-age=604800',
+        ]);
+    }
 }
