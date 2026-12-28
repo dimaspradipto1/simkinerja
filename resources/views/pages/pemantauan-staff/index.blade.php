@@ -1217,8 +1217,15 @@ document.addEventListener('DOMContentLoaded', function () {
             const val = parseInt(this.value, 10) || 0;
             const preview = this.closest('tr')?.querySelector('.preview-standar-jam');
             if (preview) {
-                const jam = (val / 60).toFixed(1).replace('.', ',');
-                preview.textContent = jam + ' jam';
+                const h = Math.floor(val / 60);
+                const m = val % 60;
+                if (h > 0 && m > 0) {
+                    preview.textContent = h + ' jam ' + m + ' mnt';
+                } else if (h > 0) {
+                    preview.textContent = h + ' jam';
+                } else {
+                    preview.textContent = m + ' menit';
+                }
             }
         });
     });
@@ -1296,7 +1303,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <!-- Modal Pengaturan Standar Jam Kerja (ABK) -->
 <div class="modal fade" id="modalStandarJamKerja" tabindex="-1" aria-labelledby="modalStandarJamKerjaLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
+        <form id="formStandarJamKerja" class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
             <div class="modal-header py-3 px-4" style="background-color: #046B26; color: #ffffff;">
                 <div>
                     <h5 class="modal-title fw-bold mb-0" id="modalStandarJamKerjaLabel" style="font-size: 1.02rem;">
@@ -1308,8 +1315,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form id="formStandarJamKerja">
-                <div class="modal-body p-4">
+            <div class="modal-body p-4">
                     <div class="p-3 rounded-2 mb-3 d-flex align-items-start gap-2.5" style="background-color: #FEF9C3; border: 1px solid #fde047; color: #034418; font-size: 0.81rem;">
                         <i class="bi bi-info-circle-fill mt-0.5 flex-shrink-0" style="color: #046B26;"></i>
                         <div>
@@ -1333,7 +1339,11 @@ document.addEventListener('DOMContentLoaded', function () {
                                     @php
                                         $stdId = $std->id ?? null;
                                         $stdMenit = (int) ($std->durasi_menit ?? 60);
-                                        $stdJamStr = number_format($stdMenit / 60, 1, ',', '.');
+                                        $stdH = intdiv($stdMenit, 60);
+                                        $stdM = $stdMenit % 60;
+                                        $stdJamStr = $stdH > 0
+                                            ? ($stdM > 0 ? "{$stdH} jam {$stdM} mnt" : "{$stdH} jam")
+                                            : "{$stdM} menit";
                                         $isDefaultRow = ($std->kode ?? '') === 'lainnya';
                                     @endphp
                                     <tr class="standar-jam-row" data-id="{{ $stdId }}">
@@ -1356,9 +1366,9 @@ document.addEventListener('DOMContentLoaded', function () {
                                                    value="{{ $stdMenit }}" style="font-size: 0.84rem; border-color: #cbd5e1;">
                                         </td>
                                         <td class="py-2 px-3 text-center">
-                                            <span class="badge rounded-2 fw-semibold preview-standar-jam"
+                                            <span class="badge rounded-2 fw-semibold preview-standar-jam text-nowrap"
                                                   style="background-color: #E8F5EC; color: #046B26; font-size: 0.78rem;">
-                                                {{ $stdJamStr }} jam
+                                                {{ $stdJamStr }}
                                             </span>
                                         </td>
                                     </tr>
@@ -1401,8 +1411,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <i class="bi bi-check2-circle me-1"></i>Simpan Standar Jam Kerja
                     </button>
                 </div>
-            </form>
-        </div>
+        </form>
     </div>
 </div>
 @endif
