@@ -79,14 +79,9 @@ class RencanaKerjaController extends Controller
                     });
                 }
             } else {
-                // Default: jika kriteria checklist untuk jabatan tidak dipilih, tampilkan data sendiri (user login + tagged)
+                // Default: jika kriteria checklist untuk jabatan tidak dipilih, ketat hanya tampilkan kegiatan milik user yang sedang login
                 if ($authUser) {
-                    $query->where(function ($q) use ($authUser) {
-                        $q->where('user_id', $authUser->id)
-                          ->orWhereHas('taggedUsers', function ($qu) use ($authUser) {
-                              $qu->where('users.id', $authUser->id);
-                          });
-                    });
+                    $query->where('user_id', $authUser->id);
                 }
             }
 
