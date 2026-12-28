@@ -154,15 +154,25 @@ class ExternalActivityController extends Controller
 
         if (!empty($validated['durasi_menit'])) {
             $durasiDetik = ((int) $validated['durasi_menit']) * 60;
-            if (empty($validated['waktu_selesai'])) {
+            if (empty($validated['waktu_selesai']) || $waktuSelesai === $waktuMulai) {
                 $waktuSelesai = Carbon::parse($tanggal . ' ' . $waktuMulai)->addMinutes((int) $validated['durasi_menit'])->format('H:i:s');
             }
         } elseif ($waktuMulai && $waktuSelesai) {
             $t1 = Carbon::parse($tanggal . ' ' . $waktuMulai);
             $t2 = Carbon::parse($tanggal . ' ' . $waktuSelesai);
             if ($t2->gt($t1)) {
-                $durasiDetik = $t2->diffInSeconds($t1);
+                // Carbon 3: $t1->diffInSeconds($t2) menghasilkan nilai positif
+                $durasiDetik = (int) abs($t1->diffInSeconds($t2));
             }
+        }
+
+        // Jika tugas fleksibel tanpa jam mulai-selesai (mis. Desain / Publikasi di SIHUMAS),
+        // berikan standar durasi wajar (ABK): Desain = 120 menit (2 jam), lainnya = 60 menit (1 jam)
+        if ($durasiDetik <= 0) {
+            $uraianLower = mb_strtolower($cleanUraian);
+            $defaultMinutes = str_contains($uraianLower, 'desain') ? 120 : 60;
+            $durasiDetik = $defaultMinutes * 60;
+            $waktuSelesai = Carbon::parse($tanggal . ' ' . $waktuMulai)->addMinutes($defaultMinutes)->format('H:i:s');
         }
 
         $allowedStatuses = ['Belum Dimulai', 'Berjalan', 'Menunggu Validasi', 'Perlu Revisi', 'Ditolak', 'Disetujui', 'Selesai'];
