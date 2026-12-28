@@ -382,8 +382,8 @@
                     </button>
 
                     @php
-                        $externalUisApps = \App\Models\ExternalApp::getActiveApps();
                         $portalUser = auth()->user();
+                        $externalUisApps = \App\Models\ModuleAccess::getActiveAppsForUser($portalUser);
                     @endphp
                     @foreach($externalUisApps as $extApp)
                         <button type="button"

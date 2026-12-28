@@ -66,6 +66,16 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
         Route::post('/{integrasiSistem}/regenerate-keys', [\App\Http\Controllers\IntegrasiSistemController::class, 'regenerateKeys'])->name('regenerate');
         Route::delete('/{integrasiSistem}', [\App\Http\Controllers\IntegrasiSistemController::class, 'destroy'])->name('destroy');
     });
+
+    // Pengaturan Modul & Hak Akses Berbasis OTK - Admin / Superadmin
+    Route::middleware(['checkrole:admin,superadmin'])->prefix('pengaturan-modul')->name('pengaturan-modul.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\PengaturanModulController::class, 'index'])->name('index');
+        Route::post('/', [\App\Http\Controllers\PengaturanModulController::class, 'store'])->name('store');
+        Route::put('/{code}', [\App\Http\Controllers\PengaturanModulController::class, 'update'])->name('update');
+        Route::delete('/{code}', [\App\Http\Controllers\PengaturanModulController::class, 'destroy'])->name('destroy');
+        Route::get('/{code}/akses', [\App\Http\Controllers\PengaturanModulController::class, 'detail'])->name('detail');
+        Route::post('/{code}/akses', [\App\Http\Controllers\PengaturanModulController::class, 'saveAccess'])->name('save-access');
+    });
     Route::get('/dashboard-kepanitiaan', [\App\Http\Controllers\DashboardKepanitiaanController::class, 'index'])
         ->name('dashboard.kepanitiaan');
 

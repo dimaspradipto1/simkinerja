@@ -20,6 +20,10 @@ class SsoLauncherController extends Controller
         if (!$appConfig) {
             abort(404, 'Aplikasi eksternal tidak ditemukan atau sedang nonaktif.');
         }
+
+        if (!\App\Models\ModuleAccess::userCanAccess(Auth::user(), $appKey)) {
+            abort(403, 'Anda tidak memiliki hak akses untuk membuka modul ini.');
+        }
         $baseUrl = rtrim((string) ($appConfig['url'] ?? ''), '/');
         if ($baseUrl === '') {
             abort(404, 'URL aplikasi belum dikonfigurasi.');

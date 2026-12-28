@@ -35,8 +35,8 @@
                   $authUser = auth()->user();
                   $notifications = \App\Http\Controllers\NotificationController::fetchData($authUser);
                   $notifCount = $notifications->count();
-                  $canAccessKinerjaHeader = $authUser ? $authUser->canAccessKinerja() : false;
-                  $canAccessKepanitiaanHeader = $authUser ? $authUser->canAccessAbsensi() : false;
+                  $canAccessKinerjaHeader = $authUser ? ($authUser->canAccessKinerja() && \App\Models\ModuleAccess::userCanAccess($authUser, 'simkinerja')) : false;
+                  $canAccessKepanitiaanHeader = $authUser ? ($authUser->canAccessAbsensi() && \App\Models\ModuleAccess::userCanAccess($authUser, 'kepanitiaan')) : false;
                   $activeKepanitiaanCountHeader = $canAccessKepanitiaanHeader
                       ? \App\Models\KepanitiaanSesiAbsensi::where('is_active', true)
                           ->whereHas('kepanitiaan', fn ($q) => $q->where('kategori', 'Kepanitiaan'))
@@ -78,7 +78,7 @@
                               </a>
                           @endif
 
-                          @foreach(\App\Models\ExternalApp::getActiveApps() as $extApp)
+                          @foreach(\App\Models\ModuleAccess::getActiveAppsForUser($authUser) as $extApp)
                               <a href="{{ route('sso.launch', $extApp['code']) }}" target="_blank" rel="noopener noreferrer" class="module-switcher-tile" title="Buka {{ $extApp['name'] }}">
                                   <div class="module-switcher-icon" style="background: {{ $extApp['icon_bg'] ?? '#e6f6ec' }}; color: {{ $extApp['icon_color'] ?? '#046B26' }};">
                                       <i class="bi {{ $extApp['icon'] ?? 'bi-box-arrow-up-right' }}"></i>
