@@ -345,6 +345,51 @@
     .pl-table tbody td { padding: 12px 14px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
     .pl-table tbody tr:hover td { background-color: #f8fbf9; }
 
+    /* Compact Per-Column Kanban & Table Pagination (10 per halaman) */
+    .kb-col-pager {
+        padding: 8px 12px;
+        background-color: #ffffff;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.72rem;
+        color: #64748b;
+    }
+    .kb-pager-btn {
+        border: 1px solid #cbd5e1;
+        background-color: #ffffff;
+        color: #334155;
+        border-radius: 6px;
+        padding: 2px 8px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        line-height: 1.4;
+        cursor: pointer;
+        transition: all 0.14s ease;
+    }
+    .kb-pager-btn:hover:not(:disabled) {
+        border-color: #046B26;
+        color: #046B26;
+        background-color: #E8F5EC;
+    }
+    .kb-pager-btn:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+    }
+    .pl-table-pager {
+        padding: 10px 16px;
+        background-color: #ffffff;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.78rem;
+        color: #64748b;
+    }
+
     @media (max-width: 991.98px) {
         .kb-board { grid-template-columns: 1fr; padding: 14px; }
         .kb-col { min-height: auto; }
@@ -625,6 +670,7 @@
                                         <div class="kb-empty">Belum ada tiket</div>
                                     @endforelse
                                 </div>
+                                <div class="kb-col-pager d-none"></div>
                             </div>
                         @endforeach
                     </div>
@@ -692,6 +738,7 @@
                             </tbody>
                         </table>
                     </div>
+                    <div class="pl-table-pager d-none" data-table-pager="{{ $boardKey }}"></div>
                 </div>
             </div>
         @endforeach
@@ -958,13 +1005,23 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // 2. Refresh column counts & empty placeholders
+    // 2. Refresh column counts, empty placeholders & 10-card pagination per column
+    const KB_PER_PAGE = 10;
+    const kbColPage = {};
+    const plTablePage = {};
+
     function syncBoardState(boardEl) {
         if (!boardEl) return;
+        const boardKey = boardEl.getAttribute('data-board-key') || 'default';
+
         boardEl.querySelectorAll('.kb-col').forEach(col => {
+            const statusKey = col.getAttribute('data-status') || '';
+            const pageKey = `${boardKey}::${statusKey}`;
             const dz = col.querySelector('.kb-dropzone');
-            const cards = dz.querySelectorAll('.kb-card');
+            const cards = Array.from(dz.querySelectorAll('.kb-card'));
             const countEl = col.querySelector('.kb-col-count');
+            const pagerEl = col.querySelector('.kb-col-pager');
+
             if (countEl) countEl.textContent = cards.length;
 
             let emptyEl = dz.querySelector('.kb-empty');
@@ -978,8 +1035,102 @@ document.addEventListener('DOMContentLoaded', function () {
             } else if (emptyEl) {
                 emptyEl.remove();
             }
+
+            const total = cards.length;
+            const totalPages = Math.max(1, Math.ceil(total / KB_PER_PAGE));
+            let page = kbColPage[pageKey] || 1;
+            if (page > totalPages) page = totalPages;
+            if (page < 1) page = 1;
+            kbColPage[pageKey] = page;
+
+            const startIdx = (page - 1) * KB_PER_PAGE;
+            const endIdx = startIdx + KB_PER_PAGE;
+            cards.forEach((c, idx) => {
+                c.classList.toggle('d-none', idx < startIdx || idx >= endIdx);
+            });
+
+            if (pagerEl) {
+                if (total > KB_PER_PAGE) {
+                    const showFrom = startIdx + 1;
+                    const showTo = Math.min(endIdx, total);
+                    pagerEl.classList.remove('d-none');
+                    pagerEl.innerHTML = `
+                        <span>${showFrom}-${showTo} dari <strong>${total}</strong></span>
+                        <div class="d-inline-flex align-items-center gap-1">
+                            <button type="button" class="kb-pager-btn btn-kb-page" data-board="${boardKey}" data-status="${statusKey}" data-dir="-1" ${page <= 1 ? 'disabled' : ''} title="Halaman sebelumnya"><i class="bi bi-chevron-left"></i></button>
+                            <span class="px-1 fw-semibold text-dark">${page}/${totalPages}</span>
+                            <button type="button" class="kb-pager-btn btn-kb-page" data-board="${boardKey}" data-status="${statusKey}" data-dir="1" ${page >= totalPages ? 'disabled' : ''} title="Halaman berikutnya"><i class="bi bi-chevron-right"></i></button>
+                        </div>`;
+                } else {
+                    pagerEl.classList.add('d-none');
+                    pagerEl.innerHTML = '';
+                }
+            }
         });
     }
+
+    function syncTablePagination(boardKey) {
+        const tbody = document.querySelector(`tbody[data-board-table="${boardKey}"]`);
+        const pagerEl = document.querySelector(`.pl-table-pager[data-table-pager="${boardKey}"]`);
+        if (!tbody) return;
+
+        const rows = Array.from(tbody.querySelectorAll('tr')).filter(tr => !tr.querySelector('td[colspan]'));
+        const total = rows.length;
+        const totalPages = Math.max(1, Math.ceil(total / KB_PER_PAGE));
+        let page = plTablePage[boardKey] || 1;
+        if (page > totalPages) page = totalPages;
+        if (page < 1) page = 1;
+        plTablePage[boardKey] = page;
+
+        const startIdx = (page - 1) * KB_PER_PAGE;
+        const endIdx = startIdx + KB_PER_PAGE;
+        rows.forEach((tr, idx) => {
+            tr.classList.toggle('d-none', idx < startIdx || idx >= endIdx);
+        });
+
+        if (pagerEl) {
+            if (total > KB_PER_PAGE) {
+                const showFrom = startIdx + 1;
+                const showTo = Math.min(endIdx, total);
+                pagerEl.classList.remove('d-none');
+                pagerEl.innerHTML = `
+                    <span>Menampilkan ${showFrom}-${showTo} dari <strong>${total}</strong> tiket</span>
+                    <div class="d-inline-flex align-items-center gap-1.5">
+                        <button type="button" class="kb-pager-btn btn-tbl-page" data-board="${boardKey}" data-dir="-1" ${page <= 1 ? 'disabled' : ''}>Sebelumnya</button>
+                        <span class="px-1 fw-semibold text-dark">Hal ${page} / ${totalPages}</span>
+                        <button type="button" class="kb-pager-btn btn-tbl-page" data-board="${boardKey}" data-dir="1" ${page >= totalPages ? 'disabled' : ''}>Berikutnya</button>
+                    </div>`;
+            } else {
+                pagerEl.classList.add('d-none');
+                pagerEl.innerHTML = '';
+            }
+        }
+    }
+
+    document.addEventListener('click', function (e) {
+        const kbBtn = e.target.closest('.btn-kb-page');
+        if (kbBtn) {
+            const bKey = kbBtn.getAttribute('data-board');
+            const stKey = kbBtn.getAttribute('data-status');
+            const dir = parseInt(kbBtn.getAttribute('data-dir') || '0', 10);
+            const pKey = `${bKey}::${stKey}`;
+            kbColPage[pKey] = (kbColPage[pKey] || 1) + dir;
+            const boardEl = document.querySelector(`.kb-board[data-board-key="${bKey}"]`);
+            if (boardEl) syncBoardState(boardEl);
+            return;
+        }
+        const tblBtn = e.target.closest('.btn-tbl-page');
+        if (tblBtn) {
+            const bKey = tblBtn.getAttribute('data-board');
+            const dir = parseInt(tblBtn.getAttribute('data-dir') || '0', 10);
+            plTablePage[bKey] = (plTablePage[bKey] || 1) + dir;
+            syncTablePagination(bKey);
+        }
+    });
+
+    // Inisialisasi pagination 10 kartu/baris saat halaman dimuat
+    document.querySelectorAll('.kb-board').forEach(b => syncBoardState(b));
+    document.querySelectorAll('tbody[data-board-table]').forEach(tb => syncTablePagination(tb.getAttribute('data-board-table')));
 
     function updateCardActionButtons(card, newStatus) {
         card.setAttribute('data-status', newStatus);
@@ -1364,6 +1515,7 @@ document.addEventListener('DOMContentLoaded', function () {
             tbody.innerHTML = tickets.length > 0
                 ? tickets.map(t => renderTableRowHtml(t, boardKey)).join('')
                 : '<tr><td colspan="4" class="text-center py-5 text-muted">Belum ada data tiket layanan.</td></tr>';
+            syncTablePagination(boardKey);
         }
     }
 
