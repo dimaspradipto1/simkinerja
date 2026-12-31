@@ -5,19 +5,17 @@
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
 
-    <title>Login SIM KINERJA - Universitas Ibnu Sina</title>
+    <title>Masuk SIM KINERJA - Universitas Ibnu Sina</title>
     <meta content="Sistem Informasi Manajemen Kinerja Terpadu Universitas Ibnu Sina" name="description">
 
     <!-- Favicons -->
     <link href="{{ asset('assets/img/logouis.png') }}" rel="icon">
     <link href="{{ asset('assets/img/logouis.png') }}" rel="apple-touch-icon">
 
-    <!-- Google Fonts: Playfair Display (Serif Elegant) & Plus Jakarta Sans (Modern Sans) -->
+    <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Vendor CSS Files -->
     <link href="{{ asset('assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
@@ -25,11 +23,13 @@
 
     <style>
         :root {
-            --uis-dark: #0f172a;
-            --uis-slate: #1e293b;
-            --uis-gray: #475569;
             --uis-green: #046B26;
-            --uis-yellow: #FED802;
+            --uis-green-dark: #03541e;
+            --uis-green-soft: #E8F5EC;
+            --uis-gold: #FED802;
+            --uis-ink: #0f172a;
+            --uis-muted: #64748b;
+            --uis-border: #e2e8f0;
         }
 
         * {
@@ -38,329 +38,434 @@
             padding: 0;
         }
 
-        html,
-        body {
-            height: 100vh;
-            max-height: 100vh;
-            width: 100vw;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            overflow: hidden !important;
-            background-color: #0f172a;
+        html, body {
+            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background-color: #f3f7f4;
+            color: var(--uis-ink);
+            overflow-x: hidden;
         }
 
-        /* Fullscreen Scenic Background with Campus Image - Strictly 1 Screen No Scroll */
-        .login-wrapper {
-            height: 100vh;
-            max-height: 100vh;
+        /* Architectural UIS Background Canvas (Split Accent Bands) */
+        .login-canvas {
+            min-height: 100vh;
             width: 100%;
             position: relative;
-            background-image: url("{{ asset('assets/img/gedung.png') }}");
-            background-size: cover;
-            background-position: center center;
-            background-repeat: no-repeat;
-            display: flex;
-            align-items: center;
-            overflow: hidden;
-        }
-
-        /* Ambient Lighting / Vignette Overlay */
-        .login-bg-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: radial-gradient(circle at 75% 50%, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.42) 100%),
-                linear-gradient(180deg, rgba(15, 23, 42, 0.28) 0%, rgba(15, 23, 42, 0.55) 100%);
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        .login-content-container {
-            position: relative;
-            z-index: 2;
-            width: 100%;
-            height: 100vh;
-            max-height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 1.5rem 3.5rem;
+            padding: 20px 28px;
+            background:
+                linear-gradient(128deg, rgba(4, 107, 38, 0.08) 0%, rgba(4, 107, 38, 0.02) 44%, #f7faf8 44.2%, #ffffff 100%);
             overflow: hidden;
         }
 
-        /* Left Side Floating Quote / Vision Card */
-        .hero-quote-card {
-            background: rgba(30, 41, 59, 0.58);
-            backdrop-filter: blur(18px) saturate(180%);
-            -webkit-backdrop-filter: blur(18px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 20px;
-            padding: 20px 24px;
-            max-width: 420px;
-            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
-            color: #ffffff;
-            transition: all 0.3s ease;
+        /* Crisp diagonal brand ribbon on top-left & bottom-right (echoing reference energy without clutter) */
+        .login-canvas::before {
+            content: '';
+            position: fixed;
+            top: -110px;
+            left: -90px;
+            width: 340px;
+            height: 220px;
+            background: linear-gradient(135deg, #046B26 0%, #0a8a34 100%);
+            transform: rotate(-28deg);
+            border-bottom: 6px solid var(--uis-gold);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.92;
         }
 
-        .hero-quote-card:hover {
-            background: rgba(30, 41, 59, 0.7);
-            border-color: rgba(255, 255, 255, 0.35);
+        .login-canvas::after {
+            content: '';
+            position: fixed;
+            bottom: -120px;
+            right: -100px;
+            width: 340px;
+            height: 210px;
+            background: linear-gradient(135deg, #046B26 0%, #034a1a 100%);
+            transform: rotate(-28deg);
+            border-top: 6px solid var(--uis-gold);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.92;
         }
 
-        .hero-quote-title {
-            font-family: 'Playfair Display', Georgia, serif;
-            font-size: 1.35rem;
-            font-weight: 600;
-            line-height: 1.35;
-            color: #ffffff;
-            margin-bottom: 8px;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        .login-topbar,
+        .login-stage,
+        .login-footer {
+            position: relative;
+            z-index: 2;
         }
 
-        .hero-quote-desc {
-            font-size: 0.84rem;
-            line-height: 1.55;
-            color: rgba(255, 255, 255, 0.88);
-            margin-bottom: 0;
-            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-        }
-
-        /* Pagination Dots Under Quote */
-        .hero-pagination {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-top: 1rem;
-        }
-
-        .page-pill {
-            width: 36px;
-            height: 5px;
-            background: #ffffff;
-            border-radius: 10px;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-            display: inline-block;
-        }
-
-        .page-dot {
-            width: 6px;
-            height: 6px;
-            background: rgba(255, 255, 255, 0.65);
-            border-radius: 50%;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-            display: inline-block;
-        }
-
-        /* Right Side: Clean & Elegant Frosted Glass Login Card */
-        .glass-login-card {
-            background: rgba(255, 255, 255, 0.52);
-            backdrop-filter: blur(28px) saturate(190%);
-            -webkit-backdrop-filter: blur(28px) saturate(190%);
-            border: 1.5px solid rgba(255, 255, 255, 0.75);
-            border-radius: 30px;
-            padding: 32px 38px;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-            max-width: 460px;
+        /* Main Split Grid */
+        .login-stage {
             width: 100%;
-            margin-left: auto;
+            max-width: 1040px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: minmax(320px, 430px) minmax(340px, 450px);
+            align-items: center;
+            justify-content: center;
+            gap: 48px;
+            padding: 12px 0;
+        }
+
+        /* Left Column: UIS Leadership Portrait Showcase */
+        .leader-showcase {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .leader-frame {
+            position: relative;
+            width: 100%;
+            max-width: 380px;
+            aspect-ratio: 2 / 3;
+            max-height: 73vh;
+            border-radius: 24px;
+            overflow: hidden;
+            background-color: #ffffff;
+            border: 3px solid #ffffff;
+            box-shadow: 0 22px 48px rgba(4, 107, 38, 0.16), 0 4px 14px rgba(15, 23, 42, 0.08);
+        }
+
+        .leader-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transform: scale(1.02);
+            transition: opacity 0.65s ease, transform 0.65s ease;
+            pointer-events: none;
+        }
+
+        .leader-slide.is-active {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        .leader-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+        }
+
+        /* Subtle Prev / Next arrows on portrait frame */
+        .leader-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 5;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            background: rgba(15, 23, 42, 0.36);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            transition: all 0.2s ease;
+            opacity: 0.75;
+        }
+
+        .leader-frame:hover .leader-nav-btn {
+            opacity: 1;
+        }
+
+        .leader-nav-btn:hover {
+            background: var(--uis-green);
+            border-color: var(--uis-gold);
+            color: #ffffff;
+        }
+
+        .leader-nav-prev { left: 10px; }
+        .leader-nav-next { right: 10px; }
+
+        /* Interactive Leader Selector Pills underneath portrait */
+        .leader-dots {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 14px;
+            max-width: 400px;
+        }
+
+        .leader-pill-btn {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            font-size: 0.71rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 99px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .leader-pill-btn:hover {
+            border-color: var(--uis-green);
+            color: var(--uis-green);
+        }
+
+        .leader-pill-btn.is-active {
+            background-color: var(--uis-green);
+            border-color: var(--uis-green);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(4, 107, 38, 0.24);
+        }
+
+        /* Right Column: Clean Elevated Login Card */
+        .login-card {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid var(--uis-border);
+            border-radius: 26px;
+            padding: 36px 36px 32px 36px;
+            box-shadow: 0 22px 54px rgba(15, 23, 42, 0.08), 0 4px 14px rgba(4, 107, 38, 0.05);
             position: relative;
         }
 
-        /* Top Brand Pill Badge */
-        .brand-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 9px;
-            background: #0f172a;
-            color: #ffffff;
-            padding: 6px 16px;
-            border-radius: 50px;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        .login-logo-wrap {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 14px;
         }
 
-        .brand-pill-img {
-            height: 18px;
+        .login-logo-img {
+            height: 60px;
             width: auto;
             object-fit: contain;
         }
 
-        .brand-pill-text {
-            font-family: 'Playfair Display', Georgia, serif;
-            font-style: italic;
-            font-size: 0.92rem;
-            letter-spacing: 0.4px;
-            font-weight: 500;
-            color: #ffffff;
-        }
-
-        /* Typography */
-        .login-title {
-            font-family: 'Playfair Display', Georgia, serif;
-            font-size: 1.85rem;
-            font-weight: 600;
-            color: #0f172a;
-            letter-spacing: -0.5px;
-            line-height: 1.25;
-            margin-top: 14px;
+        .login-heading {
+            text-align: center;
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--uis-ink);
+            letter-spacing: -0.025em;
             margin-bottom: 4px;
         }
 
-        .login-subtitle {
+        .login-subheading {
+            text-align: center;
             font-size: 0.85rem;
-            color: #475569;
-            font-weight: 400;
-            margin-bottom: 18px;
+            color: var(--uis-muted);
+            margin-bottom: 24px;
         }
 
-        /* Form Custom Elements */
-        .form-group-custom {
+        /* Pill-style Icon Input Group (Matching Reference) */
+        .input-pill-group {
+            position: relative;
             margin-bottom: 14px;
         }
 
-        .form-label-custom {
-            display: block;
-            font-size: 0.82rem;
-            font-weight: 500;
-            color: #1e293b;
-            margin-bottom: 5px;
-        }
-
-        .form-control-custom {
-            width: 100%;
-            background: rgba(255, 255, 255, 0.40);
-            border: 1.2px solid #334155;
-            border-radius: 11px;
-            padding: 10px 14px;
-            font-size: 0.88rem;
-            color: #0f172a;
-            transition: all 0.2s ease;
-            outline: none;
-        }
-
-        .form-control-custom::placeholder {
+        .input-pill-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
             color: #64748b;
-            font-size: 0.84rem;
+            font-size: 1rem;
+            pointer-events: none;
+            transition: color 0.2s ease;
         }
 
-        .form-control-custom:focus {
-            background: rgba(255, 255, 255, 0.88);
-            border-color: #0f172a;
-            box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
+        .input-pill-control {
+            width: 100%;
+            height: 48px;
+            padding: 0 44px 0 44px;
+            border-radius: 14px;
+            border: 1.5px solid #e2e8f0;
+            background-color: #f8fafc;
+            font-size: 0.89rem;
+            font-weight: 500;
+            color: var(--uis-ink);
+            outline: none;
+            transition: all 0.2s ease;
         }
 
-        .password-input-wrapper {
-            position: relative;
+        .input-pill-control::placeholder {
+            color: #94a3b8;
+            font-weight: 400;
         }
 
-        .password-input-wrapper .form-control-custom {
-            padding-right: 42px;
+        .input-pill-control:focus {
+            background-color: #ffffff;
+            border-color: var(--uis-green);
+            box-shadow: 0 0 0 4px rgba(4, 107, 38, 0.10);
+        }
+
+        .input-pill-group:focus-within .input-pill-icon {
+            color: var(--uis-green);
+        }
+
+        .input-pill-control.is-invalid {
+            border-color: #dc2626;
+            background-color: #fef2f2;
         }
 
         .password-toggle-btn {
             position: absolute;
-            right: 12px;
+            right: 14px;
             top: 50%;
             transform: translateY(-50%);
             background: transparent;
             border: none;
-            color: #475569;
+            color: #64748b;
             cursor: pointer;
-            font-size: 1.1rem;
-            padding: 0;
-            display: flex;
+            font-size: 1.08rem;
+            padding: 4px;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
             transition: color 0.15s ease;
         }
 
         .password-toggle-btn:hover {
-            color: #0f172a;
+            color: var(--uis-green);
         }
 
-        /* Custom Checkbox */
+        /* Remember & Forgot Row */
+        .login-options-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 6px 2px 20px 2px;
+            font-size: 0.82rem;
+        }
+
         .custom-checkbox {
-            width: 15px;
-            height: 15px;
-            accent-color: #0f172a;
+            width: 16px;
+            height: 16px;
+            accent-color: var(--uis-green);
             cursor: pointer;
             border-radius: 4px;
         }
 
-        /* Sleek Dark Login Button */
-        .btn-login-dark {
-            background: #111827;
-            color: #ffffff;
-            border: none;
-            border-radius: 11px;
-            padding: 11px 18px;
-            font-size: 0.92rem;
+        .forgot-link {
+            color: var(--uis-green);
             font-weight: 600;
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+
+        .forgot-link:hover {
+            color: var(--uis-green-dark);
+            text-decoration: underline;
+        }
+
+        /* Pill Primary CTA Button (UIS Green) */
+        .btn-login-uis {
             width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #046B26 0%, #068430 100%);
+            color: #ffffff;
+            font-size: 0.94rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
             cursor: pointer;
-            transition: all 0.25s ease;
-            box-shadow: 0 4px 14px rgba(17, 24, 39, 0.25);
-            display: flex;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
+            box-shadow: 0 10px 24px rgba(4, 107, 38, 0.28);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
         }
 
-        .btn-login-dark:hover {
-            background: #1f2937;
-            color: #ffffff;
+        .btn-login-uis:hover {
+            background: linear-gradient(135deg, #03581f 0%, #046B26 100%);
             transform: translateY(-1px);
-            box-shadow: 0 8px 20px rgba(17, 24, 39, 0.35);
+            box-shadow: 0 14px 28px rgba(4, 107, 38, 0.34);
+            color: #ffffff;
         }
 
-        .btn-login-dark:active {
+        .btn-login-uis:active {
             transform: translateY(0);
         }
 
-        /* Responsive Styles */
+        .btn-login-uis i {
+            transition: transform 0.2s ease;
+        }
+
+        .btn-login-uis:hover i {
+            transform: translateX(3px);
+        }
+
+        .login-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 22px 0 16px 0;
+            color: #94a3b8;
+            font-size: 0.76rem;
+        }
+
+        .login-divider::before,
+        .login-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background-color: #e2e8f0;
+        }
+
+        .register-link {
+            color: var(--uis-green);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .register-link:hover {
+            color: var(--uis-green-dark);
+            text-decoration: underline;
+        }
+
+        /* Responsive */
         @media (max-width: 991.98px) {
-            html,
-            body {
-                overflow-y: auto !important;
-                height: auto;
-                min-height: 100vh;
+            .login-canvas {
+                padding: 18px 16px;
             }
-
-            .login-wrapper {
-                height: auto;
-                min-height: 100vh;
-                overflow-y: auto;
+            .login-stage {
+                grid-template-columns: 1fr;
+                gap: 24px;
+                max-width: 460px;
             }
-
-            .login-content-container {
-                height: auto;
-                min-height: 100vh;
-                padding: 1.5rem 1.25rem;
-                justify-content: center;
-                overflow: visible;
+            .leader-frame {
+                max-width: 300px;
+                max-height: 460px;
             }
-
-            .glass-login-card {
-                margin: 0 auto;
-                max-width: 100%;
+            .login-card {
                 padding: 28px 24px;
-                border-radius: 24px;
+                border-radius: 22px;
             }
-
-            .hero-quote-card {
-                max-width: 100%;
-                margin-bottom: 1.5rem;
+            .login-canvas::before,
+            .login-canvas::after {
+                width: 220px;
+                height: 140px;
             }
         }
 
         @media (max-width: 575.98px) {
-            .glass-login-card {
-                padding: 24px 18px;
-                border-radius: 22px;
+            .leader-frame {
+                max-width: 250px;
+                max-height: 380px;
             }
-
-            .login-title {
-                font-size: 1.6rem;
+            .login-heading {
+                font-size: 1.42rem;
+            }
+            .login-card {
+                padding: 24px 18px;
             }
         }
     </style>
@@ -369,144 +474,189 @@
 <body>
     @include('sweetalert::alert')
 
-    <div class="login-wrapper">
-        <div class="login-bg-overlay"></div>
+    @php
+        $pimpinanSlides = [
+            [
+                'img' => asset('images/pimpinan/rektor.jpg'),
+                'short' => 'Rektor',
+                'alt' => 'Rektor Universitas Ibnu Sina - Assoc.Prof. Dr.Ir. Larisang, MT., IPU.',
+            ],
+            [
+                'img' => asset('images/pimpinan/wr1.jpg'),
+                'short' => 'WR I',
+                'alt' => 'Wakil Rektor I Universitas Ibnu Sina - Dr. Fitri Sari Dewi, SKM., M.KKK.',
+            ],
+            [
+                'img' => asset('images/pimpinan/wr2.jpg'),
+                'short' => 'WR II',
+                'alt' => 'Wakil Rektor II Universitas Ibnu Sina - Dr. Andi Auliya Ramadhany, SE., M.Ak.',
+            ],
+            [
+                'img' => asset('images/pimpinan/wr3.jpg'),
+                'short' => 'WR III',
+                'alt' => 'Wakil Rektor III Universitas Ibnu Sina - Dr. Sumardin, SE., M.Si.',
+            ],
+            [
+                'img' => asset('images/pimpinan/dekan-fst.jpg'),
+                'short' => 'Dekan FST',
+                'alt' => 'Dekan Fakultas Sains dan Teknologi Universitas Ibnu Sina - Ir. Sanusi, ST., M.Eng., Ph.D., IPM.',
+            ],
+        ];
+    @endphp
 
-        <div class="login-content-container">
+    <div class="login-canvas">
+        <!-- Top Info Bar -->
+        <div class="login-topbar d-flex justify-content-between align-items-center">
+            <span class="small fw-semibold d-none d-md-inline-flex align-items-center gap-1.5" style="color: #034a1a;">
+                <i class="bi bi-shield-check"></i> Portal Resmi Universitas Ibnu Sina Batam
+            </span>
+            <span class="small text-muted ms-auto d-inline-flex align-items-center gap-1.5">
+                <i class="bi bi-calendar3"></i> {{ now()->translatedFormat('d M Y') }}
+            </span>
+        </div>
 
-            <!-- Top Row Branding Spacer -->
-            <div class="d-flex justify-content-between align-items-center pt-1">
-                <span class="text-white-50 small d-none d-md-inline" style="text-shadow: 0 1px 4px rgba(0,0,0,0.6);">
-                    <i class="bi bi-shield-check me-1"></i> Portal Resmi Universitas Ibnu Sina Batam
-                </span>
-                <span class="text-white-50 small ms-auto" style="text-shadow: 0 1px 4px rgba(0,0,0,0.6);">
-                    <i class="bi bi-calendar3 me-1"></i> {{ date('d M Y') }}
-                </span>
-            </div>
-
-            <!-- Main Row (Vertically Centered in 1 Page) -->
-            <div class="row align-items-center justify-content-center g-4 my-auto w-100 mx-0">
-
-                <!-- Clean & Elegant Glassmorphism Card -->
-                <div class="col-12 col-md-9 col-lg-6 col-xl-5 mx-auto px-0">
-                    <div class="glass-login-card">
-
-                        <!-- Brand Pill Badge at the Top -->
-                        <div class="brand-pill">
-                            <img src="{{ asset('assets/img/logouis.png') }}" alt="Logo UIS" class="brand-pill-img">
-                            <span class="brand-pill-text">SIM Kinerja</span>
+        <!-- Main Split Stage -->
+        <main class="login-stage">
+            <!-- LEFT: Official UIS Leadership Portrait Carousel (Rektor -> WR I -> WR II -> WR III -> Dekan) -->
+            <section class="leader-showcase" aria-label="Pimpinan Universitas Ibnu Sina">
+                <div class="leader-frame" id="leaderFrame">
+                    @foreach($pimpinanSlides as $idx => $slide)
+                        <div class="leader-slide {{ $idx === 0 ? 'is-active' : '' }}" data-slide-index="{{ $idx }}">
+                            <img src="{{ $slide['img'] }}" alt="{{ $slide['alt'] }}" loading="{{ $idx === 0 ? 'eager' : 'lazy' }}">
                         </div>
+                    @endforeach
 
-                        <!-- Title & Subtitle -->
-                        <h1 class="login-title">Welcome Back to SIM Kinerja</h1>
-                        <p class="login-subtitle">Sign in your account</p>
-
-                        <!-- Flash Alerts -->
-                        @if (session('success'))
-                            <div class="alert alert-success alert-dismissible fade show d-flex align-items-center py-2 px-3 mb-3 border-0 rounded-3"
-                                style="background: rgba(220, 252, 231, 0.9); color: #166534;" role="alert">
-                                <i class="bi bi-check-circle-fill me-2 fs-6"></i>
-                                <div class="small">{{ session('success') }}</div>
-                                <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert"
-                                    aria-label="Close"></button>
-                            </div>
-                        @endif
-
-                        @if (session('error'))
-                            <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center py-2 px-3 mb-3 border-0 rounded-3"
-                                style="background: rgba(254, 226, 226, 0.9); color: #991b1b;" role="alert">
-                                <i class="bi bi-exclamation-triangle-fill me-2 fs-6"></i>
-                                <div class="small">{{ session('error') }}</div>
-                                <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert"
-                                    aria-label="Close"></button>
-                            </div>
-                        @endif
-
-                        @if ($errors->has('login_error'))
-                            <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center py-2 px-3 mb-3 border-0 rounded-3"
-                                style="background: rgba(254, 226, 226, 0.9); color: #991b1b;" role="alert">
-                                <i class="bi bi-exclamation-octagon-fill me-2 fs-6"></i>
-                                <div class="small">{{ $errors->first('login_error') }}</div>
-                                <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert"
-                                    aria-label="Close"></button>
-                            </div>
-                        @endif
-
-                        <!-- Login Form -->
-                        <form action="{{ route('login.proses') }}" method="POST" class="needs-validation" novalidate>
-                            @csrf
-
-                            <!-- Username / Email / NUP -->
-                            <div class="form-group-custom">
-                                <label for="yourUsername" class="form-label-custom">Username / Email / NUP</label>
-                                <input type="text" name="username"
-                                    class="form-control-custom @error('username') is-invalid @enderror" id="yourUsername"
-                                    value="{{ old('username') }}" placeholder="Masukkan username, email, atau NUP" required
-                                    autocomplete="username" autofocus>
-                                @error('username')
-                                    <div class="text-danger small mt-1" style="font-size: 0.78rem;">
-                                        <i class="bi bi-exclamation-circle me-1"></i>{{ $message }}
-                                    </div>
-                                @enderror
-                            </div>
-
-                            <!-- Password -->
-                            <div class="form-group-custom">
-                                <label for="yourPassword" class="form-label-custom">Password</label>
-                                <div class="password-input-wrapper">
-                                    <input type="password" name="password"
-                                        class="form-control-custom @error('password') is-invalid @enderror"
-                                        id="yourPassword" placeholder="Enter your password here" required
-                                        autocomplete="current-password">
-                                    <button class="password-toggle-btn" type="button" id="togglePassword"
-                                        title="Tampilkan / Sembunyikan Password" tabindex="-1">
-                                        <i class="bi bi-eye" id="togglePasswordIcon"></i>
-                                    </button>
-                                </div>
-                                @error('password')
-                                    <div class="text-danger small mt-1" style="font-size: 0.78rem;">
-                                        <i class="bi bi-exclamation-circle me-1"></i>{{ $message }}
-                                    </div>
-                                @enderror
-                            </div>
-
-                            <!-- Remember Me & Forgot Password -->
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <div class="d-flex align-items-center gap-2">
-                                    <input type="checkbox" name="remember" id="remember" class="custom-checkbox">
-                                    <label for="remember" class="small text-secondary mb-0"
-                                        style="cursor: pointer; font-size: 0.82rem;">Remember me</label>
-                                </div>
-                                <a href="#" id="forgotPasswordLink" class="small text-secondary text-decoration-none"
-                                    style="font-size: 0.82rem;">Forget Password?</a>
-                            </div>
-
-                            <!-- Submit Button -->
-                            <button class="btn-login-dark" type="submit">
-                                <span>Login</span>
-                            </button>
-                        </form>
-
-                        <!-- Footer Registration Link -->
-                        <div class="text-center mt-3 pt-1">
-                            <span class="text-secondary small" style="font-size: 0.84rem;">Don’t have an account? </span>
-                            <a href="{{ route('register') }}" class="small fw-semibold text-decoration-none"
-                                style="color: #2563eb; font-size: 0.84rem;">Register</a>
-                        </div>
-
-                    </div>
+                    <button type="button" class="leader-nav-btn leader-nav-prev" id="btnLeaderPrev" aria-label="Pimpinan sebelumnya">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                    <button type="button" class="leader-nav-btn leader-nav-next" id="btnLeaderNext" aria-label="Pimpinan berikutnya">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
                 </div>
 
-            </div>
+                <div class="leader-dots" role="tablist" aria-label="Pilih foto pimpinan">
+                    @foreach($pimpinanSlides as $idx => $slide)
+                        <button type="button"
+                                class="leader-pill-btn {{ $idx === 0 ? 'is-active' : '' }}"
+                                data-slide-target="{{ $idx }}"
+                                aria-selected="{{ $idx === 0 ? 'true' : 'false' }}">
+                            {{ $slide['short'] }}
+                        </button>
+                    @endforeach
+                </div>
+            </section>
 
-            <!-- Bottom University Copyright -->
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-1 text-white-50 small"
-                style="text-shadow: 0 1px 4px rgba(0,0,0,0.6); font-size: 0.78rem;">
-                <span>&copy; {{ date('Y') }} Universitas Ibnu Sina &bull; SIM Kinerja</span>
-                <span>Batam, Kepulauan Riau</span>
-            </div>
+            <!-- RIGHT: Clean Modern Login Card -->
+            <section class="login-card" aria-label="Formulir Masuk SIM Kinerja">
+                <div class="login-logo-wrap">
+                    <img src="{{ asset('assets/img/logouis.png') }}" alt="Logo Universitas Ibnu Sina" class="login-logo-img">
+                </div>
 
-        </div>
+                <h1 class="login-heading">Selamat Datang</h1>
+                <p class="login-subheading">Masuk ke SIM Kinerja Universitas Ibnu Sina</p>
+
+                <!-- Flash Alerts -->
+                @if (session('success'))
+                    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center py-2 px-3 mb-3 border-0 rounded-3"
+                         style="background: #E8F5EC; color: #046B26;" role="alert">
+                        <i class="bi bi-check-circle-fill me-2 fs-6"></i>
+                        <div class="small">{{ session('success') }}</div>
+                        <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
+
+                @if (session('error'))
+                    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center py-2 px-3 mb-3 border-0 rounded-3"
+                         style="background: #fef2f2; color: #991b1b;" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2 fs-6"></i>
+                        <div class="small">{{ session('error') }}</div>
+                        <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
+
+                @if ($errors->has('login_error'))
+                    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center py-2 px-3 mb-3 border-0 rounded-3"
+                         style="background: #fef2f2; color: #991b1b;" role="alert">
+                        <i class="bi bi-exclamation-octagon-fill me-2 fs-6"></i>
+                        <div class="small">{{ $errors->first('login_error') }}</div>
+                        <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
+
+                <!-- Login Form -->
+                <form action="{{ route('login.proses') }}" method="POST" class="needs-validation" novalidate>
+                    @csrf
+
+                    <!-- Username / Email / NUP -->
+                    <div class="input-pill-group">
+                        <i class="bi bi-envelope input-pill-icon"></i>
+                        <input type="text"
+                               name="username"
+                               id="yourUsername"
+                               class="input-pill-control @error('username') is-invalid @enderror"
+                               value="{{ old('username') }}"
+                               placeholder="Username, Email, atau NUP"
+                               required
+                               autocomplete="username"
+                               autofocus>
+                        @error('username')
+                            <div class="text-danger small mt-1 ps-2" style="font-size: 0.76rem;">
+                                <i class="bi bi-exclamation-circle me-1"></i>{{ $message }}
+                            </div>
+                        @enderror
+                    </div>
+
+                    <!-- Password -->
+                    <div class="input-pill-group">
+                        <i class="bi bi-lock input-pill-icon"></i>
+                        <input type="password"
+                               name="password"
+                               id="yourPassword"
+                               class="input-pill-control @error('password') is-invalid @enderror"
+                               placeholder="Kata Sandi"
+                               required
+                               autocomplete="current-password">
+                        <button class="password-toggle-btn" type="button" id="togglePassword"
+                                title="Tampilkan / Sembunyikan Password" tabindex="-1">
+                            <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                        </button>
+                        @error('password')
+                            <div class="text-danger small mt-1 ps-2" style="font-size: 0.76rem;">
+                                <i class="bi bi-exclamation-circle me-1"></i>{{ $message }}
+                            </div>
+                        @enderror
+                    </div>
+
+                    <!-- Remember Me & Forgot Password -->
+                    <div class="login-options-row">
+                        <label for="remember" class="d-inline-flex align-items-center gap-2 text-secondary mb-0" style="cursor: pointer;">
+                            <input type="checkbox" name="remember" id="remember" class="custom-checkbox">
+                            <span>Ingat saya</span>
+                        </label>
+                        <a href="#" id="forgotPasswordLink" class="forgot-link">Lupa password?</a>
+                    </div>
+
+                    <!-- Submit CTA -->
+                    <button class="btn-login-uis" type="submit">
+                        <span>Masuk</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                </form>
+
+                <div class="login-divider">Akses Akun</div>
+
+                <div class="text-center" style="font-size: 0.84rem; color: var(--uis-muted);">
+                    Belum punya akun?
+                    <a href="{{ route('register') }}" class="register-link ms-1">Daftar Akun</a>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom University Copyright -->
+        <footer class="login-footer d-flex justify-content-between align-items-center flex-wrap gap-2 small text-muted" style="font-size: 0.77rem;">
+            <span>&copy; {{ date('Y') }} Universitas Ibnu Sina &bull; SIM Kinerja</span>
+            <span>Batam, Kepulauan Riau</span>
+        </footer>
     </div>
 
     <!-- Vendor JS Files -->
@@ -515,7 +665,61 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            // Password Visibility Toggle
+            // 1. Auto-rotating UIS Leadership Showcase (Rektor -> WR I -> WR II -> WR III -> Dekan)
+            const slides = Array.from(document.querySelectorAll('.leader-slide'));
+            const pills = Array.from(document.querySelectorAll('.leader-pill-btn'));
+            const frame = document.getElementById('leaderFrame');
+            let currentIdx = 0;
+            let slideTimer = null;
+
+            function showSlide(index) {
+                if (!slides.length) return;
+                currentIdx = (index + slides.length) % slides.length;
+                slides.forEach((el, i) => el.classList.toggle('is-active', i === currentIdx));
+                pills.forEach((btn, i) => {
+                    btn.classList.toggle('is-active', i === currentIdx);
+                    btn.setAttribute('aria-selected', i === currentIdx ? 'true' : 'false');
+                });
+            }
+
+            function startAutoSlide() {
+                stopAutoSlide();
+                slideTimer = setInterval(() => showSlide(currentIdx + 1), 4500);
+            }
+
+            function stopAutoSlide() {
+                if (slideTimer) {
+                    clearInterval(slideTimer);
+                    slideTimer = null;
+                }
+            }
+
+            document.getElementById('btnLeaderPrev')?.addEventListener('click', () => {
+                showSlide(currentIdx - 1);
+                startAutoSlide();
+            });
+
+            document.getElementById('btnLeaderNext')?.addEventListener('click', () => {
+                showSlide(currentIdx + 1);
+                startAutoSlide();
+            });
+
+            pills.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = parseInt(btn.getAttribute('data-slide-target') || '0', 10);
+                    showSlide(target);
+                    startAutoSlide();
+                });
+            });
+
+            if (frame) {
+                frame.addEventListener('mouseenter', stopAutoSlide);
+                frame.addEventListener('mouseleave', startAutoSlide);
+            }
+
+            startAutoSlide();
+
+            // 2. Password Visibility Toggle
             const toggleBtn = document.getElementById('togglePassword');
             const passwordInput = document.getElementById('yourPassword');
             const icon = document.getElementById('togglePasswordIcon');
@@ -529,19 +733,19 @@
                 });
             }
 
-            // Forgot Password Modal / Info
+            // 3. Forgot Password Info Modal
             document.getElementById('forgotPasswordLink')?.addEventListener('click', function(e) {
                 e.preventDefault();
                 Swal.fire({
                     title: 'Lupa Password?',
                     html: '<p class="text-muted small mb-3">Untuk reset password akun SIM KINERJA, silakan hubungi tim Administrator BAAK / LPTI Universitas Ibnu Sina.</p>' +
                         '<div class="p-3 bg-light rounded-3 text-start small border">' +
-                        '<div class="mb-2"><strong><i class="bi bi-envelope-fill text-primary me-2"></i>Email Layanan:</strong><br><span class="text-dark">lpti@uis.ac.id</span></div>' +
-                        '<div><strong><i class="bi bi-building-fill text-success me-2"></i>Unit Pengelola:</strong><br><span class="text-dark">LPTI & BAAK Universitas Ibnu Sina</span></div>' +
+                        '<div class="mb-2"><strong><i class="bi bi-envelope-fill text-success me-2"></i>Email Layanan:</strong><br><span class="text-dark">lpti@uis.ac.id</span></div>' +
+                        '<div><strong><i class="bi bi-building-fill text-success me-2"></i>Unit Pengelola:</strong><br><span class="text-dark">LPTI &amp; BAAK Universitas Ibnu Sina</span></div>' +
                         '</div>',
                     icon: 'info',
                     confirmButtonText: 'Tutup',
-                    confirmButtonColor: '#111827',
+                    confirmButtonColor: '#046B26',
                     customClass: {
                         popup: 'rounded-4'
                     }
