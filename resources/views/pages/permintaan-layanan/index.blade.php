@@ -412,11 +412,12 @@
                         <input type="text" name="lokasi" class="form-control form-control-sm" placeholder="Contoh: Gedung B Lt. 2 Ruang BKAK">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-bold">Prioritas</label>
-                        <select name="prioritas" class="form-select form-select-sm">
-                            <option value="Normal" selected>Normal</option>
-                            <option value="Tinggi">Tinggi</option>
-                        </select>
+                        <label class="form-label small fw-bold d-block">Prioritas</label>
+                        <input type="hidden" name="prioritas" value="Normal">
+                        <label class="d-flex align-items-center gap-2 px-3 py-1.5 rounded-2 border bg-white mb-0" style="cursor: pointer; height: 32px; border-color: #cbd5e1 !important;" for="checkPrioritasTinggi">
+                            <input class="form-check-input m-0" type="checkbox" name="prioritas" value="Tinggi" id="checkPrioritasTinggi" style="cursor: pointer;">
+                            <span class="small fw-semibold text-dark">Prioritas Tinggi</span>
+                        </label>
                     </div>
                     <div class="col-12">
                         <label class="form-label small fw-bold">Keterangan Tambahan (Opsional)</label>
