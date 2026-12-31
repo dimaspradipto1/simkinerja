@@ -317,21 +317,22 @@
 @endif
 
 @php
-    $boards = [
-        'masuk' => [
+    $boards = [];
+    if ($showIncomingTab ?? true) {
+        $boards['masuk'] = [
             'id' => 'tabMasuk',
             'tickets' => $incomingTickets->where('status', '!=', 'Dibatalkan')->values(),
             'can_drag' => true,
             'person_role' => 'Pemohon',
-        ],
-        'saya' => [
-            'id' => 'tabSaya',
-            'tickets' => $myRequests->where('status', '!=', 'Dibatalkan')->values(),
-            'can_drag' => false, // Pemohon HANYA melihat status progres (read-only)
-            'person_role' => 'Staf LPTI',
-        ],
+        ];
+    }
+    $boards['saya'] = [
+        'id' => 'tabSaya',
+        'tickets' => $myRequests->where('status', '!=', 'Dibatalkan')->values(),
+        'can_drag' => false, // Pemohon HANYA melihat status progres (read-only)
+        'person_role' => 'Staf LPTI',
     ];
-    if ($isAdmin) {
+    if ($canSeeAllTickets ?? false) {
         $boards['semua'] = [
             'id' => 'tabSemua',
             'tickets' => $allTickets->where('status', '!=', 'Dibatalkan')->values(),
@@ -351,25 +352,27 @@
 <div class="pl-shell overflow-hidden mb-4">
     <div class="px-3 px-md-4 border-bottom bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
         <ul class="nav pl-tabs" role="tablist">
-            <li class="nav-item" role="presentation">
-                <button class="nav-link {{ $defaultTab === 'masuk' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tabMasuk" type="button" role="tab">
-                    Panggilan Masuk
-                    @if($pendingIncomingCount > 0)
-                        <span class="badge rounded-pill ms-1" style="background-color: #FED802; color: #034418; font-size: 0.70rem;">{{ $pendingIncomingCount }}</span>
-                    @else
-                        <span class="text-muted fw-normal">({{ $boards['masuk']['tickets']->count() }})</span>
-                    @endif
-                </button>
-            </li>
+            @if($showIncomingTab ?? true)
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {{ $defaultTab === 'masuk' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tabMasuk" type="button" role="tab">
+                        Panggilan Masuk
+                        @if($pendingIncomingCount > 0)
+                            <span class="badge rounded-pill ms-1" style="background-color: #FED802; color: #034418; font-size: 0.70rem;">{{ $pendingIncomingCount }}</span>
+                        @else
+                            <span class="text-muted fw-normal">({{ $boards['masuk']['tickets']->count() }})</span>
+                        @endif
+                    </button>
+                </li>
+            @endif
             <li class="nav-item" role="presentation">
                 <button class="nav-link {{ $defaultTab === 'saya' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tabSaya" type="button" role="tab">
                     Permintaan Saya <span class="text-muted fw-normal">({{ $boards['saya']['tickets']->count() }})</span>
                 </button>
             </li>
-            @if($isAdmin)
+            @if($canSeeAllTickets ?? false)
                 <li class="nav-item" role="presentation">
                     <button class="nav-link {{ $defaultTab === 'semua' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tabSemua" type="button" role="tab">
-                        Semua Tiket <span class="text-muted fw-normal">({{ $boards['semua']['tickets']->count() }})</span>
+                        Semua Tiket LPTI <span class="text-muted fw-normal">({{ $boards['semua']['tickets']->count() }})</span>
                     </button>
                 </li>
             @endif

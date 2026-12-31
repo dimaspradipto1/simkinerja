@@ -26,6 +26,9 @@ class PermintaanLayananController extends Controller
         }
 
         $isAdmin = $authUser->isAdmin() || $authUser->isSuperAdmin();
+        $isPimpinanLpti = $this->isPimpinanLpti($authUser);
+        $canSeeAllTickets = $isAdmin || $isPimpinanLpti;
+        $isLptiStaff = $this->isLptiMember($authUser);
 
         $incomingTickets = PermintaanLayanan::with(['requester:id,name,unit,jabatan', 'assignee:id,name,unit,jabatan', 'kegiatan:id,status,durasi_detik'])
             ->where('assignee_id', $authUser->id)
@@ -38,12 +41,14 @@ class PermintaanLayananController extends Controller
             ->latest('id')
             ->get();
 
-        $allTickets = $isAdmin
+        $allTickets = $canSeeAllTickets
             ? PermintaanLayanan::with(['requester:id,name,unit,jabatan', 'assignee:id,name,unit,jabatan', 'kegiatan:id,status,durasi_detik'])
                 ->latest('id')
                 ->limit(150)
                 ->get()
             : collect();
+
+        $showIncomingTab = $isLptiStaff || $canSeeAllTickets || $incomingTickets->isNotEmpty();
 
         // Daftar Staf Support: seluruh personel aktif unit LPTI (termasuk jika admin/LPTI sedang login untuk uji coba)
         $supportStaff = User::where('is_active', true)
@@ -68,9 +73,12 @@ class PermintaanLayananController extends Controller
         $pendingIncomingCount = $incomingTickets->whereIn('status', ['Menunggu', 'Sedang Ditangani'])->count();
         $defaultTab = $request->query('tab');
         if (!in_array($defaultTab, ['masuk', 'saya', 'semua'], true)) {
-            $defaultTab = $pendingIncomingCount > 0 ? 'masuk' : 'saya';
+            $defaultTab = $pendingIncomingCount > 0 ? 'masuk' : ($canSeeAllTickets ? 'semua' : ($showIncomingTab ? 'masuk' : 'saya'));
         }
-        if ($defaultTab === 'semua' && !$isAdmin) {
+        if ($defaultTab === 'semua' && !$canSeeAllTickets) {
+            $defaultTab = $showIncomingTab ? 'masuk' : 'saya';
+        }
+        if ($defaultTab === 'masuk' && !$showIncomingTab) {
             $defaultTab = 'saya';
         }
 
@@ -82,7 +90,10 @@ class PermintaanLayananController extends Controller
             'otherStaff',
             'pendingIncomingCount',
             'defaultTab',
-            'isAdmin'
+            'isAdmin',
+            'isPimpinanLpti',
+            'canSeeAllTickets',
+            'showIncomingTab'
         ));
     }
 
@@ -179,8 +190,8 @@ class PermintaanLayananController extends Controller
     public function move(Request $request, PermintaanLayanan $permintaanLayanan)
     {
         $authUser = Auth::user();
-        if (!$authUser || ((int) $permintaanLayanan->assignee_id !== (int) $authUser->id && !$authUser->isAdmin() && !$authUser->isSuperAdmin())) {
-            return response()->json(['success' => false, 'message' => 'Hanya staf LPTI yang ditugaskan atau Admin yang dapat memindahkan tiket.'], 403);
+        if (!$authUser || ((int) $permintaanLayanan->assignee_id !== (int) $authUser->id && !$this->canManageAllTickets($authUser))) {
+            return response()->json(['success' => false, 'message' => 'Hanya staf LPTI yang ditugaskan, Pimpinan LPTI, atau Administrator yang dapat memindahkan tiket.'], 403);
         }
 
         $validated = $request->validate([
@@ -286,7 +297,7 @@ class PermintaanLayananController extends Controller
     public function start(PermintaanLayanan $permintaanLayanan)
     {
         $authUser = Auth::user();
-        if (!$authUser || ((int) $permintaanLayanan->assignee_id !== (int) $authUser->id && !$authUser->isAdmin() && !$authUser->isSuperAdmin())) {
+        if (!$authUser || ((int) $permintaanLayanan->assignee_id !== (int) $authUser->id && !$this->canManageAllTickets($authUser))) {
             abort(403, 'Anda tidak memiliki akses untuk menangani permintaan ini.');
         }
 
@@ -322,7 +333,7 @@ class PermintaanLayananController extends Controller
     public function complete(Request $request, PermintaanLayanan $permintaanLayanan)
     {
         $authUser = Auth::user();
-        if (!$authUser || ((int) $permintaanLayanan->assignee_id !== (int) $authUser->id && !$authUser->isAdmin() && !$authUser->isSuperAdmin())) {
+        if (!$authUser || ((int) $permintaanLayanan->assignee_id !== (int) $authUser->id && !$this->canManageAllTickets($authUser))) {
             abort(403, 'Anda tidak memiliki akses untuk menyelesaikan permintaan ini.');
         }
 
@@ -423,5 +434,42 @@ class PermintaanLayananController extends Controller
         }
 
         return Storage::disk('public')->response($permintaanLayanan->lampiran);
+    }
+
+    private function isPimpinanLpti(?User $user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+        $jab = strtoupper(trim((string) ($user->jabatan ?? '')));
+        $unit = strtoupper(trim((string) ($user->unit ?? '')));
+        return str_contains($jab, 'KEPALA LPTI')
+            || str_contains($jab, 'KA. LPTI')
+            || str_contains($jab, 'KA. UPT LPTI')
+            || str_contains($jab, 'KA. LEMBAGA PENGEMBANGAN TEKNOLOGI INFORMASI')
+            || ((str_contains($unit, 'LPTI') || str_contains($unit, 'TEKNOLOGI INFORMASI'))
+                && (str_contains($jab, 'KEPALA') || str_contains($jab, 'KA.')));
+    }
+
+    private function isLptiMember(?User $user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+        $jab = strtoupper(trim((string) ($user->jabatan ?? '')));
+        $unit = strtoupper(trim((string) ($user->unit ?? '')));
+        if (str_contains($unit, 'PRODI') || str_contains($jab, 'PRODI')) {
+            return false;
+        }
+        return str_contains($unit, 'LPTI')
+            || str_contains($unit, 'TEKNOLOGI INFORMASI')
+            || str_contains($unit, 'TEKNIK INFORMASI')
+            || str_contains($jab, 'LPTI')
+            || str_contains($jab, 'LEMBAGA PENGEMBANGAN TEKNOLOGI INFORMASI');
+    }
+
+    private function canManageAllTickets(?User $user): bool
+    {
+        return $user && ($user->isAdmin() || $user->isSuperAdmin() || $this->isPimpinanLpti($user));
     }
 }
