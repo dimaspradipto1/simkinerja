@@ -32,9 +32,9 @@
             --uis-ink: #0f172a;
             --uis-muted: #64748b;
             --uis-border: #e2e8f0;
-            --orbit-size: 420px;
-            --orbit-radius: 196px;
-            --hero-size: 296px;
+            --orbit-size: 530px;
+            --orbit-radius: 242px;
+            --hero-size: 372px;
         }
 
         * {
@@ -66,17 +66,33 @@
             overflow: hidden;
         }
 
-        /* Sweeping Full-Height Left Brand Surface (Clean Editorial Split, Zero Edge Collision) */
+        /* Sweeping Full-Height Left Brand Surface with Subtle Architectural Studio Depth */
         .canvas-arc-bg {
             position: fixed;
-            left: -10vw;
+            left: -8vw;
             top: -12vh;
-            width: 54vw;
+            width: 60vw;
             height: 124vh;
-            border-top-right-radius: 52% 50%;
-            border-bottom-right-radius: 52% 50%;
-            background: linear-gradient(155deg, #046B26 0%, #03521d 55%, #023913 100%);
-            box-shadow: inset -12px 0 44px rgba(0, 0, 0, 0.16), 8px 0 0 rgba(254, 216, 2, 0.22);
+            border-top-right-radius: 48% 50%;
+            border-bottom-right-radius: 48% 50%;
+            background:
+                radial-gradient(circle at 52% 48%, rgba(18, 168, 68, 0.34) 0%, rgba(4, 107, 38, 0.12) 40%, transparent 68%),
+                repeating-linear-gradient(
+                    45deg,
+                    rgba(255, 255, 255, 0.018) 0px,
+                    rgba(255, 255, 255, 0.018) 1px,
+                    transparent 1px,
+                    transparent 28px
+                ),
+                repeating-linear-gradient(
+                    -45deg,
+                    rgba(255, 255, 255, 0.018) 0px,
+                    rgba(255, 255, 255, 0.018) 1px,
+                    transparent 1px,
+                    transparent 28px
+                ),
+                linear-gradient(155deg, #05782b 0%, #03551e 52%, #023612 100%);
+            box-shadow: inset -16px 0 54px rgba(0, 0, 0, 0.20), 8px 0 0 rgba(254, 216, 2, 0.26);
             pointer-events: none;
             z-index: 0;
         }
@@ -129,17 +145,17 @@
             letter-spacing: 0.01em;
         }
 
-        /* Main Split Stage */
+        /* Main Split Stage — Full Balanced Proportions */
         .login-stage {
             width: 100%;
-            max-width: 1120px;
+            max-width: 1320px;
             margin: auto;
             display: grid;
-            grid-template-columns: minmax(360px, 500px) minmax(360px, 440px);
+            grid-template-columns: minmax(440px, 1.12fr) minmax(380px, 450px);
             align-items: center;
-            justify-content: space-between;
-            gap: 44px;
-            padding: 14px 0;
+            justify-items: center;
+            gap: 40px;
+            padding: 8px 12px;
         }
 
         /* =========================================================
@@ -190,14 +206,14 @@
             position: absolute;
             top: 50%;
             left: 50%;
-            width: 60px;
-            height: 60px;
-            margin: -30px 0 0 -30px;
+            width: 76px;
+            height: 76px;
+            margin: -38px 0 0 -38px;
             border-radius: 50%;
             padding: 3px;
             background: #ffffff;
-            border: 2px solid rgba(4, 107, 38, 0.25);
-            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 10px 24px rgba(2, 42, 14, 0.34);
             cursor: pointer;
             pointer-events: auto;
             transition: box-shadow 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
@@ -216,8 +232,8 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: 50% 24%;
-            transform: scale(1.22);
+            object-position: 50% 17%;
+            transform: scale(1.52);
             display: block;
         }
 
@@ -310,41 +326,42 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: 50% 21%;
-            transform: scale(1.22);
+            object-position: 50% 17%;
+            transform: scale(1.42);
             display: block;
         }
 
-        /* Executive Nameplate Card Beneath the Rotating Circle (Minimal, Pure Typography) */
+        /* Executive Nameplate Card Beneath the Rotating Circle (Architectural Plaque) */
         .leader-nameplate {
-            margin-top: 20px;
-            background: rgba(255, 255, 255, 0.96);
-            border: 1px solid rgba(4, 107, 38, 0.12);
+            margin-top: 22px;
+            background: rgba(255, 255, 255, 0.97);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            border-top: 3px solid var(--uis-gold);
             border-radius: 16px;
-            padding: 14px 24px;
+            padding: 15px 28px;
             width: 100%;
-            max-width: 390px;
+            max-width: 440px;
             text-align: center;
-            box-shadow: 0 14px 32px rgba(2, 57, 19, 0.18);
-            backdrop-filter: blur(10px);
+            box-shadow: 0 18px 40px rgba(2, 42, 14, 0.26);
+            backdrop-filter: blur(12px);
         }
 
         .leader-role-pill {
             display: inline-block;
             color: var(--uis-green);
-            font-size: 0.71rem;
+            font-size: 0.72rem;
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.09em;
+            letter-spacing: 0.10em;
             margin-bottom: 4px;
         }
 
         .leader-name-text {
-            font-size: 1.04rem;
+            font-size: 1.12rem;
             font-weight: 800;
             color: var(--uis-ink);
-            letter-spacing: -0.015em;
-            line-height: 1.32;
+            letter-spacing: -0.018em;
+            line-height: 1.3;
             min-height: 1.35em;
             transition: opacity 0.25s ease;
         }
@@ -583,14 +600,19 @@
         /* =========================================================
            RESPONSIVE BREAKPOINTS
            ========================================================= */
-        @media (max-width: 1024px) {
+        @media (max-width: 1200px) {
             :root {
-                --orbit-size: 370px;
-                --orbit-radius: 170px;
-                --hero-size: 256px;
+                --orbit-size: 450px;
+                --orbit-radius: 206px;
+                --hero-size: 312px;
+            }
+            .orbit-node {
+                width: 64px;
+                height: 64px;
+                margin: -32px 0 0 -32px;
             }
             .login-stage {
-                grid-template-columns: minmax(320px, 420px) minmax(330px, 420px);
+                grid-template-columns: minmax(380px, 1fr) minmax(350px, 420px);
                 gap: 28px;
             }
         }
