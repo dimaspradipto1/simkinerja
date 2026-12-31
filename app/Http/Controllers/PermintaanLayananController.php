@@ -267,6 +267,124 @@ class PermintaanLayananController extends Controller
     }
 
     /**
+     * AJAX endpoint untuk drag-and-drop Kanban (otomatis simpan tanpa refresh halaman).
+     * Hanya Staf LPTI tujuan (assignee) atau Admin yang dapat memindahkan kartu.
+     */
+    public function moveStatus(Request $request, PermintaanLayanan $permintaanLayanan)
+    {
+        $authUser = Auth::user();
+        if (!$authUser || ((int) $permintaanLayanan->assignee_id !== (int) $authUser->id && !$authUser->isAdmin() && !$authUser->isSuperAdmin())) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya staf LPTI penanggung jawab atau Admin yang dapat mengubah status tiket.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'target_status' => ['required', 'in:Menunggu,Sedang Ditangani,Selesai'],
+            'catatan_penyelesaian' => ['nullable', 'string', 'max:1500'],
+            'durasi_menit' => ['nullable', 'integer', 'min:5', 'max:720'],
+        ]);
+
+        $target = $validated['target_status'];
+        $now = now();
+
+        if ($target === 'Menunggu') {
+            $permintaanLayanan->update([
+                'status' => 'Menunggu',
+                'started_at' => null,
+                'completed_at' => null,
+            ]);
+
+            if ($permintaanLayanan->kegiatan) {
+                $permintaanLayanan->kegiatan->update([
+                    'status' => 'Belum Dimulai',
+                    'last_started_at' => null,
+                ]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => "Tiket {$permintaanLayanan->kode_tiket} dikembalikan ke kolom Menunggu.",
+                'status' => 'Menunggu',
+            ]);
+        }
+
+        if ($target === 'Sedang Ditangani') {
+            $permintaanLayanan->update([
+                'status' => 'Sedang Ditangani',
+                'started_at' => $permintaanLayanan->started_at ?: $now,
+                'completed_at' => null,
+            ]);
+
+            if ($permintaanLayanan->kegiatan) {
+                $permintaanLayanan->kegiatan->update([
+                    'status' => 'Berjalan',
+                    'tanggal_mulai' => $now->format('Y-m-d'),
+                    'waktu_mulai' => $permintaanLayanan->started_at ? $permintaanLayanan->started_at->format('H:i:s') : $now->format('H:i:s'),
+                    'last_started_at' => $now,
+                ]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => "Tiket {$permintaanLayanan->kode_tiket} mulai ditangani (timer kinerja aktif).",
+                'status' => 'Sedang Ditangani',
+                'started_at_label' => $now->translatedFormat('d M, H:i'),
+            ]);
+        }
+
+        // Target === 'Selesai'
+        $catatan = trim((string) ($validated['catatan_penyelesaian'] ?? ''));
+        if ($catatan === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Catatan hasil penanganan wajib diisi untuk menyelesaikan tiket.',
+            ], 422);
+        }
+
+        $startedAt = $permintaanLayanan->started_at ?: $now->copy()->subMinutes(30);
+        if (!empty($validated['durasi_menit'])) {
+            $durasiDetik = ((int) $validated['durasi_menit']) * 60;
+        } else {
+            $elapsed = (int) abs($now->diffInSeconds($startedAt));
+            $durasiDetik = max(900, $elapsed);
+        }
+
+        $permintaanLayanan->update([
+            'status' => 'Selesai',
+            'started_at' => $permintaanLayanan->started_at ?: $now->copy()->subSeconds($durasiDetik),
+            'completed_at' => $now,
+            'catatan_penyelesaian' => $catatan,
+        ]);
+
+        if ($permintaanLayanan->kegiatan) {
+            $mulaiTime = $permintaanLayanan->started_at
+                ? $permintaanLayanan->started_at->format('H:i:s')
+                : $now->copy()->subSeconds($durasiDetik)->format('H:i:s');
+
+            $permintaanLayanan->kegiatan->update([
+                'status' => 'Menunggu Validasi',
+                'tanggal_mulai' => $permintaanLayanan->started_at ? $permintaanLayanan->started_at->format('Y-m-d') : $now->format('Y-m-d'),
+                'tanggal_selesai' => $now->format('Y-m-d'),
+                'waktu_mulai' => $mulaiTime,
+                'waktu_selesai' => $now->format('H:i:s'),
+                'durasi_detik' => $durasiDetik,
+                'hasil_kerja' => $catatan,
+                'last_started_at' => null,
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "Tiket {$permintaanLayanan->kode_tiket} selesai dan otomatis tercatat di kinerja Rutinitas.",
+            'status' => 'Selesai',
+            'catatan_penyelesaian' => $catatan,
+            'completed_at_label' => $now->translatedFormat('d M, H:i'),
+        ]);
+    }
+
+    /**
      * Batalkan permintaan (hanya pemohon saat masih Menunggu, atau Admin).
      */
     public function cancel(PermintaanLayanan $permintaanLayanan)

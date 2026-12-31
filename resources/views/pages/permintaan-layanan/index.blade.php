@@ -29,6 +29,111 @@
         color: #046B26;
         border-bottom-color: #046B26;
     }
+    .pl-view-switch {
+        display: inline-flex;
+        background-color: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 2px;
+        gap: 2px;
+    }
+    .pl-view-switch button {
+        border: none;
+        background: transparent;
+        color: #475569;
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 5px 11px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .pl-view-switch button.is-active {
+        background-color: #046B26;
+        color: #ffffff;
+    }
+
+    /* Trello-style 3-Column Kanban */
+    .pl-kanban-wrap {
+        padding: 18px;
+        background-color: #f8fafc;
+    }
+    .pl-kanban-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        align-items: start;
+    }
+    .pl-kanban-col {
+        background-color: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+    .pl-kanban-col-head {
+        padding: 11px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .pl-kanban-dropzone {
+        padding: 12px;
+        min-height: 240px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transition: background-color 0.15s ease, outline-color 0.15s ease;
+    }
+    .pl-kanban-dropzone.is-dragover {
+        background-color: #e6f4ea;
+        outline: 2px dashed #046B26;
+        outline-offset: -6px;
+    }
+    .pl-kcard {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        padding: 12px 13px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+        transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+    }
+    .pl-kcard.is-draggable {
+        cursor: grab;
+    }
+    .pl-kcard.is-draggable:hover {
+        border-color: #046B26;
+        box-shadow: 0 4px 12px rgba(4, 107, 38, 0.08);
+    }
+    .pl-kcard.is-dragging {
+        opacity: 0.45;
+        cursor: grabbing;
+    }
+    .pl-kcard.is-high {
+        border-left: 3px solid #dc2626;
+    }
+    .pl-kcard-result {
+        background-color: #E8F5EC;
+        color: #034418;
+        font-size: 0.74rem;
+        padding: 7px 9px;
+        border-radius: 6px;
+        line-height: 1.35;
+    }
+    .pl-kanban-empty {
+        text-align: center;
+        padding: 28px 12px;
+        font-size: 0.78rem;
+        color: #94a3b8;
+        border: 1px dashed #cbd5e1;
+        border-radius: 8px;
+        background-color: rgba(255, 255, 255, 0.55);
+    }
+
+    /* Status & Priority Badges */
     .pl-status {
         display: inline-flex;
         align-items: center;
@@ -42,26 +147,48 @@
     .pl-status-wait   { background-color: #FEF9C3; color: #854d0e; border: 1px solid #fde047; }
     .pl-status-active { background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
     .pl-status-done   { background-color: #E8F5EC; color: #046B26; border: 1px solid #bbf7d0; }
-    .pl-status-cancel { background-color: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
     .pl-urgent-tag {
         display: inline-flex;
         align-items: center;
         gap: 3px;
-        padding: 2px 7px;
+        padding: 1px 6px;
         border-radius: 5px;
-        font-size: 0.68rem;
+        font-size: 0.67rem;
         font-weight: 700;
         background-color: #fef2f2;
         color: #b91c1c;
         border: 1px solid #fecaca;
     }
     .pl-table { font-size: 0.83rem; margin-bottom: 0; }
-    .pl-table tbody td { padding: 13px 14px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
-    .pl-table tbody tr:hover td { background-color: #f8fbf9; }
+    .pl-table tbody td { padding: 12px 14px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
 
+    /* Toast Floating Feedback */
+    .pl-toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 1080;
+        background-color: #046B26;
+        color: #ffffff;
+        padding: 10px 16px;
+        border-radius: 9px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+        display: none;
+        align-items: center;
+        gap: 8px;
+    }
+    .pl-toast.is-error { background-color: #b91c1c; }
+
+    @media (max-width: 991.98px) {
+        .pl-kanban-grid { grid-template-columns: 1fr; }
+        .pl-kanban-dropzone { min-height: 110px; }
+    }
     @media (max-width: 575.98px) {
         .pl-title { font-size: 1.22rem; }
         .pl-header-btn { width: 100%; justify-content: center; }
+        .pl-kanban-wrap { padding: 12px; }
     }
 </style>
 
@@ -72,17 +199,24 @@
         <div class="text-muted mt-0.5" style="font-size: 0.82rem;">
             <a href="{{ route('dashboard') }}" class="text-decoration-none text-secondary">Dashboard</a>
             <span class="mx-1">/</span>
-            <span class="text-dark fw-medium">Layanan Troubleshooting, Jaringan &amp; Support</span>
+            <span class="text-dark fw-medium">Tiket Troubleshooting, Jaringan &amp; LPTI</span>
         </div>
     </div>
 
-    <button type="button"
-            class="btn btn-sm text-white fw-semibold px-3 py-2 rounded-2 d-inline-flex align-items-center gap-1.5 pl-header-btn"
-            style="background-color: #046B26; border-color: #046B26; font-size: 0.84rem;"
-            data-bs-toggle="modal" data-bs-target="#modalCreateLayanan">
-        <i class="bi bi-plus-lg"></i>
-        <span>Buat Permintaan Layanan</span>
-    </button>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="pl-view-switch" role="group" aria-label="Pilih Tampilan">
+            <button type="button" class="is-active" data-view="kanban"><i class="bi bi-kanban"></i>Kanban</button>
+            <button type="button" data-view="table"><i class="bi bi-table"></i>Tabel</button>
+        </div>
+
+        <button type="button"
+                class="btn btn-sm text-white fw-semibold px-3 py-2 rounded-2 d-inline-flex align-items-center gap-1.5 pl-header-btn"
+                style="background-color: #046B26; border-color: #046B26; font-size: 0.84rem;"
+                data-bs-toggle="modal" data-bs-target="#modalCreateLayanan">
+            <i class="bi bi-plus-lg"></i>
+            <span>Buat Permintaan</span>
+        </button>
+    </div>
 </div>
 
 @if($errors->any())
@@ -96,8 +230,9 @@
     </div>
 @endif
 
-<!-- Main Card -->
+<!-- Main Board Shell -->
 <div class="pl-shell overflow-hidden mb-4">
+    <!-- Top Tabs & Quick Filter -->
     <div class="px-3 px-md-4 border-bottom bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
         <ul class="nav pl-tabs" role="tablist">
             <li class="nav-item" role="presentation">
@@ -106,266 +241,84 @@
                     @if($pendingIncomingCount > 0)
                         <span class="badge rounded-pill ms-1" style="background-color: #FED802; color: #034418; font-size: 0.70rem;">{{ $pendingIncomingCount }}</span>
                     @else
-                        <span class="text-muted fw-normal">({{ $incomingTickets->count() }})</span>
+                        <span class="text-muted fw-normal">({{ $incomingTickets->where('status', '!=', 'Dibatalkan')->count() }})</span>
                     @endif
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link {{ $defaultTab === 'saya' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tabSaya" type="button" role="tab">
-                    Permintaan Saya <span class="text-muted fw-normal">({{ $myRequests->count() }})</span>
+                    Permintaan Saya <span class="text-muted fw-normal">({{ $myRequests->where('status', '!=', 'Dibatalkan')->count() }})</span>
                 </button>
             </li>
             @if($isAdmin)
                 <li class="nav-item" role="presentation">
                     <button class="nav-link {{ $defaultTab === 'semua' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tabSemua" type="button" role="tab">
-                        Semua Tiket <span class="text-muted fw-normal">({{ $allTickets->count() }})</span>
+                        Semua Tiket <span class="text-muted fw-normal">({{ $allTickets->where('status', '!=', 'Dibatalkan')->count() }})</span>
                     </button>
                 </li>
             @endif
         </ul>
 
-        <div class="small text-muted py-2" style="font-size: 0.76rem;">
-            <i class="bi bi-info-circle me-1" style="color: #046B26;"></i>Tiket otomatis masuk ke kinerja <strong>Rutinitas</strong> staf support tujuan
+        <div class="d-flex flex-wrap align-items-center gap-2 py-2">
+            <select id="filterJenisLayanan" class="form-select form-select-sm" style="width: auto; font-size: 0.79rem; border-color: #cbd5e1;">
+                <option value="all">Semua Jenis</option>
+                @foreach(\App\Models\PermintaanLayanan::JENIS_OPTIONS as $val => $lbl)
+                    <option value="{{ $val }}">{{ $val }}</option>
+                @endforeach
+            </select>
+            <input type="search" id="searchLayananTicket" class="form-control form-control-sm" placeholder="Cari tiket, lokasi..." style="width: 190px; font-size: 0.79rem; border-color: #cbd5e1;">
         </div>
     </div>
 
     <div class="tab-content">
-        <!-- TAB 1: PANGGILAN MASUK (UNTUK STAF SUPPORT) -->
+        <!-- TAB 1: PANGGILAN MASUK (DRAGGABLE UNTUK STAF LPTI) -->
         <div class="tab-pane fade {{ $defaultTab === 'masuk' ? 'show active' : '' }}" id="tabMasuk" role="tabpanel">
-            <div class="table-responsive">
-                <table class="table pl-table align-middle">
-                    <thead>
-                        <tr>
-                            <th class="py-2.5 px-3" style="width: 135px; background-color: #046B26 !important; color: #fff !important;">Tiket &amp; Waktu</th>
-                            <th class="py-2.5 px-3" style="min-width: 260px; background-color: #046B26 !important; color: #fff !important;">Keluhan &amp; Lokasi</th>
-                            <th class="py-2.5 px-3" style="min-width: 185px; background-color: #046B26 !important; color: #fff !important;">Pemohon</th>
-                            <th class="py-2.5 text-center" style="width: 145px; background-color: #046B26 !important; color: #fff !important;">Status</th>
-                            <th class="py-2.5 text-center px-3" style="width: 165px; background-color: #046B26 !important; color: #fff !important;">Tindakan</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($incomingTickets as $tk)
-                            <tr>
-                                <td class="px-3 text-nowrap">
-                                    <div class="fw-bold font-monospace text-dark" style="font-size: 0.80rem;">{{ $tk->kode_tiket }}</div>
-                                    <div class="text-muted" style="font-size: 0.72rem;">{{ $tk->created_at?->translatedFormat('d M Y, H:i') }}</div>
-                                </td>
-                                <td class="px-3">
-                                    <div class="d-flex flex-wrap align-items-center gap-1.5 mb-1">
-                                        <span class="badge rounded-2 fw-semibold" style="background-color: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-size: 0.70rem;">{{ $tk->jenis_layanan }}</span>
-                                        @if(in_array($tk->prioritas, ['Tinggi', 'Mendesak'], true))
-                                            <span class="pl-urgent-tag"><i class="bi bi-exclamation-circle-fill"></i>Tinggi</span>
-                                        @endif
-                                    </div>
-                                    <div class="fw-bold text-dark">{{ $tk->judul }}</div>
-                                    @if($tk->lokasi)
-                                        <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ $tk->lokasi }}</div>
-                                    @endif
-                                    @if($tk->deskripsi)
-                                        <div class="text-muted mt-0.5" style="font-size: 0.76rem;">{{ $tk->deskripsi }}</div>
-                                    @endif
-                                    @if($tk->lampiran)
-                                        <a href="{{ route('permintaan-layanan.lampiran', $tk->id) }}" target="_blank" class="d-inline-flex align-items-center gap-1 mt-1 text-decoration-none small fw-semibold" style="color: #046B26;">
-                                            <i class="bi bi-paperclip"></i>Lihat Lampiran
-                                        </a>
-                                    @endif
-                                    @if($tk->catatan_penyelesaian)
-                                        <div class="mt-1.5 p-2 rounded-2 small" style="background-color: #E8F5EC; color: #034418; font-size: 0.76rem;">
-                                            <strong>Hasil:</strong> {{ $tk->catatan_penyelesaian }}
-                                        </div>
-                                    @endif
-                                </td>
-                                <td class="px-3">
-                                    <div class="fw-semibold text-dark">{{ $tk->requester->name ?? '-' }}</div>
-                                    <div class="text-muted" style="font-size: 0.74rem;">{{ $tk->requester->unit ?: ($tk->requester->jabatan ?: '-') }}</div>
-                                </td>
-                                <td class="text-center">
-                                    @if($tk->status === 'Menunggu')
-                                        <span class="pl-status pl-status-wait"><i class="bi bi-clock"></i>Menunggu</span>
-                                    @elseif($tk->status === 'Sedang Ditangani')
-                                        <span class="pl-status pl-status-active"><i class="bi bi-play-circle-fill"></i>Ditangani</span>
-                                    @elseif($tk->status === 'Selesai')
-                                        <span class="pl-status pl-status-done"><i class="bi bi-check2-circle"></i>Selesai</span>
-                                    @else
-                                        <span class="pl-status pl-status-cancel">Dibatalkan</span>
-                                    @endif
-                                </td>
-                                <td class="text-center px-3">
-                                    @if($tk->status === 'Menunggu')
-                                        <div class="d-inline-flex flex-wrap justify-content-center gap-1.5">
-                                            <form action="{{ route('permintaan-layanan.start', $tk->id) }}" method="POST" class="m-0">
-                                                @csrf
-                                                <button type="submit" class="btn btn-sm text-white fw-semibold px-2.5 py-1 rounded-2" style="background-color: #046B26; border-color: #046B26; font-size: 0.76rem;">
-                                                    <i class="bi bi-play-fill me-1"></i>Mulai
-                                                </button>
-                                            </form>
-                                            <button type="button" class="btn btn-sm btn-outline-success fw-semibold px-2.5 py-1 rounded-2 btn-complete-ticket"
-                                                    style="border-color: #046B26; color: #046B26; font-size: 0.76rem;"
-                                                    data-id="{{ $tk->id }}" data-kode="{{ $tk->kode_tiket }}" data-judul="{{ $tk->judul }}">
-                                                <i class="bi bi-check-lg me-1"></i>Selesai
-                                            </button>
-                                        </div>
-                                    @elseif($tk->status === 'Sedang Ditangani')
-                                        <button type="button" class="btn btn-sm text-white fw-semibold px-3 py-1.5 rounded-2 btn-complete-ticket"
-                                                style="background-color: #046B26; border-color: #046B26; font-size: 0.78rem;"
-                                                data-id="{{ $tk->id }}" data-kode="{{ $tk->kode_tiket }}" data-judul="{{ $tk->judul }}">
-                                            <i class="bi bi-check2-circle me-1"></i>Selesaikan
-                                        </button>
-                                    @elseif($tk->status === 'Selesai')
-                                        <span class="small text-muted">{{ $tk->completed_at?->translatedFormat('d M, H:i') }}</span>
-                                    @else
-                                        <span class="small text-muted">-</span>
-                                    @endif
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="text-center py-5 text-muted">
-                                    <i class="bi bi-inbox fs-2 d-block mb-2 opacity-50"></i>
-                                    <div class="fw-semibold">Belum ada panggilan layanan masuk</div>
-                                    <div class="small">Permintaan bantuan yang ditujukan kepada Anda akan muncul di sini beserta notifikasi.</div>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+            <div class="px-3 px-md-4 py-2 bg-white border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2" style="font-size: 0.76rem; color: #475569;">
+                <span><i class="bi bi-arrows-move me-1" style="color: #046B26;"></i>Seret kartu antar kolom atau gunakan tombol cepat. Perubahan otomatis tersimpan tanpa refresh.</span>
+                <span class="text-muted">Otomatis tercatat sebagai kinerja <strong>Rutinitas</strong></span>
             </div>
+            @include('pages.permintaan-layanan.partials.kanban_board', [
+                'boardId' => 'masuk',
+                'tickets' => $incomingTickets,
+                'canDrag' => true,
+                'roleMode' => 'assignee',
+            ])
         </div>
 
-        <!-- TAB 2: PERMINTAAN SAYA (RIWAYAT PEMOHON) -->
+        <!-- TAB 2: PERMINTAAN SAYA (STRICTLY VIEW-ONLY UNTUK PEMOHON) -->
         <div class="tab-pane fade {{ $defaultTab === 'saya' ? 'show active' : '' }}" id="tabSaya" role="tabpanel">
-            <div class="table-responsive">
-                <table class="table pl-table align-middle">
-                    <thead>
-                        <tr>
-                            <th class="py-2.5 px-3" style="width: 135px; background-color: #046B26 !important; color: #fff !important;">Tiket &amp; Waktu</th>
-                            <th class="py-2.5 px-3" style="min-width: 260px; background-color: #046B26 !important; color: #fff !important;">Kebutuhan Layanan</th>
-                            <th class="py-2.5 px-3" style="min-width: 195px; background-color: #046B26 !important; color: #fff !important;">Staf Support Tujuan</th>
-                            <th class="py-2.5 text-center" style="width: 145px; background-color: #046B26 !important; color: #fff !important;">Status</th>
-                            <th class="py-2.5 text-center px-3" style="width: 115px; background-color: #046B26 !important; color: #fff !important;">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($myRequests as $tk)
-                            <tr>
-                                <td class="px-3 text-nowrap">
-                                    <div class="fw-bold font-monospace text-dark" style="font-size: 0.80rem;">{{ $tk->kode_tiket }}</div>
-                                    <div class="text-muted" style="font-size: 0.72rem;">{{ $tk->created_at?->translatedFormat('d M Y, H:i') }}</div>
-                                </td>
-                                <td class="px-3">
-                                    <div class="d-flex flex-wrap align-items-center gap-1.5 mb-1">
-                                        <span class="badge rounded-2 fw-semibold" style="background-color: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-size: 0.70rem;">{{ $tk->jenis_layanan }}</span>
-                                        @if(in_array($tk->prioritas, ['Tinggi', 'Mendesak'], true))
-                                            <span class="pl-urgent-tag"><i class="bi bi-exclamation-circle-fill"></i>Tinggi</span>
-                                        @endif
-                                    </div>
-                                    <div class="fw-bold text-dark">{{ $tk->judul }}</div>
-                                    @if($tk->lokasi)
-                                        <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ $tk->lokasi }}</div>
-                                    @endif
-                                    @if($tk->catatan_penyelesaian)
-                                        <div class="mt-1.5 p-2 rounded-2 small" style="background-color: #E8F5EC; color: #034418; font-size: 0.76rem;">
-                                            <strong>Hasil Penanganan:</strong> {{ $tk->catatan_penyelesaian }}
-                                        </div>
-                                    @endif
-                                </td>
-                                <td class="px-3">
-                                    <div class="fw-semibold text-dark">{{ $tk->assignee->name ?? '-' }}</div>
-                                    <div class="text-muted" style="font-size: 0.74rem;">{{ $tk->assignee->jabatan ?: ($tk->assignee->unit ?: '-') }}</div>
-                                </td>
-                                <td class="text-center">
-                                    @if($tk->status === 'Menunggu')
-                                        <span class="pl-status pl-status-wait"><i class="bi bi-clock"></i>Menunggu</span>
-                                    @elseif($tk->status === 'Sedang Ditangani')
-                                        <span class="pl-status pl-status-active"><i class="bi bi-play-circle-fill"></i>Ditangani</span>
-                                    @elseif($tk->status === 'Selesai')
-                                        <span class="pl-status pl-status-done"><i class="bi bi-check2-circle"></i>Selesai</span>
-                                    @else
-                                        <span class="pl-status pl-status-cancel">Dibatalkan</span>
-                                    @endif
-                                </td>
-                                <td class="text-center px-3">
-                                    @if($tk->status === 'Menunggu')
-                                        <form action="{{ route('permintaan-layanan.cancel', $tk->id) }}" method="POST" class="m-0" onsubmit="return confirm('Batalkan permintaan {{ $tk->kode_tiket }}?')">
-                                            @csrf
-                                            <button type="submit" class="btn btn-sm btn-outline-danger px-2.5 py-1 rounded-2" style="font-size: 0.75rem;">
-                                                Batalkan
-                                            </button>
-                                        </form>
-                                    @else
-                                        <span class="small text-muted">-</span>
-                                    @endif
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="text-center py-5 text-muted">
-                                    <i class="bi bi-headset fs-2 d-block mb-2 opacity-50"></i>
-                                    <div class="fw-semibold">Belum ada permintaan layanan</div>
-                                    <div class="small">Klik <strong>Buat Permintaan Layanan</strong> di kanan atas untuk memanggil tim Troubleshooting atau Jaringan.</div>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+            <div class="px-3 px-md-4 py-2 bg-white border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2" style="font-size: 0.76rem; color: #475569;">
+                <span><i class="bi bi-eye me-1" style="color: #046B26;"></i>Mode pantau saja (hanya melihat progres penanganan oleh tim LPTI).</span>
             </div>
+            @include('pages.permintaan-layanan.partials.kanban_board', [
+                'boardId' => 'saya',
+                'tickets' => $myRequests,
+                'canDrag' => false,
+                'roleMode' => 'requester',
+            ])
         </div>
 
         <!-- TAB 3: SEMUA TIKET (ADMIN) -->
         @if($isAdmin)
         <div class="tab-pane fade {{ $defaultTab === 'semua' ? 'show active' : '' }}" id="tabSemua" role="tabpanel">
-            <div class="table-responsive">
-                <table class="table pl-table align-middle">
-                    <thead>
-                        <tr>
-                            <th class="py-2.5 px-3" style="width: 135px; background-color: #046B26 !important; color: #fff !important;">Tiket &amp; Waktu</th>
-                            <th class="py-2.5 px-3" style="min-width: 240px; background-color: #046B26 !important; color: #fff !important;">Keluhan &amp; Lokasi</th>
-                            <th class="py-2.5 px-3" style="min-width: 170px; background-color: #046B26 !important; color: #fff !important;">Pemohon</th>
-                            <th class="py-2.5 px-3" style="min-width: 170px; background-color: #046B26 !important; color: #fff !important;">Staf Support</th>
-                            <th class="py-2.5 text-center" style="width: 135px; background-color: #046B26 !important; color: #fff !important;">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($allTickets as $tk)
-                            <tr>
-                                <td class="px-3 text-nowrap">
-                                    <div class="fw-bold font-monospace text-dark" style="font-size: 0.80rem;">{{ $tk->kode_tiket }}</div>
-                                    <div class="text-muted" style="font-size: 0.72rem;">{{ $tk->created_at?->translatedFormat('d M Y, H:i') }}</div>
-                                </td>
-                                <td class="px-3">
-                                    <span class="badge rounded-2 fw-semibold mb-1" style="background-color: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-size: 0.70rem;">{{ $tk->jenis_layanan }}</span>
-                                    <div class="fw-bold text-dark">{{ $tk->judul }}</div>
-                                    @if($tk->lokasi)<div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ $tk->lokasi }}</div>@endif
-                                </td>
-                                <td class="px-3">
-                                    <div class="fw-semibold text-dark">{{ $tk->requester->name ?? '-' }}</div>
-                                    <div class="text-muted" style="font-size: 0.74rem;">{{ $tk->requester->unit ?: '-' }}</div>
-                                </td>
-                                <td class="px-3">
-                                    <div class="fw-semibold text-dark">{{ $tk->assignee->name ?? '-' }}</div>
-                                    <div class="text-muted" style="font-size: 0.74rem;">{{ $tk->assignee->jabatan ?: '-' }}</div>
-                                </td>
-                                <td class="text-center">
-                                    @if($tk->status === 'Menunggu')
-                                        <span class="pl-status pl-status-wait">Menunggu</span>
-                                    @elseif($tk->status === 'Sedang Ditangani')
-                                        <span class="pl-status pl-status-active">Ditangani</span>
-                                    @elseif($tk->status === 'Selesai')
-                                        <span class="pl-status pl-status-done">Selesai</span>
-                                    @else
-                                        <span class="pl-status pl-status-cancel">Dibatalkan</span>
-                                    @endif
-                                </td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="5" class="text-center py-5 text-muted">Belum ada data tiket layanan.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
+            <div class="px-3 px-md-4 py-2 bg-white border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2" style="font-size: 0.76rem; color: #475569;">
+                <span><i class="bi bi-shield-check me-1" style="color: #046B26;"></i>Pemantauan seluruh tiket layanan LPTI (Admin dapat memindahkan kartu).</span>
             </div>
+            @include('pages.permintaan-layanan.partials.kanban_board', [
+                'boardId' => 'semua',
+                'tickets' => $allTickets,
+                'canDrag' => true,
+                'roleMode' => 'admin',
+            ])
         </div>
         @endif
     </div>
+</div>
+
+<!-- Toast Feedback -->
+<div class="pl-toast" id="plToast">
+    <i class="bi bi-check-circle-fill" id="plToastIcon"></i>
+    <span id="plToastText">Tersimpan</span>
 </div>
 
 <!-- Modal Buat Permintaan Layanan -->
@@ -379,7 +332,7 @@
                         <i class="bi bi-headset me-2"></i>Buat Permintaan Layanan
                     </h5>
                     <div style="font-size: 0.76rem; color: #dcfce7;">
-                        Otomatis mengirim notifikasi dan mencatat kinerja Rutinitas untuk staf support tujuan
+                        Otomatis mengirim notifikasi dan mencatat kinerja Rutinitas untuk staf LPTI tujuan
                     </div>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -439,11 +392,10 @@
     </div>
 </div>
 
-<!-- Modal Selesaikan Layanan -->
+<!-- Modal Selesaikan Layanan (AJAX Tanpa Refresh) -->
 <div class="modal fade" id="modalCompleteLayanan" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <form id="formCompleteLayanan" method="POST" class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
-            @csrf
+        <form id="formCompleteLayanan" class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
             <div class="modal-header py-3 px-4" style="background-color: #046B26; color: #ffffff;">
                 <h6 class="modal-title fw-bold mb-0"><i class="bi bi-check2-circle me-2"></i>Selesaikan Layanan: <span id="completeKodeLabel"></span></h6>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -453,7 +405,7 @@
 
                 <div class="mb-3">
                     <label class="form-label small fw-bold">Catatan Hasil Penanganan <span class="text-danger">*</span></label>
-                    <textarea name="catatan_penyelesaian" class="form-control form-control-sm" rows="3" placeholder="Contoh: Head printer dibersihkan dan cartridge diganti, sudah tes cetak normal." required></textarea>
+                    <textarea id="inputCompleteCatatan" class="form-control form-control-sm" rows="3" placeholder="Contoh: Head printer dibersihkan dan cartridge diganti, sudah tes cetak normal." required></textarea>
                 </div>
 
                 <div>
@@ -463,12 +415,12 @@
                             <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 px-2 py-0.5 btn-pl-preset" data-menit="{{ $m }}" style="font-size: 0.74rem;">{{ $lbl }}</button>
                         @endforeach
                     </div>
-                    <input type="number" name="durasi_menit" id="inputCompleteDurasi" class="form-control form-control-sm" min="5" max="720" placeholder="Kosongkan untuk pakai durasi timer otomatis (min. 15 menit)">
+                    <input type="number" id="inputCompleteDurasi" class="form-control form-control-sm" min="5" max="720" placeholder="Kosongkan untuk pakai durasi timer otomatis (min. 15 menit)">
                 </div>
             </div>
             <div class="modal-footer py-2.5 px-4 bg-light border-top">
                 <button type="button" class="btn btn-sm btn-outline-secondary px-3" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-sm text-white fw-semibold px-4" style="background-color: #046B26; border-color: #046B26;">
+                <button type="submit" id="btnSubmitCompleteLayanan" class="btn btn-sm text-white fw-semibold px-4" style="background-color: #046B26; border-color: #046B26;">
                     <i class="bi bi-check2-circle me-1"></i>Simpan &amp; Selesaikan
                 </button>
             </div>
@@ -480,27 +432,283 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
+    const toastEl = document.getElementById('plToast');
+    const toastText = document.getElementById('plToastText');
+    const toastIcon = document.getElementById('plToastIcon');
+    let toastTimer = null;
+
+    function showToast(msg, isError = false) {
+        if (!toastEl) return;
+        toastEl.classList.toggle('is-error', isError);
+        if (toastIcon) toastIcon.className = isError ? 'bi bi-exclamation-triangle-fill' : 'bi bi-check-circle-fill';
+        if (toastText) toastText.textContent = msg;
+        toastEl.style.display = 'inline-flex';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 3200);
+    }
+
+    // 1. Dual-View Toggle (Kanban | Tabel)
+    document.querySelectorAll('.pl-view-switch button[data-view]').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const view = this.getAttribute('data-view');
+            document.querySelectorAll('.pl-view-switch button').forEach(b => b.classList.toggle('is-active', b === this));
+            document.querySelectorAll('.pl-kanban-wrap').forEach(el => el.classList.toggle('d-none', view !== 'kanban'));
+            document.querySelectorAll('.pl-table-wrap').forEach(el => el.classList.toggle('d-none', view !== 'table'));
+        });
+    });
+
+    // 2. Live Filter Jenis & Pencarian
+    const filterJenis = document.getElementById('filterJenisLayanan');
+    const searchInput = document.getElementById('searchLayananTicket');
+
+    function updateBoardCounts(boardEl) {
+        boardEl.querySelectorAll('.pl-kanban-col').forEach(col => {
+            const cards = col.querySelectorAll('.pl-kcard:not(.d-none)');
+            const badge = col.querySelector('.pl-col-count');
+            const empty = col.querySelector('.pl-kanban-empty');
+            if (badge) badge.textContent = cards.length;
+            if (empty) empty.classList.toggle('d-none', cards.length > 0);
+        });
+    }
+
+    function applyFilters() {
+        const jenis = filterJenis?.value || 'all';
+        const q = (searchInput?.value || '').trim().toLowerCase();
+
+        document.querySelectorAll('.pl-kcard').forEach(card => {
+            const matchJenis = jenis === 'all' || card.getAttribute('data-jenis') === jenis;
+            const matchQ = !q || (card.getAttribute('data-search') || '').includes(q);
+            card.classList.toggle('d-none', !(matchJenis && matchQ));
+        });
+
+        document.querySelectorAll('.pl-trow').forEach(row => {
+            const matchJenis = jenis === 'all' || row.getAttribute('data-jenis') === jenis;
+            const matchQ = !q || (row.getAttribute('data-search') || '').includes(q);
+            row.classList.toggle('d-none', !(matchJenis && matchQ));
+        });
+
+        document.querySelectorAll('.pl-kanban-wrap').forEach(updateBoardCounts);
+    }
+
+    if (filterJenis) filterJenis.addEventListener('change', applyFilters);
+    if (searchInput) searchInput.addEventListener('input', applyFilters);
+
+    // 3. Helper Sinkronisasi Card DOM ke Status Baru (Tanpa Refresh)
+    function moveCardToStatusUI(card, targetStatus, extra = {}) {
+        const board = card.closest('.pl-kanban-wrap');
+        if (!board) return;
+        const targetZone = board.querySelector(`.pl-kanban-dropzone[data-status="${targetStatus}"]`);
+        if (!targetZone) return;
+
+        card.setAttribute('data-status', targetStatus);
+        targetZone.prepend(card);
+
+        // Update tombol cepat di kartu
+        const actionsWrap = card.querySelector('.pl-kcard-actions');
+        const btnStart = card.querySelector('.btn-quick-move');
+        const btnComplete = card.querySelector('.btn-quick-complete');
+        if (actionsWrap) {
+            actionsWrap.classList.toggle('d-none', targetStatus === 'Selesai');
+        }
+        if (btnStart) {
+            btnStart.classList.toggle('d-none', targetStatus !== 'Menunggu');
+        }
+        if (btnComplete) {
+            const isWorking = targetStatus === 'Sedang Ditangani';
+            btnComplete.style.backgroundColor = isWorking ? '#046B26' : '#ffffff';
+            btnComplete.style.color = isWorking ? '#ffffff' : '#046B26';
+        }
+
+        // Update catatan hasil jika selesai
+        if (targetStatus === 'Selesai' && extra.catatan_penyelesaian) {
+            const resWrap = card.querySelector('.pl-kcard-result');
+            const resTxt = card.querySelector('.pl-result-text');
+            if (resWrap) resWrap.classList.remove('d-none');
+            if (resTxt) resTxt.textContent = extra.catatan_penyelesaian;
+        }
+
+        // Sinkronkan juga baris tabel alternatif
+        const ticketId = card.getAttribute('data-id');
+        document.querySelectorAll(`.pl-trow[data-id="${ticketId}"] .pl-trow-status`).forEach(td => {
+            if (targetStatus === 'Menunggu') td.innerHTML = '<span class="pl-status pl-status-wait"><i class="bi bi-clock"></i>Menunggu</span>';
+            else if (targetStatus === 'Sedang Ditangani') td.innerHTML = '<span class="pl-status pl-status-active"><i class="bi bi-play-circle-fill"></i>Ditangani</span>';
+            else td.innerHTML = '<span class="pl-status pl-status-done"><i class="bi bi-check2-circle"></i>Selesai</span>';
+        });
+
+        updateBoardCounts(board);
+    }
+
+    function sendMoveAjax(card, targetStatus, payload = {}) {
+        const ticketId = card.getAttribute('data-id');
+        return fetch(`{{ url('permintaan-layanan') }}/${ticketId}/move`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: JSON.stringify(Object.assign({ target_status: targetStatus }, payload))
+        }).then(r => r.json());
+    }
+
+    // 4. Modal Selesaikan (AJAX Tanpa Refresh)
     const completeModalEl = document.getElementById('modalCompleteLayanan');
     const completeForm = document.getElementById('formCompleteLayanan');
     const completeKode = document.getElementById('completeKodeLabel');
     const completeJudul = document.getElementById('completeJudulLabel');
+    const inputCatatan = document.getElementById('inputCompleteCatatan');
     const inputDurasi = document.getElementById('inputCompleteDurasi');
+    const btnSubmitComplete = document.getElementById('btnSubmitCompleteLayanan');
+    let pendingCompleteCard = null;
 
-    document.querySelectorAll('.btn-complete-ticket').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            const id = this.getAttribute('data-id');
-            if (completeForm) completeForm.action = '{{ url('permintaan-layanan') }}/' + id + '/complete';
-            if (completeKode) completeKode.textContent = this.getAttribute('data-kode') || '';
-            if (completeJudul) completeJudul.textContent = this.getAttribute('data-judul') || '';
-            if (inputDurasi) inputDurasi.value = '';
-            bootstrap.Modal.getOrCreateInstance(completeModalEl).show();
+    function openCompleteModal(card) {
+        pendingCompleteCard = card;
+        if (completeKode) completeKode.textContent = card.getAttribute('data-kode') || '';
+        if (completeJudul) completeJudul.textContent = card.getAttribute('data-judul') || '';
+        if (inputCatatan) inputCatatan.value = '';
+        if (inputDurasi) inputDurasi.value = '';
+        bootstrap.Modal.getOrCreateInstance(completeModalEl).show();
+    }
+
+    document.querySelectorAll('.btn-pl-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (inputDurasi) inputDurasi.value = btn.getAttribute('data-menit');
         });
     });
 
-    document.querySelectorAll('.btn-pl-preset').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            if (inputDurasi) inputDurasi.value = this.getAttribute('data-menit');
+    if (completeForm) {
+        completeForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!pendingCompleteCard) return;
+
+            const catatan = (inputCatatan?.value || '').trim();
+            if (!catatan) return;
+            const durasi = inputDurasi?.value ? parseInt(inputDurasi.value, 10) : null;
+
+            const origHtml = btnSubmitComplete.innerHTML;
+            btnSubmitComplete.disabled = true;
+            btnSubmitComplete.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan...';
+
+            sendMoveAjax(pendingCompleteCard, 'Selesai', {
+                catatan_penyelesaian: catatan,
+                durasi_menit: durasi
+            })
+            .then(res => {
+                btnSubmitComplete.disabled = false;
+                btnSubmitComplete.innerHTML = origHtml;
+                if (res.success) {
+                    bootstrap.Modal.getInstance(completeModalEl)?.hide();
+                    moveCardToStatusUI(pendingCompleteCard, 'Selesai', { catatan_penyelesaian: res.catatan_penyelesaian });
+                    showToast(res.message);
+                    pendingCompleteCard = null;
+                } else {
+                    showToast(res.message || 'Gagal menyelesaikan tiket.', true);
+                }
+            })
+            .catch(() => {
+                btnSubmitComplete.disabled = false;
+                btnSubmitComplete.innerHTML = origHtml;
+                showToast('Terjadi kesalahan jaringan.', true);
+            });
         });
+    }
+
+    // 5. Drag-and-Drop HTML5 pada Board yang Diizinkan ($canDrag = true)
+    let draggedCard = null;
+
+    document.querySelectorAll('.pl-kcard.is-draggable').forEach(card => {
+        card.addEventListener('dragstart', function (e) {
+            draggedCard = this;
+            this.classList.add('is-dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', this.getAttribute('data-id'));
+        });
+
+        card.addEventListener('dragend', function () {
+            this.classList.remove('is-dragging');
+            document.querySelectorAll('.pl-kanban-dropzone.is-dragover').forEach(z => z.classList.remove('is-dragover'));
+            draggedCard = null;
+        });
+    });
+
+    document.querySelectorAll('.pl-kanban-dropzone.is-droppable').forEach(zone => {
+        zone.addEventListener('dragover', function (e) {
+            if (!draggedCard) return;
+            // Pastikan kartu hanya bisa di-drop di board yang sama
+            if (draggedCard.closest('.pl-kanban-wrap') !== this.closest('.pl-kanban-wrap')) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            this.classList.add('is-dragover');
+        });
+
+        zone.addEventListener('dragleave', function () {
+            this.classList.remove('is-dragover');
+        });
+
+        zone.addEventListener('drop', function (e) {
+            e.preventDefault();
+            this.classList.remove('is-dragover');
+            if (!draggedCard) return;
+            if (draggedCard.closest('.pl-kanban-wrap') !== this.closest('.pl-kanban-wrap')) return;
+
+            const card = draggedCard;
+            const currentStatus = card.getAttribute('data-status');
+            const targetStatus = this.getAttribute('data-status');
+            if (currentStatus === targetStatus) return;
+
+            if (targetStatus === 'Selesai') {
+                openCompleteModal(card);
+                return;
+            }
+
+            // Optimistic UI update + AJAX simpan otomatis tanpa refresh
+            moveCardToStatusUI(card, targetStatus);
+            sendMoveAjax(card, targetStatus)
+                .then(res => {
+                    if (res.success) {
+                        showToast(res.message);
+                    } else {
+                        moveCardToStatusUI(card, currentStatus);
+                        showToast(res.message || 'Gagal memindahkan kartu.', true);
+                    }
+                })
+                .catch(() => {
+                    moveCardToStatusUI(card, currentStatus);
+                    showToast('Gagal menyimpan perubahan.', true);
+                });
+        });
+    });
+
+    // 6. Tombol Cepat di Kartu (Mulai & Selesaikan, AJAX tanpa refresh)
+    document.addEventListener('click', function (e) {
+        const btnMove = e.target.closest('.btn-quick-move');
+        if (btnMove) {
+            const card = btnMove.closest('.pl-kcard');
+            if (!card) return;
+            const targetStatus = btnMove.getAttribute('data-target');
+            const prevStatus = card.getAttribute('data-status');
+            moveCardToStatusUI(card, targetStatus);
+            sendMoveAjax(card, targetStatus)
+                .then(res => {
+                    if (res.success) showToast(res.message);
+                    else {
+                        moveCardToStatusUI(card, prevStatus);
+                        showToast(res.message || 'Gagal memperbarui status.', true);
+                    }
+                })
+                .catch(() => {
+                    moveCardToStatusUI(card, prevStatus);
+                    showToast('Terjadi kesalahan jaringan.', true);
+                });
+            return;
+        }
+
+        const btnComp = e.target.closest('.btn-quick-complete');
+        if (btnComp) {
+            const card = btnComp.closest('.pl-kcard');
+            if (card) openCompleteModal(card);
+        }
     });
 });
 </script>
