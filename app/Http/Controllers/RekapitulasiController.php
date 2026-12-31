@@ -655,10 +655,20 @@ class RekapitulasiController extends Controller
             $safeStaffName = trim((string) preg_replace('/[^A-Za-z0-9]+/', '_', $baseName), '_');
             $fileName = 'Rekapitulasi_Kinerja_' . ($safeStaffName ?: 'Staff') . '_' . $periodeSlug . '.xlsx';
         } else {
-            $unitPart = !empty($abk['selectedUnit'])
-                ? '_' . trim((string) preg_replace('/[^A-Za-z0-9]+/', '_', $abk['selectedUnit']), '_')
-                : '';
-            $fileName = 'Rekapitulasi_Kinerja_UIS' . $unitPart . '_' . $periodeSlug . '.xlsx';
+            $targetUnit = trim((string) ($abk['selectedUnit'] ?? ''));
+            if ($targetUnit === '' && !$this->isPureAdminOrRektorat($authUser)) {
+                $targetUnit = trim((string) ($authUser->unit ?? ''));
+                if ($targetUnit === '' && $abk['availableUnits']->count() === 1) {
+                    $targetUnit = (string) $abk['availableUnits']->first();
+                }
+            }
+
+            if ($targetUnit !== '' && $targetUnit !== '-') {
+                $safeUnit = trim((string) preg_replace('/[^A-Za-z0-9]+/', '_', $targetUnit), '_');
+                $fileName = 'Rekapitulasi_Kinerja_' . $safeUnit . '_' . $periodeSlug . '.xlsx';
+            } else {
+                $fileName = 'Rekapitulasi_Kinerja_UIS_' . $periodeSlug . '.xlsx';
+            }
         }
         $writer = new Xlsx($spreadsheet);
 
