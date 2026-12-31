@@ -98,6 +98,99 @@ class PermintaanLayananController extends Controller
     }
 
     /**
+     * Live AJAX feed untuk sinkronisasi real-time Kanban & Tabel tanpa refresh halaman (cPanel-safe).
+     */
+    public function feed(Request $request)
+    {
+        $authUser = Auth::user();
+        if (!$authUser) {
+            return response()->json(['changed' => false], 401);
+        }
+
+        $isAdmin = $authUser->isAdmin() || $authUser->isSuperAdmin();
+        $isPimpinanLpti = $this->isPimpinanLpti($authUser);
+        $canSeeAllTickets = $isAdmin || $isPimpinanLpti;
+        $isLptiStaff = $this->isLptiMember($authUser);
+
+        $incomingTickets = PermintaanLayanan::with(['requester:id,name,unit,jabatan', 'assignee:id,name,unit,jabatan'])
+            ->where('assignee_id', $authUser->id)
+            ->where('status', '!=', 'Dibatalkan')
+            ->orderByRaw("FIELD(status, 'Menunggu', 'Sedang Ditangani', 'Selesai')")
+            ->latest('id')
+            ->get();
+
+        $myRequests = PermintaanLayanan::with(['requester:id,name,unit,jabatan', 'assignee:id,name,unit,jabatan'])
+            ->where('requester_id', $authUser->id)
+            ->where('status', '!=', 'Dibatalkan')
+            ->latest('id')
+            ->get();
+
+        $allTickets = $canSeeAllTickets
+            ? PermintaanLayanan::with(['requester:id,name,unit,jabatan', 'assignee:id,name,unit,jabatan'])
+                ->where('status', '!=', 'Dibatalkan')
+                ->latest('id')
+                ->limit(150)
+                ->get()
+            : collect();
+
+        $showIncomingTab = $isLptiStaff || $canSeeAllTickets || $incomingTickets->isNotEmpty();
+        $pendingIncomingCount = $incomingTickets->whereIn('status', ['Menunggu', 'Sedang Ditangani'])->count();
+
+        $sigParts = [];
+        foreach ([$incomingTickets, $myRequests, $allTickets] as $col) {
+            $sigParts[] = $col->map(fn ($t) => $t->id . ':' . $t->status . ':' . ($t->warna_tiket ?? '') . ':' . ($t->updated_at?->timestamp ?? 0))->implode(',');
+        }
+        $hash = md5(implode('|', $sigParts));
+
+        if ($request->query('hash') && $request->query('hash') === $hash) {
+            return response()->json([
+                'changed' => false,
+                'hash' => $hash,
+                'pending_incoming_count' => $pendingIncomingCount,
+            ]);
+        }
+
+        $boards = [];
+        if ($showIncomingTab) {
+            $boards['masuk'] = $incomingTickets->map(fn ($t) => $this->serializeTicket($t))->values()->all();
+        }
+        $boards['saya'] = $myRequests->map(fn ($t) => $this->serializeTicket($t))->values()->all();
+        if ($canSeeAllTickets) {
+            $boards['semua'] = $allTickets->map(fn ($t) => $this->serializeTicket($t))->values()->all();
+        }
+
+        return response()->json([
+            'changed' => true,
+            'hash' => $hash,
+            'pending_incoming_count' => $pendingIncomingCount,
+            'boards' => $boards,
+        ]);
+    }
+
+    private function serializeTicket(PermintaanLayanan $tk): array
+    {
+        return [
+            'id' => $tk->id,
+            'kode_tiket' => $tk->kode_tiket,
+            'jenis_layanan' => $tk->jenis_layanan,
+            'judul' => $tk->judul,
+            'deskripsi_short' => $tk->deskripsi ? \Illuminate\Support\Str::limit($tk->deskripsi, 110) : null,
+            'lokasi' => $tk->lokasi,
+            'prioritas' => $tk->prioritas,
+            'warna_tiket' => $tk->effective_color,
+            'status' => $tk->status,
+            'catatan_penyelesaian' => $tk->catatan_penyelesaian,
+            'lampiran_url' => $tk->lampiran ? route('permintaan-layanan.lampiran', $tk->id) : null,
+            'created_short' => $tk->created_at?->translatedFormat('d M, H:i') ?? '',
+            'created_full' => $tk->created_at?->translatedFormat('d M Y, H:i') ?? '',
+            'requester_name' => $tk->requester->name ?? '-',
+            'requester_unit' => $tk->requester->unit ?? '',
+            'assignee_name' => $tk->assignee->name ?? '-',
+            'assignee_jabatan' => $tk->assignee->jabatan ?: 'LPTI',
+        ];
+    }
+
+    /**
      * Buat permintaan layanan baru & otomatis catat sebagai tugas Rutinitas staf support tujuan.
      */
     public function store(Request $request)

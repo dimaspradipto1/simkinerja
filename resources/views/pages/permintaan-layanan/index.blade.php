@@ -317,6 +317,30 @@
     }
     .kb-toast.is-error { background-color: #b91c1c; }
 
+    .kb-live-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 9px;
+        border-radius: 99px;
+        background-color: #E8F5EC;
+        color: #046B26;
+        font-size: 0.71rem;
+        font-weight: 700;
+        border: 1px solid #bbf7d0;
+    }
+    .kb-live-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background-color: #046B26;
+        animation: kbLivePulse 2s ease-in-out infinite;
+    }
+    @keyframes kbLivePulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.35; transform: scale(0.85); }
+    }
+
     .pl-table { font-size: 0.83rem; margin-bottom: 0; }
     .pl-table tbody td { padding: 12px 14px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
     .pl-table tbody tr:hover td { background-color: #f8fbf9; }
@@ -410,30 +434,37 @@
                 <li class="nav-item" role="presentation">
                     <button class="nav-link {{ $defaultTab === 'masuk' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tabMasuk" type="button" role="tab">
                         Panggilan Masuk
-                        @if($pendingIncomingCount > 0)
-                            <span class="badge rounded-pill ms-1" style="background-color: #FED802; color: #034418; font-size: 0.70rem;">{{ $pendingIncomingCount }}</span>
-                        @else
-                            <span class="text-muted fw-normal">({{ $boards['masuk']['tickets']->count() }})</span>
-                        @endif
+                        <span id="badgeTabMasuk">
+                            @if($pendingIncomingCount > 0)
+                                <span class="badge rounded-pill ms-1" style="background-color: #FED802; color: #034418; font-size: 0.70rem;">{{ $pendingIncomingCount }}</span>
+                            @else
+                                <span class="text-muted fw-normal">({{ $boards['masuk']['tickets']->count() }})</span>
+                            @endif
+                        </span>
                     </button>
                 </li>
             @endif
             <li class="nav-item" role="presentation">
                 <button class="nav-link {{ $defaultTab === 'saya' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tabSaya" type="button" role="tab">
-                    Permintaan Saya <span class="text-muted fw-normal">({{ $boards['saya']['tickets']->count() }})</span>
+                    Permintaan Saya <span id="badgeTabSaya" class="text-muted fw-normal">({{ $boards['saya']['tickets']->count() }})</span>
                 </button>
             </li>
             @if($canSeeAllTickets ?? false)
                 <li class="nav-item" role="presentation">
                     <button class="nav-link {{ $defaultTab === 'semua' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tabSemua" type="button" role="tab">
-                        Semua Tiket LPTI <span class="text-muted fw-normal">({{ $boards['semua']['tickets']->count() }})</span>
+                        Semua Tiket LPTI <span id="badgeTabSemua" class="text-muted fw-normal">({{ $boards['semua']['tickets']->count() }})</span>
                     </button>
                 </li>
             @endif
         </ul>
 
-        <div class="small text-muted py-2" style="font-size: 0.75rem;">
-            <i class="bi bi-arrows-move me-1" style="color: #046B26;"></i>Seret kartu untuk ubah status otomatis (tersimpan tanpa refresh)
+        <div class="d-flex align-items-center gap-2 py-2">
+            <span class="kb-live-pill" title="Tiket baru & perubahan status muncul otomatis tanpa refresh">
+                <span class="kb-live-dot"></span>Live
+            </span>
+            <span class="small text-muted d-none d-md-inline" style="font-size: 0.75rem;">
+                <i class="bi bi-arrows-move me-1" style="color: #046B26;"></i>Seret kartu untuk ubah status otomatis
+            </span>
         </div>
     </div>
 
@@ -611,7 +642,7 @@
                                     <th class="py-2.5 text-center" style="width: 145px; background-color: #046B26 !important; color: #fff !important;">Status</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody data-board-table="{{ $boardKey }}">
                                 @forelse($board['tickets'] as $tk)
                                     <tr>
                                         <td class="px-3 text-nowrap">
@@ -897,6 +928,7 @@ document.addEventListener('DOMContentLoaded', function () {
         card.setAttribute('data-color', hex);
         card.querySelectorAll('.btn-kb-set-color').forEach(b => b.classList.toggle('is-selected', b === swatch));
 
+        isMutating = true;
         fetch(`{{ url('permintaan-layanan') }}/${ticketId}/color`, {
             method: 'POST',
             headers: {
@@ -908,10 +940,12 @@ document.addEventListener('DOMContentLoaded', function () {
         })
         .then(r => r.json())
         .then(res => {
+            isMutating = false;
+            lastFeedHash = '';
             if (res.success) showToast(res.message || 'Warna tiket disimpan.');
             else showToast(res.message || 'Gagal mengubah warna tiket.', true);
         })
-        .catch(() => showToast('Gagal menyimpan warna tiket.', true));
+        .catch(() => { isMutating = false; showToast('Gagal menyimpan warna tiket.', true); });
     });
 
     // 1. Switcher Kanban | Tabel
@@ -978,6 +1012,7 @@ document.addEventListener('DOMContentLoaded', function () {
         updateCardActionButtons(card, targetStatus);
         syncBoardState(boardEl);
 
+        isMutating = true;
         fetch(`{{ url('permintaan-layanan') }}/${ticketId}/move`, {
             method: 'POST',
             headers: {
@@ -989,7 +1024,9 @@ document.addEventListener('DOMContentLoaded', function () {
         })
         .then(r => r.json())
         .then(res => {
+            isMutating = false;
             if (res.success) {
+                lastFeedHash = '';
                 showToast(res.message || 'Status tiket tersimpan otomatis.');
             } else {
                 origDropzone.prepend(card);
@@ -999,6 +1036,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         })
         .catch(() => {
+            isMutating = false;
             origDropzone.prepend(card);
             updateCardActionButtons(card, origStatus);
             syncBoardState(boardEl);
@@ -1040,6 +1078,7 @@ document.addEventListener('DOMContentLoaded', function () {
             btnSubmitComplete.disabled = true;
             btnSubmitComplete.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan...';
 
+            isMutating = true;
             fetch(`{{ url('permintaan-layanan') }}/${ticketId}/complete`, {
                 method: 'POST',
                 headers: {
@@ -1054,16 +1093,18 @@ document.addEventListener('DOMContentLoaded', function () {
             })
             .then(r => r.json())
             .then(res => {
+                isMutating = false;
                 btnSubmitComplete.disabled = false;
                 btnSubmitComplete.innerHTML = origHtml;
                 if (res.success) {
+                    lastFeedHash = '';
                     const boardEl = pendingCompleteCard.closest('.kb-board');
                     const doneDz = pendingCompleteDropzone || boardEl.querySelector('.kb-dropzone[data-status="Selesai"]');
                     if (doneDz) doneDz.prepend(pendingCompleteCard);
                     updateCardActionButtons(pendingCompleteCard, 'Selesai');
                     const slot = pendingCompleteCard.querySelector('.kb-result-slot');
                     if (slot) {
-                        slot.innerHTML = `<div class="kb-result-box"><strong>Hasil:</strong> ${escHtml(res.catatan_penyelesaian || catatan)}</div>`;
+                        slot.innerHTML = `<div class="kb-result-box" style="margin-top:9px;padding:7px 9px;border-radius:6px;background-color:#E8F5EC;border:1px solid #bbf7d0;color:#034418;font-size:0.74rem;"><strong>Hasil:</strong> ${escHtml(res.catatan_penyelesaian || catatan)}</div>`;
                     }
                     syncBoardState(boardEl);
                     bootstrap.Modal.getInstance(completeModalEl)?.hide();
@@ -1075,6 +1116,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             })
             .catch(() => {
+                isMutating = false;
                 btnSubmitComplete.disabled = false;
                 btnSubmitComplete.innerHTML = origHtml;
                 showToast('Terjadi kesalahan jaringan.', true);
@@ -1152,6 +1194,236 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (card) openCompleteModal(card, doneDz);
             }
         });
+    });
+    const colorPalette = @json(\App\Models\PermintaanLayanan::COLOR_PALETTE);
+    const feedUrl = "{{ route('permintaan-layanan.feed') }}";
+    let isMutating = false;
+    let lastFeedHash = '';
+    const knownIncomingIds = new Set(
+        Array.from(document.querySelectorAll('.kb-board[data-board-key="masuk"] .kb-card'))
+            .map(el => Number(el.getAttribute('data-ticket-id')))
+            .filter(Boolean)
+    );
+
+    function getInitials(name) {
+        const clean = String(name || '').split(',')[0].trim();
+        const parts = clean.split(/\s+/).filter(Boolean);
+        const init = ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase();
+        return init || 'ST';
+    }
+
+    function renderCardHtml(tk, boardKey, canDrag) {
+        const cardColor = tk.warna_tiket || '#046B26';
+        const personName = boardKey === 'saya' ? tk.assignee_name : tk.requester_name;
+        const pInit = getInitials(personName);
+
+        let prioHtml = '';
+        if (tk.prioritas === 'Tinggi' || tk.prioritas === 'Mendesak') {
+            prioHtml = `<span class="pl-urgent-tag"><i class="bi bi-exclamation-circle-fill"></i>Tinggi</span>`;
+        } else if (tk.prioritas === 'Sedang') {
+            prioHtml = `<span class="badge rounded-2 fw-bold" style="background-color:#FEF9C3;color:#854d0e;border:1px solid #fde047;font-size:0.67rem;">Sedang</span>`;
+        }
+
+        let paletteHtml = '';
+        if (canDrag) {
+            const swatches = Object.entries(colorPalette).map(([hex, cName]) => {
+                const selected = hex.toLowerCase() === cardColor.toLowerCase() ? 'is-selected' : '';
+                return `<button type="button" class="kb-color-swatch btn-kb-set-color ${selected}" style="background-color:${hex};" data-ticket-id="${tk.id}" data-color="${hex}" title="${escHtml(cName)}"></button>`;
+            }).join('');
+            paletteHtml = `
+                <div class="dropdown">
+                    <button type="button" class="btn btn-link btn-sm p-0 text-muted" data-bs-toggle="dropdown" aria-expanded="false" title="Ubah warna label tiket" style="line-height:1;">
+                        <i class="bi bi-palette" style="font-size:0.80rem;"></i>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end p-2 shadow-sm border" style="min-width:175px;">
+                        <div class="small fw-bold text-muted mb-1.5 px-1" style="font-size:0.68rem;">WARNA TIKET</div>
+                        <div class="d-flex flex-wrap gap-1.5 px-1">${swatches}</div>
+                    </div>
+                </div>
+                <i class="bi bi-grip-vertical text-muted" title="Seret untuk pindahkan status" style="font-size:0.85rem;"></i>`;
+        }
+
+        let personHtml = '';
+        if (boardKey === 'saya') {
+            personHtml = `<span class="text-muted">Staf LPTI:</span> <strong class="text-dark">${escHtml(tk.assignee_name)}</strong>`;
+        } else if (boardKey === 'masuk') {
+            const unitSuffix = tk.requester_unit ? ` · ${escHtml(tk.requester_unit)}` : '';
+            personHtml = `<span class="text-muted">Pemohon:</span> <strong class="text-dark">${escHtml(tk.requester_name)}</strong>${unitSuffix}`;
+        } else {
+            personHtml = `<strong class="text-dark">${escHtml(tk.requester_name)}</strong> <span class="text-muted">&rarr;</span> <strong class="text-dark">${escHtml(tk.assignee_name)}</strong>`;
+        }
+
+        let actionHtml = '';
+        if (canDrag) {
+            if (tk.status === 'Menunggu') {
+                actionHtml = `<button type="button" class="btn btn-sm text-white fw-semibold px-2.5 py-0.5 rounded-2 btn-kb-start" style="background-color:#046B26;border-color:#046B26;font-size:0.72rem;" data-id="${tk.id}"><i class="bi bi-play-fill"></i> Mulai</button>`;
+            } else if (tk.status === 'Sedang Ditangani') {
+                actionHtml = `<button type="button" class="btn btn-sm text-white fw-semibold px-2.5 py-0.5 rounded-2 btn-kb-complete" style="background-color:#046B26;border-color:#046B26;font-size:0.72rem;" data-id="${tk.id}" data-kode="${escHtml(tk.kode_tiket)}" data-judul="${escHtml(tk.judul)}"><i class="bi bi-check-lg"></i> Selesai</button>`;
+            } else {
+                actionHtml = `<span class="small fw-semibold" style="color:#046B26;font-size:0.72rem;"><i class="bi bi-check2-all"></i> Tuntas</span>`;
+            }
+        }
+
+        return `
+            <div class="kb-card ${canDrag ? 'is-draggable' : ''}" draggable="${canDrag ? 'true' : 'false'}"
+                 data-ticket-id="${tk.id}" data-kode="${escHtml(tk.kode_tiket)}" data-judul="${escHtml(tk.judul)}"
+                 data-status="${escHtml(tk.status)}" data-color="${escHtml(cardColor)}">
+                <div class="kb-card-cover" style="background-color:${escHtml(cardColor)};"></div>
+                <div class="kb-card-body">
+                    <div class="kb-card-top">
+                        <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                            <span class="kb-code">${escHtml(tk.kode_tiket)}</span>
+                            <span class="pl-jenis-tag">${escHtml(tk.jenis_layanan)}</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-1.5 flex-shrink-0">
+                            ${prioHtml}
+                            ${paletteHtml}
+                        </div>
+                    </div>
+                    <div class="kb-title">${escHtml(tk.judul)}</div>
+                    ${tk.deskripsi_short ? `<div class="kb-desc-note">${escHtml(tk.deskripsi_short)}</div>` : ''}
+                    <div class="kb-meta-list">
+                        ${tk.lokasi ? `<div class="kb-meta-item"><span class="kb-meta-icon"><i class="bi bi-geo-alt-fill"></i></span><span>${escHtml(tk.lokasi)}</span></div>` : ''}
+                        <div class="kb-meta-item">
+                            <span class="kb-avatar-mini" style="background-color:${escHtml(cardColor)};">${escHtml(pInit)}</span>
+                            <div class="lh-sm">${personHtml}</div>
+                        </div>
+                        ${tk.lampiran_url ? `<div class="kb-meta-item"><span class="kb-meta-icon"><i class="bi bi-paperclip" style="color:#046B26;"></i></span><a href="${escHtml(tk.lampiran_url)}" target="_blank" class="text-decoration-none fw-semibold" style="color:#046B26;">Lihat Lampiran</a></div>` : ''}
+                    </div>
+                    <div class="kb-result-slot">
+                        ${tk.catatan_penyelesaian ? `<div class="kb-result-box" style="margin-top:9px;padding:7px 9px;border-radius:6px;background-color:#E8F5EC;border:1px solid #bbf7d0;color:#034418;font-size:0.74rem;"><strong>Hasil:</strong> ${escHtml(tk.catatan_penyelesaian)}</div>` : ''}
+                    </div>
+                    <div class="kb-card-footer">
+                        <span class="text-muted d-inline-flex align-items-center gap-1" style="font-size:0.71rem;">
+                            <i class="bi bi-clock"></i>${escHtml(tk.created_short)}
+                        </span>
+                        ${canDrag ? `<div class="kb-card-actions d-inline-flex gap-1">${actionHtml}</div>` : ''}
+                    </div>
+                </div>
+            </div>`;
+    }
+
+    function renderTableRowHtml(tk, boardKey) {
+        let prioHtml = '';
+        if (tk.prioritas === 'Tinggi' || tk.prioritas === 'Mendesak') {
+            prioHtml = `<span class="pl-urgent-tag"><i class="bi bi-exclamation-circle-fill"></i>Tinggi</span>`;
+        } else if (tk.prioritas === 'Sedang') {
+            prioHtml = `<span class="badge rounded-2 fw-bold" style="background-color:#FEF9C3;color:#854d0e;border:1px solid #fde047;font-size:0.67rem;">Sedang</span>`;
+        }
+
+        let personCol = '';
+        if (boardKey === 'saya') {
+            personCol = `<div class="fw-semibold text-dark">${escHtml(tk.assignee_name)}</div><div class="text-muted" style="font-size:0.74rem;">${escHtml(tk.assignee_jabatan || 'LPTI')}</div>`;
+        } else if (boardKey === 'masuk') {
+            personCol = `<div class="fw-semibold text-dark">${escHtml(tk.requester_name)}</div><div class="text-muted" style="font-size:0.74rem;">${escHtml(tk.requester_unit || '-')}</div>`;
+        } else {
+            personCol = `<div class="fw-semibold text-dark">${escHtml(tk.requester_name)}</div><div class="text-muted" style="font-size:0.74rem;">Ke: ${escHtml(tk.assignee_name)}</div>`;
+        }
+
+        let statusBadge = `<span class="pl-status pl-status-done">Selesai</span>`;
+        if (tk.status === 'Menunggu') statusBadge = `<span class="pl-status pl-status-wait">Menunggu</span>`;
+        else if (tk.status === 'Sedang Ditangani') statusBadge = `<span class="pl-status pl-status-active">Ditangani</span>`;
+
+        return `
+            <tr>
+                <td class="px-3 text-nowrap">
+                    <div class="fw-bold font-monospace text-dark" style="font-size:0.80rem;">${escHtml(tk.kode_tiket)}</div>
+                    <div class="text-muted" style="font-size:0.72rem;">${escHtml(tk.created_full)}</div>
+                </td>
+                <td class="px-3">
+                    <div class="d-flex flex-wrap align-items-center gap-1.5 mb-1">
+                        <span class="pl-jenis-tag">${escHtml(tk.jenis_layanan)}</span>
+                        ${prioHtml}
+                    </div>
+                    <div class="fw-bold text-dark">${escHtml(tk.judul)}</div>
+                    ${tk.lokasi ? `<div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>${escHtml(tk.lokasi)}</div>` : ''}
+                    ${tk.catatan_penyelesaian ? `<div class="kb-result-box mt-1" style="padding:6px 9px;border-radius:6px;background-color:#E8F5EC;border:1px solid #bbf7d0;color:#034418;font-size:0.74rem;"><strong>Hasil:</strong> ${escHtml(tk.catatan_penyelesaian)}</div>` : ''}
+                </td>
+                <td class="px-3">${personCol}</td>
+                <td class="text-center">${statusBadge}</td>
+            </tr>`;
+    }
+
+    function applyBoardFeed(boardKey, tickets) {
+        const boardEl = document.querySelector(`.kb-board[data-board-key="${boardKey}"]`);
+        if (boardEl) {
+            const canDrag = boardEl.getAttribute('data-can-drag') === '1';
+            ['Menunggu', 'Sedang Ditangani', 'Selesai'].forEach(st => {
+                const dz = boardEl.querySelector(`.kb-dropzone[data-status="${st}"]`);
+                if (!dz) return;
+                const colItems = tickets.filter(t => t.status === st);
+                dz.innerHTML = colItems.length > 0
+                    ? colItems.map(t => renderCardHtml(t, boardKey, canDrag)).join('')
+                    : '<div class="kb-empty">Belum ada tiket</div>';
+            });
+            syncBoardState(boardEl);
+        }
+
+        const tbody = document.querySelector(`tbody[data-board-table="${boardKey}"]`);
+        if (tbody) {
+            tbody.innerHTML = tickets.length > 0
+                ? tickets.map(t => renderTableRowHtml(t, boardKey)).join('')
+                : '<tr><td colspan="4" class="text-center py-5 text-muted">Belum ada data tiket layanan.</td></tr>';
+        }
+    }
+
+    function pollPermintaanFeed() {
+        if (document.hidden || draggedCard !== null || isMutating) return;
+        if (document.querySelector('.modal.show, .kb-board .dropdown-menu.show')) return;
+
+        const url = lastFeedHash ? `${feedUrl}?hash=${encodeURIComponent(lastFeedHash)}` : feedUrl;
+        fetch(url, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(r => r.ok ? r.json() : null)
+        .then(res => {
+            if (!res) return;
+            if (res.hash) lastFeedHash = res.hash;
+            if (!res.changed || !res.boards) return;
+
+            // Cek apakah ada tiket panggilan masuk baru untuk staf LPTI
+            if (Array.isArray(res.boards.masuk)) {
+                const brandNew = res.boards.masuk.filter(t => !knownIncomingIds.has(Number(t.id)));
+                res.boards.masuk.forEach(t => knownIncomingIds.add(Number(t.id)));
+                if (brandNew.length > 0) {
+                    const first = brandNew[0];
+                    showToast(`Panggilan baru masuk: ${first.kode_tiket} (${first.judul})`);
+                    if (typeof window.refreshNotifications === 'function') {
+                        window.refreshNotifications(false);
+                    }
+                }
+            }
+
+            Object.entries(res.boards).forEach(([bKey, list]) => {
+                applyBoardFeed(bKey, list || []);
+            });
+
+            // Perbarui badge hitungan di header tab
+            const badgeMasuk = document.getElementById('badgeTabMasuk');
+            if (badgeMasuk && Array.isArray(res.boards.masuk)) {
+                if (res.pending_incoming_count > 0) {
+                    badgeMasuk.innerHTML = `<span class="badge rounded-pill ms-1" style="background-color:#FED802;color:#034418;font-size:0.70rem;">${res.pending_incoming_count}</span>`;
+                } else {
+                    badgeMasuk.innerHTML = `<span class="text-muted fw-normal">(${res.boards.masuk.length})</span>`;
+                }
+            }
+            const badgeSaya = document.getElementById('badgeTabSaya');
+            if (badgeSaya && Array.isArray(res.boards.saya)) {
+                badgeSaya.textContent = `(${res.boards.saya.length})`;
+            }
+            const badgeSemua = document.getElementById('badgeTabSemua');
+            if (badgeSemua && Array.isArray(res.boards.semua)) {
+                badgeSemua.textContent = `(${res.boards.semua.length})`;
+            }
+        })
+        .catch(() => {});
+    }
+
+    // Jalankan sinkronisasi otomatis setiap 4 detik & saat tab browser kembali aktif
+    setInterval(pollPermintaanFeed, 4000);
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) pollPermintaanFeed();
     });
 });
 </script>

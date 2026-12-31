@@ -285,6 +285,7 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     // Permintaan Layanan Internal (Troubleshooting, Jaringan, Support)
     Route::prefix('permintaan-layanan')->name('permintaan-layanan.')->group(function () {
         Route::get('/', [\App\Http\Controllers\PermintaanLayananController::class, 'index'])->name('index');
+        Route::get('/feed', [\App\Http\Controllers\PermintaanLayananController::class, 'feed'])->name('feed');
         Route::post('/', [\App\Http\Controllers\PermintaanLayananController::class, 'store'])->name('store');
         Route::post('/{permintaanLayanan}/move', [\App\Http\Controllers\PermintaanLayananController::class, 'move'])->name('move');
         Route::post('/{permintaanLayanan}/color', [\App\Http\Controllers\PermintaanLayananController::class, 'updateColor'])->name('color');
