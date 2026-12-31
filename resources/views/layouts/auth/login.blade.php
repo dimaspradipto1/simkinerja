@@ -735,10 +735,22 @@
                 'name' => 'Dr. Sumardin, SE., M.Si.',
             ],
             [
+                'img' => asset('images/pimpinan/dekan-feb.jpg'),
+                'short' => 'FEB',
+                'role' => 'Dekan Fakultas Ekonomi dan Bisnis',
+                'name' => 'Dr. Sabri, SE., MM.',
+            ],
+            [
                 'img' => asset('images/pimpinan/dekan-fst.jpg'),
-                'short' => 'Dekan FST',
+                'short' => 'FST',
                 'role' => 'Dekan Fakultas Sains dan Teknologi',
                 'name' => 'Ir. Sanusi, ST., M.Eng., Ph.D., IPM.',
+            ],
+            [
+                'img' => asset('images/pimpinan/dekan-fikes.jpg'),
+                'short' => 'FIKES',
+                'role' => 'Dekan Fakultas Ilmu Kesehatan',
+                'name' => 'Dr. Hengky Oktarizal, SKM., MKM.',
             ],
         ];
     @endphp
