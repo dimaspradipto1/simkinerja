@@ -248,27 +248,35 @@
 </div>
 
 @if($isLeaderRekap ?? false)
+@php
+    $stIdeal = ($statusSettings ?? collect())->get('ideal');
+    $stKritis = ($statusSettings ?? collect())->get('overload_kritis');
+    $stTemp = ($statusSettings ?? collect())->get('overload_temporer');
+    $stUnder = ($statusSettings ?? collect())->get('underload');
+    $minIdealPct = (float) ($stIdeal->min_rasio_total ?? 70);
+    $maxIdealPct = (float) ($stTemp->min_rasio_total ?? 100);
+@endphp
 <!-- Executive KPI Strip (Khusus Pimpinan / Admin) -->
 <div class="abk-kpi-grid mb-4">
     <div class="abk-kpi-box">
-        <div class="abk-kpi-label">Sesuai Target (70–100%)</div>
+        <div class="abk-kpi-label">{{ $stIdeal->label ?? 'Sesuai Target' }} ({{ $minIdealPct }}–{{ $maxIdealPct }}%)</div>
         <div class="abk-kpi-num" style="color: #046B26;">{{ $summary['ideal_count'] }} <span class="fs-6 fw-normal text-muted">/ {{ $summary['total_staff'] }} staf</span></div>
-        <div class="small text-muted mt-1" style="font-size: 0.74rem;">Beban kerja sehat &amp; proporsional</div>
+        <div class="small text-muted mt-1" style="font-size: 0.74rem;">{{ $stIdeal->rekomendasi ?? 'Beban kerja sehat & proporsional' }}</div>
     </div>
     <div class="abk-kpi-box">
-        <div class="abk-kpi-label">Overload Struktural (Rutinitas)</div>
+        <div class="abk-kpi-label">Overload Struktural (&gt; {{ $maxIdealPct }}%)</div>
         <div class="abk-kpi-num text-danger">{{ $summary['overload_struktural_count'] }} <span class="fs-6 fw-normal text-muted">staf</span></div>
-        <div class="small text-muted mt-1" style="font-size: 0.74rem;">Dasar redistribusi / tambahan staf</div>
+        <div class="small text-muted mt-1" style="font-size: 0.74rem;">Dasar redistribusi atau tambahan staf</div>
     </div>
     <div class="abk-kpi-box">
-        <div class="abk-kpi-label">Overload Temporer (Panitia)</div>
+        <div class="abk-kpi-label">{{ $stTemp->label ?? 'Overload Temporer' }}</div>
         <div class="abk-kpi-num" style="color: #b45309;">{{ $summary['overload_temporer_count'] }} <span class="fs-6 fw-normal text-muted">staf</span></div>
-        <div class="small text-muted mt-1" style="font-size: 0.74rem;">Lonjakan musiman SK, belum perlu rekrut tetap</div>
+        <div class="small text-muted mt-1" style="font-size: 0.74rem;">{{ $stTemp->rekomendasi ?? 'Lonjakan musiman SK, belum perlu rekrut tetap' }}</div>
     </div>
     <div class="abk-kpi-box">
-        <div class="abk-kpi-label">Underload (&lt; 70%)</div>
+        <div class="abk-kpi-label">{{ $stUnder->label ?? 'Underload' }} (&lt; {{ $minIdealPct }}%)</div>
         <div class="abk-kpi-num text-secondary">{{ $summary['underload_count'] }} <span class="fs-6 fw-normal text-muted">staf</span></div>
-        <div class="small text-muted mt-1" style="font-size: 0.74rem;">Siap menerima limpahan tugas unit</div>
+        <div class="small text-muted mt-1" style="font-size: 0.74rem;">{{ $stUnder->rekomendasi ?? 'Siap menerima limpahan tugas unit' }}</div>
     </div>
 </div>
 @endif
