@@ -22,7 +22,7 @@
                     class="btn btn-sm bg-white fw-semibold d-inline-flex align-items-center gap-2 shadow-xs px-3 py-2 rounded-2 border"
                     style="border-color: #046B26; color: #046B26; font-size: 0.84rem;"
                     data-bs-toggle="modal" data-bs-target="#modalStandarJamKerja"
-                    title="Atur bobot standar jam kerja (ABK) untuk tugas SIHUMAS & modul terintegrasi">
+                    title="Atur bobot standar jam kerja untuk tugas SIHUMAS & modul terintegrasi">
                 <i class="bi bi-sliders"></i>
                 <span>Standar Jam Kerja</span>
             </button>
@@ -1307,7 +1307,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <div class="modal-header py-3 px-4" style="background-color: #046B26; color: #ffffff;">
                 <div>
                     <h5 class="modal-title fw-bold mb-0" id="modalStandarJamKerjaLabel" style="font-size: 1.02rem;">
-                        <i class="bi bi-sliders me-2"></i>Pengaturan Standar Jam Kerja (ABK)
+                        <i class="bi bi-sliders me-2"></i>Pengaturan Standar Jam Kerja
                     </h5>
                     <div style="font-size: 0.76rem; color: #dcfce7;">
                         Acuan bobot durasi awal kegiatan dari SIHUMAS &amp; modul terintegrasi
@@ -1320,7 +1320,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <i class="bi bi-info-circle-fill mt-0.5 flex-shrink-0" style="color: #046B26;"></i>
                         <div>
                             <strong>Acuan Jam Kerja Normal UIS: 14:00 – 20:00 (6 jam/hari).</strong>
-                            Jam acara pemohon di SIHUMAS tidak lagi dipakai sebagai durasi kerja staf. Setiap tugas memakai standar ABK di bawah ini dan <strong>hanya masuk ke Jum. Jam Kerja setelah disetujui Kabid/Atasan</strong> (durasi tetap dapat dikoreksi per kegiatan di halaman <em>Rincian &amp; Validasi</em>).
+                            Jam acara pemohon di SIHUMAS tidak lagi dipakai sebagai durasi kerja staf. Setiap tugas memakai standar jam kerja di bawah ini dan <strong>hanya masuk ke Jum. Jam Kerja setelah disetujui Kabid/Atasan</strong> (durasi tetap dapat dikoreksi per kegiatan di halaman <em>Rincian &amp; Validasi</em>).
                         </div>
                     </div>
 

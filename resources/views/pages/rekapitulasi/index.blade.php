@@ -109,7 +109,7 @@
 <div class="pagetitle d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
     <div>
         <h1 class="fw-bold mb-1" style="color: #046B26; font-size: 1.55rem; letter-spacing: -0.3px;">
-            <i class="bi bi-bar-chart-steps me-2" style="color: #046B26;"></i>Rekapitulasi Beban Kerja (ABK)
+            <i class="bi bi-bar-chart-steps me-2" style="color: #046B26;"></i>Rekapitulasi Beban Kerja
         </h1>
         <nav>
             <ol class="breadcrumb mb-0" style="font-size: 0.84rem;">
@@ -127,7 +127,7 @@
            class="btn btn-sm text-white fw-semibold px-3 py-2 rounded-2 d-inline-flex align-items-center gap-1.5"
            style="background-color: #046B26; border-color: #046B26; font-size: 0.84rem;">
             <i class="bi bi-file-earmark-excel-fill"></i>
-            <span>Export Excel ABK</span>
+            <span>Export Excel</span>
         </a>
     </div>
 </div>

@@ -632,7 +632,7 @@
                                                 data-title="{{ $t['uraian_tugas'] }}"
                                                 data-menit="{{ $t['durasi_menit'] > 0 ? $t['durasi_menit'] : 60 }}"
                                                 data-approved="{{ $isApproved ? '1' : '0' }}"
-                                                title="{{ $t['is_durasi_manual'] ? 'Ditetapkan oleh Kabid · Klik untuk ubah' : 'Estimasi standar ABK · Klik untuk koreksi/tetapkan jam kerja' }}">
+                                                title="{{ $t['is_durasi_manual'] ? 'Ditetapkan oleh Kabid · Klik untuk ubah' : 'Estimasi standar jam kerja · Klik untuk koreksi/tetapkan jam kerja' }}">
                                             <span class="fw-semibold durasi-label-text">{{ $t['durasi_detik'] > 0 ? $t['durasi_jam_menit'] : 'Atur Jam' }}</span>
                                             <i class="bi bi-pencil-square" style="font-size: 0.72rem; opacity: 0.75;"></i>
                                         </button>
@@ -879,7 +879,7 @@
                 <div class="text-muted text-uppercase fw-bold mb-1" style="font-size: 0.68rem; letter-spacing: 0.05em;">Kegiatan Staf</div>
                 <div class="fw-bold text-dark mb-3" id="editDurasiTaskTitle" style="font-size: 0.9rem; line-height: 1.35;"></div>
 
-                <label class="form-label small fw-bold text-dark mb-1.5">Pilih Cepat (Preset ABK)</label>
+                <label class="form-label small fw-bold text-dark mb-1.5">Pilih Cepat Durasi</label>
                 <div class="d-flex flex-wrap gap-1.5 mb-3" id="durasiPresetGroup">
                     @foreach([30 => '30 mnt', 45 => '45 mnt', 60 => '1 jam', 90 => '1,5 jam', 120 => '2 jam', 180 => '3 jam', 240 => '4 jam'] as $pMin => $pLabel)
                         <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 px-2.5 py-1 fw-semibold btn-durasi-preset"

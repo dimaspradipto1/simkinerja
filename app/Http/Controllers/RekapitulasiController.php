@@ -502,10 +502,10 @@ class RekapitulasiController extends Controller
 
         // SHEET 1: REKAPITULASI BEBAN KERJA STAFF (ABK)
         $s1 = $spreadsheet->getActiveSheet();
-        $s1->setTitle('Beban Kerja Staff (ABK)');
+        $s1->setTitle('Beban Kerja Staff');
 
         $s1->mergeCells('A1:K1');
-        $s1->setCellValue('A1', 'UNIVERSITAS IBNU SINA - REKAPITULASI ANALISIS BEBAN KERJA (ABK) STAFF');
+        $s1->setCellValue('A1', 'UNIVERSITAS IBNU SINA - REKAPITULASI BEBAN KERJA STAFF');
         $s1->getStyle('A1')->getFont()->setBold(true)->setSize(13)->getColor()->setRGB('046B26');
         $s1->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
@@ -639,7 +639,7 @@ class RekapitulasiController extends Controller
             $unitPart = !empty($abk['selectedUnit'])
                 ? '_' . trim((string) preg_replace('/[^A-Za-z0-9]+/', '_', $abk['selectedUnit']), '_')
                 : '';
-            $fileName = 'Rekapitulasi_ABK_UIS' . $unitPart . '_' . $periodeSlug . '.xlsx';
+            $fileName = 'Rekapitulasi_Kinerja_UIS' . $unitPart . '_' . $periodeSlug . '.xlsx';
         }
         $writer = new Xlsx($spreadsheet);
 

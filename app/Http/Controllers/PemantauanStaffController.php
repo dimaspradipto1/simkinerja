@@ -1001,7 +1001,7 @@ class PemantauanStaffController extends Controller
             });
         }
 
-        $msg = 'Standar Jam Kerja (ABK) berhasil disimpan.';
+        $msg = 'Standar Jam Kerja berhasil disimpan.';
         if ($recalculated > 0) {
             $msg .= " {$recalculated} kegiatan integrasi ikut diperbarui durasinya.";
         }
