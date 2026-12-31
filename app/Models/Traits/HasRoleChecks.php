@@ -107,8 +107,9 @@ trait HasRoleChecks
     public function getActiveRoleLabelAttribute(): string
     {
         try {
-            if (auth()->check() && auth()->id() === $this->id && session()->filled('active_role_label')) {
-                return (string) session('active_role_label');
+            $activeLabel = session('active_role_label');
+            if (auth()->check() && auth()->id() === $this->id && is_string($activeLabel) && trim($activeLabel) !== '') {
+                return trim($activeLabel);
             }
         } catch (\Throwable $e) {
             // fallback below
