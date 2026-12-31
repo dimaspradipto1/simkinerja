@@ -2,78 +2,238 @@
 
 @section('content')
 <style>
-    .abk-card {
+    /* Architectural Executive Surface System (UIS Brand: #046B26 & #FED802) */
+    .rk-shell {
         background-color: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 12px;
         box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
-    .abk-kpi-grid {
+
+    /* Page Header */
+    .rk-title {
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: #0f172a;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+        margin: 0;
+    }
+    .rk-subtitle {
+        font-size: 0.82rem;
+        color: #64748b;
+        margin-top: 3px;
+    }
+    .rk-btn {
+        height: 36px;
+        padding: 0 14px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+        transition: all 0.15s ease;
+    }
+    .rk-btn-primary {
+        background-color: #046B26;
+        border: 1px solid #046B26;
+        color: #ffffff;
+    }
+    .rk-btn-primary:hover {
+        background-color: #03541e;
+        border-color: #03541e;
+        color: #ffffff;
+    }
+    .rk-btn-outline-uis {
+        background-color: #ffffff;
+        border: 1px solid #046B26;
+        color: #046B26;
+    }
+    .rk-btn-outline-uis:hover {
+        background-color: #E8F5EC;
+        color: #03541e;
+    }
+    .rk-btn-neutral {
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #334155;
+    }
+    .rk-btn-neutral:hover {
+        background-color: #f8fafc;
+        border-color: #94a3b8;
+        color: #0f172a;
+    }
+
+    /* Segmented Period Control */
+    .rk-segmented {
+        display: inline-flex;
+        background-color: #f1f5f9;
+        padding: 3px;
+        border-radius: 9px;
+        border: 1px solid #e2e8f0;
+        gap: 2px;
+        flex-wrap: wrap;
+    }
+    .rk-segmented button {
+        border: none;
+        background: transparent;
+        color: #475569;
+        font-size: 0.80rem;
+        font-weight: 600;
+        padding: 6px 14px;
+        border-radius: 7px;
+        transition: all 0.15s ease;
+        white-space: nowrap;
+    }
+    .rk-segmented button:hover {
+        color: #0f172a;
+    }
+    .rk-segmented button.is-active {
+        background-color: #046B26;
+        color: #ffffff;
+        box-shadow: 0 1px 2px rgba(4, 107, 38, 0.25);
+    }
+
+    /* Uniform Filter Controls */
+    .rk-filter-label {
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #475569;
+        margin-bottom: 5px;
+        display: block;
+    }
+    .rk-filter-bar .form-control,
+    .rk-filter-bar .form-select {
+        height: 38px;
+        font-size: 0.84rem;
+        border-color: #cbd5e1;
+        color: #0f172a;
+    }
+    .rk-filter-bar .input-group > .form-control,
+    .rk-filter-bar .input-group > .form-select,
+    .rk-filter-bar .input-group > .btn {
+        height: 38px;
+    }
+
+    /* Unified Architectural KPI Strip (No floating AI boxes) */
+    .rk-kpi-strip {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 14px;
-    }
-    .abk-kpi-box {
-        background: #ffffff;
+        background-color: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 14px 18px;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
-    .abk-kpi-label {
+    .rk-kpi-cell {
+        padding: 16px 20px;
+        border-right: 1px solid #e2e8f0;
+        position: relative;
+        transition: background-color 0.15s ease;
+    }
+    .rk-kpi-cell:last-child {
+        border-right: none;
+    }
+    .rk-kpi-cell:hover {
+        background-color: #fafdfb;
+    }
+    .rk-kpi-cell::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background-color: transparent;
+        transition: background-color 0.15s ease;
+    }
+    .rk-kpi-cell.accent-green::before  { background-color: #046B26; }
+    .rk-kpi-cell.accent-red::before    { background-color: #dc2626; }
+    .rk-kpi-cell.accent-gold::before   { background-color: #FED802; }
+    .rk-kpi-cell.accent-slate::before  { background-color: #94a3b8; }
+
+    .rk-kpi-title {
         font-size: 0.71rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.05em;
         color: #64748b;
-        margin-bottom: 4px;
+        margin-bottom: 6px;
     }
-    .abk-kpi-num {
-        font-size: 1.45rem;
+    .rk-kpi-value {
+        font-size: 1.5rem;
         font-weight: 700;
-        line-height: 1.2;
+        line-height: 1.15;
         font-variant-numeric: tabular-nums;
+        color: #0f172a;
     }
-    .abk-mode-pills .btn {
-        font-size: 0.81rem;
+    .rk-kpi-meta {
+        font-size: 0.74rem;
+        color: #64748b;
+        margin-top: 4px;
+    }
+
+    /* Tabs */
+    .rk-tabs {
+        border-bottom: none;
+        gap: 4px;
+    }
+    .rk-tabs .nav-link {
+        font-size: 0.85rem;
         font-weight: 600;
-        border-radius: 8px;
-        padding: 6px 14px;
+        color: #475569;
+        border: none;
+        border-bottom: 2px solid transparent;
+        padding: 12px 16px;
+        background: transparent;
+        white-space: nowrap;
     }
-    .abk-mode-pills .btn-mode-active {
-        background-color: #046B26;
-        border-color: #046B26;
-        color: #ffffff;
-    }
-    .abk-mode-pills .btn-mode-idle {
-        background-color: #ffffff;
-        border-color: #cbd5e1;
-        color: #334155;
-    }
-    .abk-mode-pills .btn-mode-idle:hover {
-        border-color: #046B26;
+    .rk-tabs .nav-link:hover {
         color: #046B26;
-        background-color: #f0fdf4;
     }
-    .abk-bar-track {
-        height: 7px;
+    .rk-tabs .nav-link.active {
+        color: #046B26;
+        border-bottom-color: #046B26;
+        background: transparent;
+    }
+
+    /* Crisp Table & Progress Bar */
+    .rk-table {
+        font-size: 0.83rem;
+        margin-bottom: 0;
+    }
+    .rk-table tbody td {
+        padding: 12px 12px;
+        border-bottom: 1px solid #eef2f6;
+        vertical-align: middle;
+    }
+    .rk-table tbody tr:hover td {
+        background-color: #f8fbf9;
+    }
+    .rk-bar-track {
+        height: 6px;
         width: 100%;
-        min-width: 105px;
+        min-width: 96px;
         background-color: #e2e8f0;
         border-radius: 99px;
         overflow: hidden;
         display: flex;
     }
-    .abk-bar-rutin { background-color: #046B26; height: 100%; }
-    .abk-bar-panitia { background-color: #FED802; height: 100%; }
-    .abk-bar-insidentil { background-color: #64748b; height: 100%; }
+    .rk-bar-rutin      { background-color: #046B26; height: 100%; }
+    .rk-bar-panitia    { background-color: #FED802; height: 100%; }
+    .rk-bar-insidentil { background-color: #64748b; height: 100%; }
 
     .abk-badge {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        padding: 4px 10px;
+        padding: 3px 9px;
         border-radius: 6px;
-        font-size: 0.74rem;
+        font-size: 0.72rem;
         font-weight: 700;
         white-space: nowrap;
     }
@@ -83,125 +243,110 @@
     .abk-badge-info    { background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
     .abk-badge-muted   { background-color: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
 
-    .abk-nav-tabs .nav-link {
-        font-size: 0.86rem;
-        font-weight: 600;
-        color: #475569;
-        border: none;
-        border-bottom: 2px solid transparent;
-        padding: 10px 18px;
-        background: transparent;
-    }
-    .abk-nav-tabs .nav-link.active {
-        color: #046B26;
-        border-bottom-color: #046B26;
-        background: transparent;
+    /* Responsive Breakpoints (Tablet, Mobile, Laptop 14"-16") */
+    @media (max-width: 1199.98px) {
+        .rk-kpi-cell { padding: 14px 16px; }
+        .rk-kpi-value { font-size: 1.35rem; }
     }
     @media (max-width: 991.98px) {
-        .abk-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .rk-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .rk-kpi-cell { border-bottom: 1px solid #e2e8f0; }
+        .rk-kpi-cell:nth-child(2n) { border-right: none; }
+        .rk-kpi-cell:nth-last-child(-n+2) { border-bottom: none; }
     }
     @media (max-width: 575.98px) {
-        .abk-kpi-grid { grid-template-columns: 1fr; }
+        .rk-title { font-size: 1.25rem; }
+        .rk-kpi-strip { grid-template-columns: 1fr; }
+        .rk-kpi-cell { border-right: none; border-bottom: 1px solid #e2e8f0; padding: 12px 16px; }
+        .rk-kpi-cell:last-child { border-bottom: none; }
+        .rk-actions-wrap { width: 100%; }
+        .rk-actions-wrap .rk-btn { flex: 1 1 auto; }
+        .rk-segmented { width: 100%; }
+        .rk-segmented button { flex: 1 1 auto; text-align: center; padding: 6px 8px; font-size: 0.76rem; }
     }
 </style>
 
-<!-- Header Halaman -->
-<div class="pagetitle d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+<!-- Header -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
     <div>
-        <h1 class="fw-bold mb-1" style="color: #046B26; font-size: 1.55rem; letter-spacing: -0.3px;">
-            <i class="bi bi-bar-chart-steps me-2" style="color: #046B26;"></i>Rekapitulasi Beban Kerja
-        </h1>
-        <nav>
-            <ol class="breadcrumb mb-0" style="font-size: 0.84rem;">
-                <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                <li class="breadcrumb-item active">Rekapitulasi Kinerja &amp; Formasi Staf</li>
-            </ol>
-        </nav>
+        <h1 class="rk-title">Rekapitulasi Kinerja</h1>
+        <div class="rk-subtitle">
+            <a href="{{ route('dashboard') }}" class="text-decoration-none text-secondary">Dashboard</a>
+            <span class="mx-1">/</span>
+            <span class="text-dark fw-medium">{{ $periodeLabel }}</span>
+        </div>
     </div>
 
-    <div class="d-flex flex-wrap align-items-center gap-2">
+    <div class="d-flex flex-wrap align-items-center gap-2 rk-actions-wrap">
         @if($isLeaderRekap ?? false)
-            <button type="button"
-                    class="btn btn-sm bg-white fw-semibold px-3 py-2 rounded-2 border d-inline-flex align-items-center gap-1.5"
-                    style="border-color: #046B26; color: #046B26; font-size: 0.83rem;"
+            <button type="button" class="rk-btn rk-btn-outline-uis"
                     data-bs-toggle="modal" data-bs-target="#modalStatusSettings"
-                    title="Ubah teks Status, Rekomendasi & batas persentase sesuai kebutuhan">
+                    title="Ubah istilah status, kalimat rekomendasi, dan batas persentase">
                 <i class="bi bi-sliders"></i>
-                <span>Atur Status &amp; Rekomendasi</span>
+                <span>Atur Status</span>
             </button>
         @endif
-        <a href="{{ route('rekapitulasi.index') }}" class="btn btn-sm btn-outline-secondary bg-white text-dark fw-semibold px-3 py-2 rounded-2 border" style="border-color: #cbd5e1; font-size: 0.83rem;">
-            <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+        <a href="{{ route('rekapitulasi.index') }}" class="rk-btn rk-btn-neutral text-decoration-none" title="Reset filter">
+            <i class="bi bi-arrow-counterclockwise"></i>
+            <span>Reset</span>
         </a>
-        <a href="{{ route('rekapitulasi.export-abk-excel', request()->all()) }}"
-           class="btn btn-sm text-white fw-semibold px-3 py-2 rounded-2 d-inline-flex align-items-center gap-1.5"
-           style="background-color: #046B26; border-color: #046B26; font-size: 0.84rem;">
+        <a href="{{ route('rekapitulasi.export-abk-excel', request()->all()) }}" class="rk-btn rk-btn-primary text-decoration-none">
             <i class="bi bi-file-earmark-excel-fill"></i>
             <span>Export Excel</span>
         </a>
     </div>
 </div>
 
-<!-- Filter & Period Control Card -->
-<div class="abk-card p-4 mb-4">
+<!-- Filter Bar -->
+<div class="rk-shell p-3 p-md-4 mb-4 rk-filter-bar">
     <form method="GET" action="{{ route('rekapitulasi.index') }}" id="formAbkFilter">
         <input type="hidden" name="periode_mode" id="inputPeriodeMode" value="{{ $periodeMode }}">
 
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-3 mb-3 border-bottom">
-            <div class="abk-mode-pills d-flex flex-wrap align-items-center gap-1.5">
-                <button type="button" class="btn {{ $periodeMode === 'bulanan' ? 'btn-mode-active' : 'btn-mode-idle' }}" data-mode="bulanan">
-                    <i class="bi bi-calendar-month me-1"></i>Bulanan
-                </button>
-                <button type="button" class="btn {{ $periodeMode === 'mingguan' ? 'btn-mode-active' : 'btn-mode-idle' }}" data-mode="mingguan">
-                    <i class="bi bi-calendar-week me-1"></i>Mingguan (30 Jam)
-                </button>
-                <button type="button" class="btn {{ $periodeMode === 'semester' ? 'btn-mode-active' : 'btn-mode-idle' }}" data-mode="semester">
-                    <i class="bi bi-mortarboard me-1"></i>Periode Akademik
-                </button>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+            <div class="rk-segmented" role="group" aria-label="Pilih Periode">
+                <button type="button" class="{{ $periodeMode === 'bulanan' ? 'is-active' : '' }}" data-mode="bulanan">Bulanan</button>
+                <button type="button" class="{{ $periodeMode === 'mingguan' ? 'is-active' : '' }}" data-mode="mingguan">Mingguan</button>
+                <button type="button" class="{{ $periodeMode === 'semester' ? 'is-active' : '' }}" data-mode="semester">Periode Akademik</button>
             </div>
 
-            <div class="d-flex align-items-center gap-2 small">
-                <span class="badge rounded-2 px-2.5 py-1.5 fw-semibold" style="background-color: #FEF9C3; color: #034418; border: 1px solid #fde047;">
-                    <i class="bi bi-clock me-1" style="color: #046B26;"></i>Target: {{ $targetJam }} jam ({{ $workingDays }} hari &times; {{ $jamPerHari }} jam)
-                </span>
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-2" style="background-color: #FEF9C3; border: 1px solid #fde047; color: #034418; font-size: 0.78rem; font-weight: 600;">
+                <i class="bi bi-clock" style="color: #046B26;"></i>
+                <span>Target: {{ $targetJam }} jam ({{ $workingDays }} hari &times; {{ $jamPerHari }} jam)</span>
             </div>
         </div>
 
         <div class="row g-3 align-items-end">
-            <!-- Pemilih Periode Dinamis -->
-            <div class="col-lg-4 col-md-6">
+            <div class="{{ ($isLeaderRekap ?? false) ? 'col-12 col-sm-6 col-lg-3' : 'col-12 col-md-5' }}">
                 @if($periodeMode === 'mingguan')
-                    <label class="form-label small fw-bold text-dark mb-1">
-                        Rentang Minggu: <span style="color: #046B26;">{{ $startDate->translatedFormat('d M Y') }} s/d {{ $endDate->translatedFormat('d M Y') }}</span>
-                    </label>
-                    <div class="input-group input-group-sm">
+                    <label class="rk-filter-label">Minggu ({{ $startDate->translatedFormat('d M') }} – {{ $endDate->translatedFormat('d M Y') }})</label>
+                    <div class="input-group">
                         <a href="{{ route('rekapitulasi.index', array_merge(request()->all(), ['periode_mode' => 'mingguan', 'week_start' => $prevWeekStart])) }}"
-                           class="btn btn-outline-secondary bg-white" title="Minggu Sebelumnya">
+                           class="btn btn-outline-secondary bg-white d-inline-flex align-items-center px-2.5" style="border-color: #cbd5e1;" title="Minggu Sebelumnya">
                             <i class="bi bi-chevron-left"></i>
                         </a>
                         <input type="date" name="week_start" class="form-control text-center fw-semibold" value="{{ $weekStart }}" onchange="this.form.submit()">
                         <a href="{{ route('rekapitulasi.index', array_merge(request()->all(), ['periode_mode' => 'mingguan', 'week_start' => $nextWeekStart])) }}"
-                           class="btn btn-outline-secondary bg-white" title="Minggu Berikutnya">
+                           class="btn btn-outline-secondary bg-white d-inline-flex align-items-center px-2.5" style="border-color: #cbd5e1;" title="Minggu Berikutnya">
                             <i class="bi bi-chevron-right"></i>
                         </a>
                     </div>
                 @elseif($periodeMode === 'bulanan')
-                    <label class="form-label small fw-bold text-dark mb-1">Bulan &amp; Tahun</label>
-                    <div class="input-group input-group-sm">
+                    <label class="rk-filter-label">Bulan &amp; Tahun</label>
+                    <div class="input-group">
                         <select name="bulan" class="form-select fw-semibold" onchange="this.form.submit()">
                             @foreach($daftarBulan as $num => $nama)
                                 <option value="{{ $num }}" {{ (int)$bulan === $num ? 'selected' : '' }}>{{ $nama }}</option>
                             @endforeach
                         </select>
-                        <select name="tahun" class="form-select fw-semibold" style="max-width: 95px;" onchange="this.form.submit()">
+                        <select name="tahun" class="form-select fw-semibold" style="max-width: 96px;" onchange="this.form.submit()">
                             @for($y = now()->year - 2; $y <= now()->year + 2; $y++)
                                 <option value="{{ $y }}" {{ (int)$tahun === $y ? 'selected' : '' }}>{{ $y }}</option>
                             @endfor
                         </select>
                     </div>
                 @else
-                    <label class="form-label small fw-bold text-dark mb-1">Periode Akademik</label>
-                    <select name="periode_akademik_id" class="form-select form-select-sm fw-semibold" onchange="this.form.submit()">
+                    <label class="rk-filter-label">Periode Akademik</label>
+                    <select name="periode_akademik_id" class="form-select fw-semibold" onchange="this.form.submit()">
                         @foreach($periodeAkademiks as $pa)
                             <option value="{{ $pa->id }}" {{ (int)$selectedPeriodeId === (int)$pa->id ? 'selected' : '' }}>
                                 {{ $pa->nama_periode }} {{ $pa->is_active ? '(Aktif)' : '' }}
@@ -211,11 +356,10 @@
                 @endif
             </div>
 
-            <!-- Filter Unit OTK, Status Beban & Cari Staff (Khusus Pimpinan / Admin) -->
             @if($isLeaderRekap ?? false)
-                <div class="col-lg-3 col-md-6">
-                    <label class="form-label small fw-bold text-dark mb-1">Unit OTK</label>
-                    <select name="unit" class="form-select form-select-sm" onchange="this.form.submit()">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label class="rk-filter-label">Unit OTK</label>
+                    <select name="unit" class="form-select" onchange="this.form.submit()">
                         <option value="">Semua Unit ({{ $availableUnits->count() }})</option>
                         @foreach($availableUnits as $uName)
                             <option value="{{ $uName }}" {{ $selectedUnit === $uName ? 'selected' : '' }}>{{ $uName }}</option>
@@ -223,9 +367,9 @@
                     </select>
                 </div>
 
-                <div class="col-lg-2 col-md-6">
-                    <label class="form-label small fw-bold text-dark mb-1">Status Beban</label>
-                    <select name="status_beban" class="form-select form-select-sm" onchange="this.form.submit()">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label class="rk-filter-label">Status Beban</label>
+                    <select name="status_beban" class="form-select" onchange="this.form.submit()">
                         <option value="all" {{ $selectedStatusBeban === 'all' ? 'selected' : '' }}>Semua Status</option>
                         @foreach(($statusSettings ?? collect()) as $sCode => $sObj)
                             <option value="{{ $sCode }}" {{ $selectedStatusBeban === $sCode ? 'selected' : '' }}>{{ $sObj->label }}</option>
@@ -233,11 +377,11 @@
                     </select>
                 </div>
 
-                <div class="col-lg-3 col-md-6">
-                    <label class="form-label small fw-bold text-dark mb-1">Cari Staff</label>
-                    <div class="input-group input-group-sm">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label class="rk-filter-label">Cari Staff</label>
+                    <div class="input-group">
                         <input type="search" name="search" class="form-control" value="{{ $searchKeyword }}" placeholder="Nama, jabatan, NUP...">
-                        <button type="submit" class="btn text-white" style="background-color: #046B26; border-color: #046B26;">
+                        <button type="submit" class="btn text-white px-3" style="background-color: #046B26; border-color: #046B26;">
                             <i class="bi bi-search"></i>
                         </button>
                     </div>
@@ -250,99 +394,101 @@
 @if($isLeaderRekap ?? false)
 @php
     $stIdeal = ($statusSettings ?? collect())->get('ideal');
-    $stKritis = ($statusSettings ?? collect())->get('overload_kritis');
     $stTemp = ($statusSettings ?? collect())->get('overload_temporer');
     $stUnder = ($statusSettings ?? collect())->get('underload');
-    $minIdealPct = (float) ($stIdeal->min_rasio_total ?? 70);
-    $maxIdealPct = (float) ($stTemp->min_rasio_total ?? 100);
+    $minIdealPct = rtrim(rtrim(number_format((float) ($stIdeal->min_rasio_total ?? 70), 1, ',', '.'), '0'), ',');
+    $maxIdealPct = rtrim(rtrim(number_format((float) ($stTemp->min_rasio_total ?? 100), 1, ',', '.'), '0'), ',');
 @endphp
-<!-- Executive KPI Strip (Khusus Pimpinan / Admin) -->
-<div class="abk-kpi-grid mb-4">
-    <div class="abk-kpi-box">
-        <div class="abk-kpi-label">{{ $stIdeal->label ?? 'Sesuai Target' }} ({{ $minIdealPct }}–{{ $maxIdealPct }}%)</div>
-        <div class="abk-kpi-num" style="color: #046B26;">{{ $summary['ideal_count'] }} <span class="fs-6 fw-normal text-muted">/ {{ $summary['total_staff'] }} staf</span></div>
-        <div class="small text-muted mt-1" style="font-size: 0.74rem;">{{ $stIdeal->rekomendasi ?? 'Beban kerja sehat & proporsional' }}</div>
+<!-- Unified Executive KPI Strip -->
+<div class="rk-kpi-strip mb-4">
+    <div class="rk-kpi-cell accent-green">
+        <div class="rk-kpi-title">{{ $stIdeal->label ?? 'Sesuai Target' }} ({{ $minIdealPct }}–{{ $maxIdealPct }}%)</div>
+        <div class="rk-kpi-value" style="color: #046B26;">{{ $summary['ideal_count'] }} <span class="fs-6 fw-normal text-muted">/ {{ $summary['total_staff'] }}</span></div>
+        <div class="rk-kpi-meta">Beban kerja proporsional</div>
     </div>
-    <div class="abk-kpi-box">
-        <div class="abk-kpi-label">Overload Struktural (&gt; {{ $maxIdealPct }}%)</div>
-        <div class="abk-kpi-num text-danger">{{ $summary['overload_struktural_count'] }} <span class="fs-6 fw-normal text-muted">staf</span></div>
-        <div class="small text-muted mt-1" style="font-size: 0.74rem;">Dasar redistribusi atau tambahan staf</div>
+    <div class="rk-kpi-cell accent-red">
+        <div class="rk-kpi-title">Overload Struktural (&gt; {{ $maxIdealPct }}%)</div>
+        <div class="rk-kpi-value text-danger">{{ $summary['overload_struktural_count'] }} <span class="fs-6 fw-normal text-muted">staf</span></div>
+        <div class="rk-kpi-meta">Evaluasi redistribusi atau formasi</div>
     </div>
-    <div class="abk-kpi-box">
-        <div class="abk-kpi-label">{{ $stTemp->label ?? 'Overload Temporer' }}</div>
-        <div class="abk-kpi-num" style="color: #b45309;">{{ $summary['overload_temporer_count'] }} <span class="fs-6 fw-normal text-muted">staf</span></div>
-        <div class="small text-muted mt-1" style="font-size: 0.74rem;">{{ $stTemp->rekomendasi ?? 'Lonjakan musiman SK, belum perlu rekrut tetap' }}</div>
+    <div class="rk-kpi-cell accent-gold">
+        <div class="rk-kpi-title">{{ $stTemp->label ?? 'Overload Temporer' }}</div>
+        <div class="rk-kpi-value" style="color: #b45309;">{{ $summary['overload_temporer_count'] }} <span class="fs-6 fw-normal text-muted">staf</span></div>
+        <div class="rk-kpi-meta">Lonjakan kepanitiaan atau insidentil</div>
     </div>
-    <div class="abk-kpi-box">
-        <div class="abk-kpi-label">{{ $stUnder->label ?? 'Underload' }} (&lt; {{ $minIdealPct }}%)</div>
-        <div class="abk-kpi-num text-secondary">{{ $summary['underload_count'] }} <span class="fs-6 fw-normal text-muted">staf</span></div>
-        <div class="small text-muted mt-1" style="font-size: 0.74rem;">{{ $stUnder->rekomendasi ?? 'Siap menerima limpahan tugas unit' }}</div>
+    <div class="rk-kpi-cell accent-slate">
+        <div class="rk-kpi-title">{{ $stUnder->label ?? 'Underload' }} (&lt; {{ $minIdealPct }}%)</div>
+        <div class="rk-kpi-value text-secondary">{{ $summary['underload_count'] }} <span class="fs-6 fw-normal text-muted">staf</span></div>
+        <div class="rk-kpi-meta">Kapasitas kerja masih longgar</div>
     </div>
 </div>
 @endif
 
-<!-- Main Card with 2 Tabs -->
-<div class="abk-card overflow-hidden mb-4">
-    <div class="px-4 pt-2 border-bottom bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
-        <ul class="nav abk-nav-tabs" role="tablist">
+<!-- Main Table Shell -->
+<div class="rk-shell overflow-hidden mb-4">
+    <div class="px-3 px-md-4 border-bottom bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <ul class="nav rk-tabs" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabStaffAbk" type="button" role="tab">
-                    <i class="bi bi-people-fill me-1.5"></i>{{ ($isLeaderRekap ?? false) ? 'Rekapitulasi per Staff (' . $staffRows->count() . ')' : 'Rekapitulasi Capaian Saya' }}
+                    {{ ($isLeaderRekap ?? false) ? 'Per Staff (' . $staffRows->count() . ')' : 'Capaian Saya' }}
                 </button>
             </li>
             @if($isLeaderRekap ?? false)
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabUnitFormasi" type="button" role="tab">
-                        <i class="bi bi-building-check me-1.5"></i>Analisis Formasi Unit ({{ $unitAnalysis->count() }})
+                        Formasi Unit ({{ $unitAnalysis->count() }})
                     </button>
                 </li>
             @endif
         </ul>
 
-        <div class="d-flex flex-wrap align-items-center gap-3 pb-2 pb-md-0" style="font-size: 0.74rem; color: #475569;">
-            <span class="d-inline-flex align-items-center gap-1"><span class="rounded-1 d-inline-block" style="width: 10px; height: 10px; background: #046B26;"></span>Rutinitas: <strong>{{ $summary['total_rutinitas_label'] }}</strong></span>
-            <span class="d-inline-flex align-items-center gap-1"><span class="rounded-1 d-inline-block" style="width: 10px; height: 10px; background: #FED802; border: 1px solid #d4b200;"></span>Kepanitiaan: <strong>{{ $summary['total_kepanitiaan_label'] }}</strong></span>
-            <span class="d-inline-flex align-items-center gap-1"><span class="rounded-1 d-inline-block" style="width: 10px; height: 10px; background: #64748b;"></span>Insidentil: <strong>{{ $summary['total_insidentil_label'] }}</strong></span>
+        <div class="d-flex flex-wrap align-items-center gap-3 py-2" style="font-size: 0.75rem; color: #475569;">
+            <span class="d-inline-flex align-items-center gap-1.5"><span class="rounded-1 d-inline-block" style="width: 9px; height: 9px; background: #046B26;"></span>Rutinitas: <strong class="text-dark">{{ $summary['total_rutinitas_label'] }}</strong></span>
+            <span class="d-inline-flex align-items-center gap-1.5"><span class="rounded-1 d-inline-block" style="width: 9px; height: 9px; background: #FED802; border: 1px solid #d4b200;"></span>Kepanitiaan: <strong class="text-dark">{{ $summary['total_kepanitiaan_label'] }}</strong></span>
+            <span class="d-inline-flex align-items-center gap-1.5"><span class="rounded-1 d-inline-block" style="width: 9px; height: 9px; background: #64748b;"></span>Insidentil: <strong class="text-dark">{{ $summary['total_insidentil_label'] }}</strong></span>
         </div>
     </div>
 
     <div class="tab-content">
-        <!-- TAB 1: REKAPITULASI BEBAN KERJA PER STAFF -->
+        <!-- TAB 1: PER STAFF -->
         <div class="tab-pane fade show active" id="tabStaffAbk" role="tabpanel">
-            <div class="px-4 py-2.5 bg-white border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2" style="font-size: 0.82rem;">
-                <div class="d-flex align-items-center gap-2 text-secondary">
-                    <span>Tampilkan</span>
-                    <select id="abkPageLength" class="form-select form-select-sm fw-semibold" style="width: auto; min-width: 70px;">
-                        <option value="10" selected>10</option>
-                        <option value="25">25</option>
-                        <option value="50">50</option>
-                        <option value="-1">Semua</option>
-                    </select>
-                    <span>staf &middot; Periode: <strong class="text-dark">{{ $periodeLabel }}</strong></span>
-                </div>
-                <div class="text-muted small">
+            <div class="px-3 px-md-4 py-2.5 bg-white border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2" style="font-size: 0.81rem;">
+                @if($isLeaderRekap ?? false)
+                    <div class="d-flex align-items-center gap-2 text-secondary">
+                        <span>Tampilkan</span>
+                        <select id="abkPageLength" class="form-select form-select-sm fw-semibold" style="width: auto; min-width: 68px; border-color: #cbd5e1;">
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="-1">Semua</option>
+                        </select>
+                        <span>baris</span>
+                    </div>
+                @else
+                    <div class="text-secondary fw-medium">Ringkasan jam kerja tersertifikasi</div>
+                @endif
+                <div class="text-muted" style="font-size: 0.77rem;">
                     <i class="bi bi-check-circle-fill me-1" style="color: #046B26;"></i>Hanya menghitung kegiatan berstatus <strong>Disetujui / Selesai</strong>
                 </div>
             </div>
 
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0" style="font-size: 0.83rem;" id="tableAbkStaff">
+                <table class="table rk-table align-middle" id="tableAbkStaff">
                     <thead>
                         <tr class="text-center align-middle">
-                            <th rowspan="2" class="py-2.5" style="width: 48px; background-color: #046B26 !important; color: #fff !important; border: 1px solid #03541e;">No</th>
-                            <th rowspan="2" class="text-start py-2.5 px-3" style="min-width: 240px; background-color: #046B26 !important; color: #fff !important; border: 1px solid #03541e;">Nama Staff &amp; Unit OTK</th>
-                            <th colspan="3" class="py-2 fw-bold" style="background-color: #FED802 !important; color: #034418 !important; border: 1px solid #e5c100;">Rincian Jam Kerja Aktual</th>
-                            <th colspan="3" class="py-2 fw-bold" style="background-color: #024B1A !important; color: #fff !important; border: 1px solid #023b15;">Capaian vs Target ({{ $targetJam }} Jam)</th>
-                            <th rowspan="2" class="py-2.5 px-3" style="min-width: 225px; background-color: #046B26 !important; color: #fff !important; border: 1px solid #03541e;">Status &amp; Rekomendasi</th>
-                            <th rowspan="2" class="py-2.5" style="width: 92px; background-color: #046B26 !important; color: #fff !important; border: 1px solid #03541e;">Rincian</th>
+                            <th rowspan="2" class="py-2.5" style="width: 46px; background-color: #046B26 !important; color: #fff !important; border: 1px solid #03541e;">No</th>
+                            <th rowspan="2" class="text-start py-2.5 px-3" style="min-width: 230px; background-color: #046B26 !important; color: #fff !important; border: 1px solid #03541e;">Staff &amp; Unit</th>
+                            <th colspan="3" class="py-2 fw-bold" style="background-color: #FED802 !important; color: #034418 !important; border: 1px solid #e5c100;">Rincian Jam Kerja</th>
+                            <th colspan="2" class="py-2 fw-bold" style="background-color: #024B1A !important; color: #fff !important; border: 1px solid #023b15;">Capaian (Target {{ $targetJam }} Jam)</th>
+                            <th rowspan="2" class="text-start py-2.5 px-3" style="min-width: 230px; background-color: #046B26 !important; color: #fff !important; border: 1px solid #03541e;">Status &amp; Rekomendasi</th>
+                            <th rowspan="2" class="py-2.5" style="width: 84px; background-color: #046B26 !important; color: #fff !important; border: 1px solid #03541e;">Detail</th>
                         </tr>
-                        <tr class="text-center align-middle" style="font-size: 0.74rem;">
-                            <th class="py-2 fw-semibold" style="min-width: 95px; background-color: #FEF9C3 !important; color: #034418 !important; border: 1px solid #fde047;">Rutinitas</th>
-                            <th class="py-2 fw-semibold" style="min-width: 95px; background-color: #FEF9C3 !important; color: #034418 !important; border: 1px solid #fde047;">Kepanitiaan</th>
-                            <th class="py-2 fw-semibold" style="min-width: 90px; background-color: #FEF9C3 !important; color: #034418 !important; border: 1px solid #fde047;">Insidentil</th>
-                            <th class="py-2 fw-semibold" style="min-width: 100px; background-color: #E8F5EC !important; color: #046B26 !important; border: 1px solid #c6e6d0;">Total Jam</th>
-                            <th class="py-2 fw-semibold" style="min-width: 72px; background-color: #E8F5EC !important; color: #046B26 !important; border: 1px solid #c6e6d0;">Target</th>
-                            <th class="py-2 fw-semibold" style="min-width: 130px; background-color: #E8F5EC !important; color: #046B26 !important; border: 1px solid #c6e6d0;">Rasio &amp; Proporsi</th>
+                        <tr class="text-center align-middle" style="font-size: 0.73rem;">
+                            <th class="py-2 fw-semibold" style="min-width: 88px; background-color: #FEF9C3 !important; color: #034418 !important; border: 1px solid #fde047;">Rutinitas</th>
+                            <th class="py-2 fw-semibold" style="min-width: 88px; background-color: #FEF9C3 !important; color: #034418 !important; border: 1px solid #fde047;">Kepanitiaan</th>
+                            <th class="py-2 fw-semibold" style="min-width: 84px; background-color: #FEF9C3 !important; color: #034418 !important; border: 1px solid #fde047;">Insidentil</th>
+                            <th class="py-2 fw-semibold" style="min-width: 96px; background-color: #E8F5EC !important; color: #046B26 !important; border: 1px solid #c6e6d0;">Total Jam</th>
+                            <th class="py-2 fw-semibold" style="min-width: 130px; background-color: #E8F5EC !important; color: #046B26 !important; border: 1px solid #c6e6d0;">Rasio</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -356,54 +502,74 @@
                             <tr class="abk-staff-row">
                                 <td class="text-center text-muted fw-semibold">{{ $idx + 1 }}</td>
                                 <td class="px-3">
-                                    <div class="fw-bold text-dark">{{ $u->name }}</div>
-                                    <div class="small" style="color: #046B26; font-weight: 600; font-size: 0.76rem;">{{ $u->jabatan ?: 'Staf' }}</div>
+                                    <div class="fw-bold text-dark lh-sm">{{ $u->name }}</div>
+                                    <div class="mt-0.5" style="color: #046B26; font-weight: 600; font-size: 0.75rem;">{{ $u->jabatan ?: 'Staf' }}</div>
                                     <div class="text-muted" style="font-size: 0.71rem;">
                                         {{ $row['unit_label'] }}
                                         @if($row['pending_count'] > 0)
-                                            &bull; <span style="color: #b45309; font-weight: 600;">{{ $row['pending_count'] }} menunggu validasi</span>
+                                            &middot; <span style="color: #b45309; font-weight: 600;">{{ $row['pending_count'] }} menunggu validasi</span>
                                         @endif
                                     </div>
                                 </td>
-                                <td class="text-center fw-semibold text-nowrap" style="color: #046B26;">{{ $row['rutinitas_label'] }}</td>
-                                <td class="text-center text-nowrap" style="color: #854d0e;">{{ $row['kepanitiaan_label'] }}</td>
-                                <td class="text-center text-nowrap text-secondary">{{ $row['insidentil_label'] }}</td>
-                                <td class="text-center fw-bold text-dark text-nowrap">{{ $row['total_label'] }}</td>
-                                <td class="text-center text-muted text-nowrap">{{ $row['target_label'] }}</td>
+                                <td class="text-center text-nowrap">
+                                    @if($row['rutinitas_detik'] > 0)
+                                        <span class="fw-semibold" style="color: #046B26;">{{ $row['rutinitas_label'] }}</span>
+                                    @else
+                                        <span class="text-muted opacity-50">-</span>
+                                    @endif
+                                </td>
+                                <td class="text-center text-nowrap">
+                                    @if($row['kepanitiaan_detik'] > 0)
+                                        <span class="fw-semibold" style="color: #854d0e;">{{ $row['kepanitiaan_label'] }}</span>
+                                    @else
+                                        <span class="text-muted opacity-50">-</span>
+                                    @endif
+                                </td>
+                                <td class="text-center text-nowrap">
+                                    @if($row['insidentil_detik'] > 0)
+                                        <span class="fw-medium text-secondary">{{ $row['insidentil_label'] }}</span>
+                                    @else
+                                        <span class="text-muted opacity-50">-</span>
+                                    @endif
+                                </td>
+                                <td class="text-center fw-bold text-nowrap {{ $row['total_detik'] > 0 ? 'text-dark' : 'text-muted' }}">
+                                    {{ $row['total_label'] }}
+                                </td>
                                 <td class="px-2">
-                                    <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.74rem;">
+                                    <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.74rem; font-variant-numeric: tabular-nums;">
                                         <span class="fw-bold {{ $row['rasio_total'] > 100 ? 'text-danger' : ($row['rasio_total'] >= 70 ? 'text-success' : 'text-secondary') }}">
                                             {{ number_format($row['rasio_total'], 1, ',', '.') }}%
                                         </span>
-                                        <span class="text-muted" style="font-size: 0.69rem;">Rutin {{ number_format($row['rasio_rutinitas'], 0) }}%</span>
+                                        <span class="text-muted" style="font-size: 0.68rem;">Rutin {{ number_format($row['rasio_rutinitas'], 0) }}%</span>
                                     </div>
-                                    <div class="abk-bar-track" title="Rutinitas {{ $row['rasio_rutinitas'] }}% · Kepanitiaan {{ $row['rasio_kepanitiaan'] }}% · Insidentil {{ $row['rasio_insidentil'] }}%">
-                                        <div class="abk-bar-rutin" style="width: {{ $wRutin }}%;"></div>
-                                        <div class="abk-bar-panitia" style="width: {{ $wPanitia }}%;"></div>
-                                        <div class="abk-bar-insidentil" style="width: {{ $wInsid }}%;"></div>
+                                    <div class="rk-bar-track" title="Rutinitas {{ $row['rasio_rutinitas'] }}%, Kepanitiaan {{ $row['rasio_kepanitiaan'] }}%, Insidentil {{ $row['rasio_insidentil'] }}%">
+                                        <div class="rk-bar-rutin" style="width: {{ $wRutin }}%;"></div>
+                                        <div class="rk-bar-panitia" style="width: {{ $wPanitia }}%;"></div>
+                                        <div class="rk-bar-insidentil" style="width: {{ $wInsid }}%;"></div>
                                     </div>
                                 </td>
                                 <td class="px-3">
-                                    <span class="abk-badge {{ $row['badge_class'] }} mb-1">{{ $row['status_label'] }}</span>
-                                    <div class="text-muted" style="font-size: 0.73rem; line-height: 1.35;">{{ $row['rekomendasi'] }}</div>
+                                    <span class="abk-badge {{ $row['badge_class'] }}">{{ $row['status_label'] }}</span>
+                                    <div class="text-muted mt-1" style="font-size: 0.73rem; line-height: 1.35;">{{ $row['rekomendasi'] }}</div>
                                 </td>
                                 <td class="text-center">
                                     <button type="button"
-                                            class="btn btn-sm btn-outline-success bg-white px-2.5 py-1 rounded-2 fw-semibold btn-abk-detail text-nowrap"
-                                            style="border-color: #046B26; color: #046B26; font-size: 0.75rem;"
+                                            class="btn btn-sm bg-white px-2.5 py-1 rounded-2 fw-semibold btn-abk-detail text-nowrap"
+                                            style="border: 1px solid {{ $row['approved_count'] > 0 ? '#046B26' : '#cbd5e1' }}; color: {{ $row['approved_count'] > 0 ? '#046B26' : '#64748b' }}; font-size: 0.75rem;"
                                             data-name="{{ $u->name }}"
                                             data-jabatan="{{ $u->jabatan ?: 'Staf' }}"
                                             data-unit="{{ $row['unit_label'] }}"
                                             data-total="{{ $row['total_label'] }}"
                                             data-target="{{ $row['target_label'] }}"
-                                            data-tasks='@json($row["detail_tasks"])'>
+                                            data-tasks='@json($row["detail_tasks"])'
+                                            title="Lihat daftar kegiatan {{ $u->name }}">
                                         <i class="bi bi-list-ul me-1"></i>{{ $row['approved_count'] }}
                                     </button>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="10" class="text-center py-5 text-muted">
+                                <td colspan="9" class="text-center py-5 text-muted">
                                     <i class="bi bi-people fs-2 d-block mb-2 opacity-50"></i>
                                     <div class="fw-semibold">Tidak ada data staf untuk filter ini</div>
                                 </td>
@@ -413,36 +579,37 @@
                 </table>
             </div>
 
-            <div class="px-4 py-3 bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2" id="abkPaginationFooter">
+            <div class="px-3 px-md-4 py-3 bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2" id="abkPaginationFooter">
                 <div class="small text-muted" id="abkPaginationInfo">Menampilkan 0 staf</div>
-                <nav aria-label="Navigasi halaman rekapitulasi">
+                <nav aria-label="Navigasi halaman">
                     <ul class="pagination pagination-sm mb-0" id="abkPaginationControls"></ul>
                 </nav>
             </div>
         </div>
 
-        <!-- TAB 2: ANALISIS FORMASI KEBUTUHAN STAF PER UNIT -->
+        <!-- TAB 2: FORMASI UNIT -->
+        @if($isLeaderRekap ?? false)
         <div class="tab-pane fade" id="tabUnitFormasi" role="tabpanel">
-            <div class="p-4">
-                <div class="p-3 rounded-2 mb-3 d-flex align-items-start gap-2.5" style="background-color: #E8F5EC; border: 1px solid #bbf7d0; color: #034418; font-size: 0.82rem;">
+            <div class="p-3 p-md-4">
+                <div class="p-3 rounded-2 mb-3 d-flex align-items-start gap-2.5" style="background-color: #E8F5EC; border: 1px solid #bbf7d0; color: #034418; font-size: 0.81rem;">
                     <i class="bi bi-info-circle-fill mt-0.5 flex-shrink-0" style="color: #046B26;"></i>
                     <div>
-                        <strong>Metodologi Keputusan Formasi SDM (Anti Salah Rekrutmen):</strong>
-                        Kebutuhan Staf Ideal dihitung dari <code>Total Jam Rutinitas Unit &divide; Target Jam ({{ $targetJam }} jam)</code>. Beban <strong>Kepanitiaan</strong> (termasuk SK jangka panjang 3–5 bulan seperti KRS) hanya dihitung pada sesi aktivitas aktual periode berjalan dan tidak dijadikan dasar penambahan pegawai tetap.
+                        <strong>Dasar Perhitungan Formasi:</strong>
+                        Kebutuhan staf ideal dihitung dari <code>Total Jam Rutinitas Unit &divide; Target ({{ $targetJam }} jam)</code>. Kegiatan kepanitiaan jangka panjang (3–5 bulan) dihitung berdasarkan sesi aktual periode berjalan agar keputusan formasi tetap akurat.
                     </div>
                 </div>
 
                 <div class="table-responsive border rounded-2">
-                    <table class="table table-hover align-middle mb-0" style="font-size: 0.84rem;">
+                    <table class="table rk-table align-middle">
                         <thead>
-                            <tr class="text-center" style="background-color: #046B26; color: #ffffff;">
-                                <th class="py-2.5 px-3 text-start" style="background-color: #046B26 !important; color: #fff !important;">Unit Kerja OTK</th>
-                                <th class="py-2.5" style="background-color: #046B26 !important; color: #fff !important;">Jumlah Staf</th>
-                                <th class="py-2.5" style="background-color: #046B26 !important; color: #fff !important;">Kapasitas Unit</th>
-                                <th class="py-2.5" style="background-color: #046B26 !important; color: #fff !important;">Realisasi Rutinitas</th>
-                                <th class="py-2.5" style="background-color: #046B26 !important; color: #fff !important;">Realisasi Total</th>
-                                <th class="py-2.5" style="background-color: #046B26 !important; color: #fff !important;">Kebutuhan Ideal</th>
-                                <th class="py-2.5 px-3 text-start" style="min-width: 260px; background-color: #046B26 !important; color: #fff !important;">Kesimpulan &amp; Rekomendasi</th>
+                            <tr class="text-center">
+                                <th class="py-2.5 px-3 text-start" style="min-width: 170px; background-color: #046B26 !important; color: #fff !important;">Unit OTK</th>
+                                <th class="py-2.5" style="width: 90px; background-color: #046B26 !important; color: #fff !important;">Staf</th>
+                                <th class="py-2.5" style="width: 110px; background-color: #046B26 !important; color: #fff !important;">Kapasitas</th>
+                                <th class="py-2.5" style="width: 130px; background-color: #046B26 !important; color: #fff !important;">Rutinitas</th>
+                                <th class="py-2.5" style="width: 130px; background-color: #046B26 !important; color: #fff !important;">Total</th>
+                                <th class="py-2.5" style="width: 115px; background-color: #046B26 !important; color: #fff !important;">Ideal</th>
+                                <th class="py-2.5 px-3 text-start" style="min-width: 250px; background-color: #046B26 !important; color: #fff !important;">Kesimpulan Formasi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -458,7 +625,7 @@
                                 @endphp
                                 <tr>
                                     <td class="px-3 fw-bold text-dark">{{ $uRow['unit'] }}</td>
-                                    <td class="text-center fw-bold">{{ $uRow['jumlah_staf'] }} org</td>
+                                    <td class="text-center fw-bold text-nowrap">{{ $uRow['jumlah_staf'] }} org</td>
                                     <td class="text-center text-muted text-nowrap">{{ $uRow['kapasitas_label'] }}</td>
                                     <td class="text-center text-nowrap">
                                         <span class="fw-semibold" style="color: #046B26;">{{ $uRow['rutinitas_label'] }}</span>
@@ -468,10 +635,10 @@
                                         <span class="fw-bold text-dark">{{ $uRow['total_label'] }}</span>
                                         <div class="text-muted" style="font-size: 0.71rem;">{{ number_format($uRow['rasio_total'], 1, ',', '.') }}%</div>
                                     </td>
-                                    <td class="text-center fw-bold">{{ number_format($uRow['kebutuhan_ideal'], 1, ',', '.') }} org</td>
+                                    <td class="text-center fw-bold text-nowrap">{{ number_format($uRow['kebutuhan_ideal'], 1, ',', '.') }} org</td>
                                     <td class="px-3">
-                                        <span class="abk-badge {{ $uBadgeClass }} mb-1">{{ $uRow['kesimpulan'] }}</span>
-                                        <div class="text-muted" style="font-size: 0.74rem;">{{ $uRow['catatan'] }}</div>
+                                        <span class="abk-badge {{ $uBadgeClass }}">{{ $uRow['kesimpulan'] }}</span>
+                                        <div class="text-muted mt-1" style="font-size: 0.73rem;">{{ $uRow['catatan'] }}</div>
                                     </td>
                                 </tr>
                             @endforeach
@@ -480,16 +647,17 @@
                 </div>
             </div>
         </div>
+        @endif
     </div>
 </div>
 
-<!-- Modal Drill-Down Rincian Kegiatan Staff -->
+<!-- Modal Rincian Kegiatan Staff -->
 <div class="modal fade" id="modalAbkStaffDetail" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
             <div class="modal-header py-3 px-4" style="background-color: #046B26; color: #ffffff;">
                 <div>
-                    <h5 class="modal-title fw-bold mb-0" id="abkDetailName" style="font-size: 1rem;">Rincian Kegiatan Staff</h5>
+                    <h5 class="modal-title fw-bold mb-0" id="abkDetailName" style="font-size: 1rem;">Rincian Kegiatan</h5>
                     <div id="abkDetailMeta" style="font-size: 0.76rem; color: #dcfce7;"></div>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -510,10 +678,10 @@
             <div class="modal-header py-3 px-4" style="background-color: #046B26; color: #ffffff;">
                 <div>
                     <h5 class="modal-title fw-bold mb-0" style="font-size: 1rem;">
-                        <i class="bi bi-sliders me-2"></i>Pengaturan Custom Status &amp; Rekomendasi
+                        <i class="bi bi-sliders me-2"></i>Pengaturan Status &amp; Rekomendasi
                     </h5>
                     <div style="font-size: 0.76rem; color: #dcfce7;">
-                        Sesuaikan istilah label status, kalimat rekomendasi, dan batas persentase beban kerja
+                        Sesuaikan label status, kalimat rekomendasi, dan batas persentase beban kerja
                     </div>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -523,10 +691,10 @@
                     <table class="table table-sm align-middle mb-0" style="font-size: 0.82rem;">
                         <thead>
                             <tr style="background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
-                                <th class="py-2.5 px-3 fw-bold text-dark" style="width: 230px;">Label Status</th>
-                                <th class="py-2.5 px-2 fw-bold text-dark">Kalimat Rekomendasi</th>
-                                <th class="py-2.5 px-2 text-center fw-bold text-dark" style="width: 125px;">Min. Total (%)</th>
-                                <th class="py-2.5 px-2 text-center fw-bold text-dark" style="width: 135px;">Min. Rutinitas (%)</th>
+                                <th class="py-2.5 px-3 fw-bold text-dark" style="min-width: 210px;">Label Status</th>
+                                <th class="py-2.5 px-2 fw-bold text-dark" style="min-width: 280px;">Kalimat Rekomendasi</th>
+                                <th class="py-2.5 px-2 text-center fw-bold text-dark" style="width: 120px;">Min. Total (%)</th>
+                                <th class="py-2.5 px-2 text-center fw-bold text-dark" style="width: 130px;">Min. Rutinitas (%)</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -562,10 +730,10 @@
                     </table>
                 </div>
                 <div class="small text-muted mt-2">
-                    <i class="bi bi-info-circle me-1"></i>Urutan evaluasi: <strong>Overload Kritis</strong> &rarr; <strong>Overload Ringan</strong> &rarr; <strong>Overload Temporer</strong> &rarr; <strong>Sesuai Target</strong> &rarr; sisanya masuk kategori terakhir (<strong>Underload</strong>).
+                    <i class="bi bi-info-circle me-1"></i>Urutan evaluasi: <strong>Overload Kritis</strong> &rarr; <strong>Overload Ringan</strong> &rarr; <strong>Overload Temporer</strong> &rarr; <strong>Sesuai Target</strong> &rarr; sisanya masuk kategori terakhir.
                 </div>
             </div>
-            <div class="modal-footer py-2.5 px-4 bg-light border-top d-flex justify-content-between">
+            <div class="modal-footer py-2.5 px-4 bg-light border-top d-flex flex-wrap justify-content-between gap-2">
                 <button type="button" id="btnResetStatusSettings" class="btn btn-sm btn-outline-secondary">
                     <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Bawaan
                 </button>
@@ -585,17 +753,17 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // 1. Switcher Periode Mode (Mingguan / Bulanan / Semester)
+    // 1. Switcher Periode Mode
     const formFilter = document.getElementById('formAbkFilter');
     const modeInput = document.getElementById('inputPeriodeMode');
-    document.querySelectorAll('.abk-mode-pills button[data-mode]').forEach(function (btn) {
+    document.querySelectorAll('.rk-segmented button[data-mode]').forEach(function (btn) {
         btn.addEventListener('click', function () {
             if (modeInput) modeInput.value = this.getAttribute('data-mode');
             if (formFilter) formFilter.submit();
         });
     });
 
-    // 2. Client-side Pagination untuk Tabel Staff (Default 10)
+    // 2. Client-side Pagination (Default 10)
     const pageLenEl = document.getElementById('abkPageLength');
     const infoEl = document.getElementById('abkPaginationInfo');
     const controlsEl = document.getElementById('abkPaginationControls');
@@ -670,7 +838,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     renderAbkPage();
 
-    // 3. Modal Drill-Down Rincian Kegiatan Staff
+    // 3. Modal Rincian Kegiatan Staff
     const detailModalEl = document.getElementById('modalAbkStaffDetail');
     const detailNameEl = document.getElementById('abkDetailName');
     const detailMetaEl = document.getElementById('abkDetailMeta');
@@ -695,7 +863,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (detailBodyEl) {
                 if (tasks.length === 0) {
-                    detailBodyEl.innerHTML = '<div class="text-center py-4 text-muted"><i class="bi bi-inbox fs-3 d-block mb-2 opacity-50"></i>Belum ada kegiatan berstatus Disetujui / Selesai pada periode ini.</div>';
+                    detailBodyEl.innerHTML = '<div class="text-center py-4 text-muted"><i class="bi bi-inbox fs-3 d-block mb-2 opacity-50"></i>Belum ada kegiatan berstatus Disetujui atau Selesai pada periode ini.</div>';
                 } else {
                     let html = '<div class="table-responsive border rounded-2"><table class="table table-sm align-middle mb-0" style="font-size: 0.82rem;"><thead><tr class="bg-light"><th class="py-2 px-3">Tanggal</th><th class="py-2">Kegiatan</th><th class="py-2 text-center">Kategori</th><th class="py-2 px-3 text-end">Durasi</th></tr></thead><tbody>';
                     tasks.forEach(t => {
