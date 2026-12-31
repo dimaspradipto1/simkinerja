@@ -32,9 +32,9 @@
             --uis-ink: #0f172a;
             --uis-muted: #64748b;
             --uis-border: #e2e8f0;
-            --orbit-size: 530px;
-            --orbit-radius: 242px;
-            --hero-size: 372px;
+            --orbit-size: 500px;
+            --orbit-radius: 230px;
+            --hero-size: 350px;
         }
 
         * {
@@ -66,35 +66,54 @@
             overflow: hidden;
         }
 
-        /* Sweeping Full-Height Left Brand Surface with Subtle Architectural Studio Depth */
+        /* Sweeping Full-Height Left Brand Surface with Authentic Duotone Campus Backdrop */
         .canvas-arc-bg {
             position: fixed;
-            left: -8vw;
-            top: -12vh;
-            width: 60vw;
-            height: 124vh;
-            border-top-right-radius: 48% 50%;
-            border-bottom-right-radius: 48% 50%;
-            background:
-                radial-gradient(circle at 52% 48%, rgba(18, 168, 68, 0.34) 0%, rgba(4, 107, 38, 0.12) 40%, transparent 68%),
-                repeating-linear-gradient(
-                    45deg,
-                    rgba(255, 255, 255, 0.018) 0px,
-                    rgba(255, 255, 255, 0.018) 1px,
-                    transparent 1px,
-                    transparent 28px
-                ),
-                repeating-linear-gradient(
-                    -45deg,
-                    rgba(255, 255, 255, 0.018) 0px,
-                    rgba(255, 255, 255, 0.018) 1px,
-                    transparent 1px,
-                    transparent 28px
-                ),
-                linear-gradient(155deg, #05782b 0%, #03551e 52%, #023612 100%);
-            box-shadow: inset -16px 0 54px rgba(0, 0, 0, 0.20), 8px 0 0 rgba(254, 216, 2, 0.26);
+            left: 0;
+            top: -8vh;
+            width: 54vw;
+            height: 116vh;
+            border-top-right-radius: 140px 50%;
+            border-bottom-right-radius: 140px 50%;
+            background: linear-gradient(155deg, #05782b 0%, #03551e 52%, #023612 100%);
+            box-shadow: inset -18px 0 54px rgba(0, 0, 0, 0.22), 7px 0 0 rgba(254, 216, 2, 0.28);
+            overflow: hidden;
             pointer-events: none;
             z-index: 0;
+        }
+
+        /* Subtle Duotone Aerial UIS Campus Photo Layer */
+        .canvas-arc-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url("{{ asset('assets/img/gedung.png') }}");
+            background-size: cover;
+            background-position: center;
+            opacity: 0.14;
+            filter: grayscale(100%) contrast(1.15);
+            mix-blend-mode: luminosity;
+        }
+
+        /* Soft Studio Spotlight Behind Center Orbit + Subtle UIS Crest Watermark */
+        .canvas-arc-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 50% 48%, rgba(22, 185, 76, 0.30) 0%, rgba(4, 107, 38, 0.08) 42%, rgba(2, 42, 14, 0.38) 100%);
+        }
+
+        .canvas-crest-watermark {
+            position: absolute;
+            left: -42px;
+            bottom: 36px;
+            width: 240px;
+            height: 240px;
+            opacity: 0.055;
+            filter: brightness(0) invert(1);
+            pointer-events: none;
+            z-index: 1;
         }
 
         .login-topbar,
@@ -145,17 +164,21 @@
             letter-spacing: 0.01em;
         }
 
-        /* Main Split Stage — Full Balanced Proportions */
+        /* Main Split Stage — True Symmetrical 52/48 Full-Width Balance */
         .login-stage {
             width: 100%;
-            max-width: 1320px;
-            margin: auto;
+            max-width: none;
+            margin: auto 0;
             display: grid;
-            grid-template-columns: minmax(440px, 1.12fr) minmax(380px, 450px);
+            grid-template-columns: 52% 48%;
             align-items: center;
             justify-items: center;
-            gap: 40px;
-            padding: 8px 12px;
+            gap: 0;
+            padding: 8px 0;
+        }
+
+        .login-card {
+            max-width: 440px;
         }
 
         /* =========================================================
@@ -602,18 +625,21 @@
            ========================================================= */
         @media (max-width: 1200px) {
             :root {
-                --orbit-size: 450px;
-                --orbit-radius: 206px;
-                --hero-size: 312px;
+                --orbit-size: 420px;
+                --orbit-radius: 192px;
+                --hero-size: 292px;
             }
             .orbit-node {
-                width: 64px;
-                height: 64px;
-                margin: -32px 0 0 -32px;
+                width: 62px;
+                height: 62px;
+                margin: -31px 0 0 -31px;
             }
             .login-stage {
-                grid-template-columns: minmax(380px, 1fr) minmax(350px, 420px);
-                gap: 28px;
+                grid-template-columns: 52% 48%;
+                gap: 0;
+            }
+            .login-card {
+                max-width: 400px;
             }
         }
 
@@ -733,7 +759,9 @@
     @endphp
 
     <div class="login-canvas">
-        <div class="canvas-arc-bg" aria-hidden="true"></div>
+        <div class="canvas-arc-bg" aria-hidden="true">
+            <img src="{{ asset('assets/img/logouis.png') }}" alt="" class="canvas-crest-watermark">
+        </div>
 
         <!-- Top Institutional Masthead (Clean Editorial Typography) -->
         <header class="login-topbar d-flex justify-content-between align-items-center gap-3">
@@ -741,7 +769,7 @@
                 <span class="brand-masthead-bar" aria-hidden="true"></span>
                 <div>
                     <div class="brand-masthead-title">Universitas Ibnu Sina</div>
-                    <div class="brand-masthead-sub">Portal Resmi SIM Kinerja</div>
+                    <div class="brand-masthead-sub">Sistem Informasi Manajemen Kinerja Terpadu</div>
                 </div>
             </div>
             <span class="topbar-date ms-auto">
