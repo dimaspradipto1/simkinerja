@@ -380,4 +380,79 @@ class Kegiatan extends Model
             }
         }
     }
+
+    /**
+     * Format uraian tugas agar tiket Permintaan Layanan tampil terstruktur per baris
+     * (Judul + Tag Jenis di baris atas, Lokasi & Pemohon di baris terpisah yang mudah dibaca).
+     */
+    public static function formatUraianHtml(?string $uraian, ?string $sourceType = null): string
+    {
+        $raw = trim((string) $uraian);
+        if ($raw === '') {
+            return '';
+        }
+
+        $isLayanan = str_starts_with((string) $sourceType, 'layanan:')
+            || (str_starts_with($raw, '[') && (str_contains($raw, 'Pemohon:') || str_contains($raw, "\n")));
+
+        if (!$isLayanan) {
+            return nl2br(e($raw));
+        }
+
+        $jenis = null;
+        $body = $raw;
+        if (preg_match('/^\[([^\]]+)\]\s*(.+)$/s', $raw, $m)) {
+            $jenis = trim($m[1]);
+            $body = trim($m[2]);
+        }
+
+        $metaLines = [];
+        if (str_contains($body, "\n")) {
+            $lines = array_values(array_filter(array_map('trim', explode("\n", $body)), fn ($l) => $l !== ''));
+            $judul = array_shift($lines) ?? $body;
+            foreach ($lines as $ln) {
+                $metaLines[] = $ln;
+            }
+        } elseif (str_contains($body, '|')) {
+            $parts = array_values(array_filter(array_map('trim', explode('|', $body)), fn ($p) => $p !== ''));
+            $judul = array_shift($parts) ?? $body;
+            if (preg_match('/^(.+?)\s*\(([^()]+)\)$/', $judul, $lm)) {
+                $judul = trim($lm[1]);
+                $metaLines[] = 'Lokasi: ' . trim($lm[2]);
+            }
+            foreach ($parts as $pt) {
+                $metaLines[] = $pt;
+            }
+        } else {
+            $judul = $body;
+        }
+
+        $html = '<div>';
+        if ($jenis) {
+            $html .= '<span class="badge rounded-2 me-1.5" style="background-color:#E8F5EC;color:#046B26;border:1px solid #bbf7d0;font-size:0.70rem;font-weight:700;vertical-align:middle;">'
+                . e($jenis)
+                . '</span>';
+        }
+        $html .= '<span>' . e($judul) . '</span>';
+        $html .= '</div>';
+
+        if (!empty($metaLines)) {
+            $html .= '<div class="d-flex flex-column gap-0.5 mt-1 pt-1 border-top" style="border-color:#e2e8f0 !important;font-size:0.76rem;font-weight:500;color:#475569;line-height:1.45;">';
+            foreach ($metaLines as $line) {
+                $icon = 'bi-dot';
+                if (stripos($line, 'Lokasi:') === 0) {
+                    $icon = 'bi-geo-alt';
+                } elseif (stripos($line, 'Pemohon:') === 0) {
+                    $icon = 'bi-person';
+                }
+                $html .= '<div class="d-flex align-items-start gap-1">'
+                    . '<i class="bi ' . $icon . ' text-muted flex-shrink-0" style="font-size:0.76rem;margin-top:1px;"></i>'
+                    . '<span>' . e($line) . '</span>'
+                    . '</div>';
+            }
+            $html .= '</div>';
+        }
+
+        return $html;
+    }
 }

@@ -115,7 +115,7 @@ class KegiatanController extends Controller
                     $html .= '<div class="p-2 px-3 bg-light rounded border mb-1 shadow-2xs d-flex flex-column gap-2">';
                     $html .= '  <div class="text-dark fw-bold fs-6 lh-sm d-flex align-items-center gap-2 text-break" style="font-size: 0.98rem;">';
                     $html .= '      <i class="bi bi-card-checklist text-primary fs-5 flex-shrink-0"></i>';
-                    $html .= '      <span>' . e($row->uraian_tugas) . '</span>';
+                    $html .= '      <div class="w-100">' . \App\Models\Kegiatan::formatUraianHtml($row->uraian_tugas, $row->source_type ?? null) . '</div>';
                     $html .= '  </div>';
                     $html .= '  <div class="pt-2 border-top d-flex flex-wrap align-items-center justify-content-start gap-2">';
                     $html .= '      <span class="text-secondary small fw-semibold me-1"><i class="bi bi-gear-fill me-1"></i>Aksi & Status:</span>';

@@ -249,9 +249,13 @@ class PermintaanLayananController extends Controller
                 'status' => 'Menunggu',
             ]);
 
-            $lokasiPart = !empty($ticket->lokasi) ? " ({$ticket->lokasi})" : '';
-            $unitPemohon = $authUser->unit ? " - {$authUser->unit}" : '';
-            $uraian = "[{$ticket->jenis_layanan}] {$ticket->judul}{$lokasiPart} | Pemohon: {$authUser->name}{$unitPemohon}";
+            $uraianLines = ["[{$ticket->jenis_layanan}] {$ticket->judul}"];
+            if (!empty($ticket->lokasi)) {
+                $uraianLines[] = "Lokasi: {$ticket->lokasi}";
+            }
+            $unitPemohon = $authUser->unit ? " ({$authUser->unit})" : '';
+            $uraianLines[] = "Pemohon: {$authUser->name}{$unitPemohon}";
+            $uraian = implode("\n", $uraianLines);
 
             $kegiatan = Kegiatan::create([
                 'user_id' => $assignee->id,

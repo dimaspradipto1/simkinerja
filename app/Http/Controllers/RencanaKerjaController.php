@@ -216,7 +216,7 @@ class RencanaKerjaController extends Controller
                     return $sec;
                 })
                 ->addColumn('kegiatan', function ($row) use ($authUser, $hasPinnedColumn) {
-                    $title = e($row->uraian_tugas);
+                    $title = \App\Models\Kegiatan::formatUraianHtml($row->uraian_tugas, $row->source_type ?? null);
                     $subTotal = $row->subKegiatans ? $row->subKegiatans->count() : 0;
                     $subDone = $row->subKegiatans
                         ? $row->subKegiatans->whereIn('status', ['Disetujui', 'Selesai'])->count()

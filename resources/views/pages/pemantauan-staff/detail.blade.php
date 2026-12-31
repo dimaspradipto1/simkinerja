@@ -653,7 +653,7 @@
                                 <!-- Uraian Kegiatan -->
                                 <td class="align-middle px-3 py-2 text-start">
                                     <div class="fw-bold text-dark fs-6" style="font-size: 0.88rem !important; line-height: 1.35;">
-                                        {{ $t['uraian_tugas'] }}
+                                        {!! \App\Models\Kegiatan::formatUraianHtml($t['uraian_tugas'] ?? '') !!}
                                     </div>
 
                                     @php
