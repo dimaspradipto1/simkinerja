@@ -249,14 +249,14 @@ class NotificationController extends Controller
 
             foreach ($incomingTickets as $tk) {
                 $ts = $tk->created_at ? $tk->created_at->timestamp : time();
-                $isUrgent = $tk->prioritas === 'Mendesak';
+                $isUrgent = in_array($tk->prioritas, ['Tinggi', 'Mendesak'], true);
                 $pushNotif([
                     'key' => 'layanan_in_' . $tk->id . '_' . $ts,
                     'type' => 'layanan_masuk',
                     'action_type' => 'navigate',
                     'icon' => $isUrgent ? 'bi-exclamation-triangle-fill text-danger' : 'bi-headset text-success',
                     'bg_color' => $isUrgent ? '#fee2e2' : '#E8F5EC',
-                    'badge' => $isUrgent ? 'Mendesak' : 'Panggilan',
+                    'badge' => $isUrgent ? 'Tinggi' : 'Panggilan',
                     'badge_class' => $isUrgent ? 'bg-danger text-white' : 'bg-success text-white',
                     'title' => 'Permintaan ' . $tk->jenis_layanan,
                     'message' => ($tk->requester->name ?? 'Unit') . ': ' . Str::limit($tk->judul, 45),

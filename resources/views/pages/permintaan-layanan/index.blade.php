@@ -153,8 +153,8 @@
                                 <td class="px-3">
                                     <div class="d-flex flex-wrap align-items-center gap-1.5 mb-1">
                                         <span class="badge rounded-2 fw-semibold" style="background-color: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-size: 0.70rem;">{{ $tk->jenis_layanan }}</span>
-                                        @if($tk->prioritas === 'Mendesak')
-                                            <span class="pl-urgent-tag"><i class="bi bi-exclamation-circle-fill"></i>Mendesak</span>
+                                        @if(in_array($tk->prioritas, ['Tinggi', 'Mendesak'], true))
+                                            <span class="pl-urgent-tag"><i class="bi bi-exclamation-circle-fill"></i>Tinggi</span>
                                         @endif
                                     </div>
                                     <div class="fw-bold text-dark">{{ $tk->judul }}</div>
@@ -255,8 +255,8 @@
                                 <td class="px-3">
                                     <div class="d-flex flex-wrap align-items-center gap-1.5 mb-1">
                                         <span class="badge rounded-2 fw-semibold" style="background-color: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-size: 0.70rem;">{{ $tk->jenis_layanan }}</span>
-                                        @if($tk->prioritas === 'Mendesak')
-                                            <span class="pl-urgent-tag"><i class="bi bi-exclamation-circle-fill"></i>Mendesak</span>
+                                        @if(in_array($tk->prioritas, ['Tinggi', 'Mendesak'], true))
+                                            <span class="pl-urgent-tag"><i class="bi bi-exclamation-circle-fill"></i>Tinggi</span>
                                         @endif
                                     </div>
                                     <div class="fw-bold text-dark">{{ $tk->judul }}</div>
@@ -415,7 +415,7 @@
                         <label class="form-label small fw-bold">Prioritas</label>
                         <select name="prioritas" class="form-select form-select-sm">
                             <option value="Normal" selected>Normal</option>
-                            <option value="Mendesak">Mendesak</option>
+                            <option value="Tinggi">Tinggi</option>
                         </select>
                     </div>
                     <div class="col-12">
