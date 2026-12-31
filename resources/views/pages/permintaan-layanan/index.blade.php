@@ -29,105 +29,177 @@
         color: #046B26;
         border-bottom-color: #046B26;
     }
+
+    /* Dual View Switcher (Kanban | Tabel) */
     .pl-view-switch {
         display: inline-flex;
         background-color: #f1f5f9;
-        border: 1px solid #e2e8f0;
+        padding: 3px;
         border-radius: 8px;
-        padding: 2px;
+        border: 1px solid #e2e8f0;
         gap: 2px;
     }
     .pl-view-switch button {
         border: none;
         background: transparent;
         color: #475569;
-        font-size: 0.78rem;
+        font-size: 0.77rem;
         font-weight: 600;
         padding: 5px 11px;
         border-radius: 6px;
         display: inline-flex;
         align-items: center;
         gap: 5px;
+        transition: all 0.15s ease;
     }
     .pl-view-switch button.is-active {
         background-color: #046B26;
         color: #ffffff;
     }
 
-    /* Trello-style 3-Column Kanban */
-    .pl-kanban-wrap {
-        padding: 18px;
-        background-color: #f8fafc;
-    }
-    .pl-kanban-grid {
+    /* Trello-Style Kanban Board */
+    .kb-board {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 16px;
-        align-items: start;
+        padding: 18px;
+        background-color: #f8fafc;
     }
-    .pl-kanban-col {
+    .kb-col {
         background-color: #f1f5f9;
         border: 1px solid #e2e8f0;
         border-radius: 10px;
-        overflow: hidden;
         display: flex;
         flex-direction: column;
+        min-height: 360px;
+        overflow: hidden;
     }
-    .pl-kanban-col-head {
-        padding: 11px 14px;
+    .kb-col-header {
+        padding: 12px 14px;
+        background-color: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        border-bottom: 1px solid #e2e8f0;
+        position: relative;
     }
-    .pl-kanban-dropzone {
+    .kb-col-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+    }
+    .kb-col-wait .kb-col-header::before   { background-color: #FED802; }
+    .kb-col-active .kb-col-header::before { background-color: #2563eb; }
+    .kb-col-done .kb-col-header::before   { background-color: #046B26; }
+
+    .kb-col-title {
+        font-size: 0.83rem;
+        font-weight: 700;
+        color: #0f172a;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+    }
+    .kb-col-count {
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 99px;
+        background-color: #f1f5f9;
+        color: #334155;
+        font-variant-numeric: tabular-nums;
+    }
+    .kb-dropzone {
         padding: 12px;
-        min-height: 240px;
         display: flex;
         flex-direction: column;
         gap: 10px;
-        transition: background-color 0.15s ease, outline-color 0.15s ease;
+        flex: 1 1 auto;
+        min-height: 280px;
+        transition: background-color 0.15s ease, outline 0.15s ease;
     }
-    .pl-kanban-dropzone.is-dragover {
-        background-color: #e6f4ea;
+    .kb-dropzone.is-drag-over {
+        background-color: #E8F5EC;
         outline: 2px dashed #046B26;
-        outline-offset: -6px;
+        outline-offset: -4px;
+        border-radius: 8px;
     }
-    .pl-kcard {
+
+    /* Kanban Card */
+    .kb-card {
         background-color: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 9px;
         padding: 12px 13px;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-        transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
     }
-    .pl-kcard.is-draggable {
+    .kb-card.is-draggable {
         cursor: grab;
     }
-    .pl-kcard.is-draggable:hover {
+    .kb-card.is-draggable:hover {
         border-color: #046B26;
         box-shadow: 0 4px 12px rgba(4, 107, 38, 0.08);
+        transform: translateY(-1px);
     }
-    .pl-kcard.is-dragging {
+    .kb-card.is-dragging {
         opacity: 0.45;
         cursor: grabbing;
     }
-    .pl-kcard.is-high {
-        border-left: 3px solid #dc2626;
+    .kb-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-bottom: 7px;
     }
-    .pl-kcard-result {
-        background-color: #E8F5EC;
-        color: #034418;
+    .kb-code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #475569;
+    }
+    .kb-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.35;
+        margin-bottom: 6px;
+    }
+    .kb-meta {
         font-size: 0.74rem;
+        color: #64748b;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+    .kb-result-box {
+        margin-top: 8px;
         padding: 7px 9px;
         border-radius: 6px;
+        background-color: #E8F5EC;
+        border: 1px solid #bbf7d0;
+        color: #034418;
+        font-size: 0.74rem;
         line-height: 1.35;
     }
-    .pl-kanban-empty {
+    .kb-card-footer {
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+    }
+    .kb-empty {
         text-align: center;
         padding: 28px 12px;
-        font-size: 0.78rem;
         color: #94a3b8;
+        font-size: 0.78rem;
         border: 1px dashed #cbd5e1;
         border-radius: 8px;
         background-color: rgba(255, 255, 255, 0.55);
@@ -138,20 +210,21 @@
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        padding: 4px 10px;
+        padding: 3px 9px;
         border-radius: 6px;
-        font-size: 0.74rem;
+        font-size: 0.73rem;
         font-weight: 700;
         white-space: nowrap;
     }
     .pl-status-wait   { background-color: #FEF9C3; color: #854d0e; border: 1px solid #fde047; }
     .pl-status-active { background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
     .pl-status-done   { background-color: #E8F5EC; color: #046B26; border: 1px solid #bbf7d0; }
+    .pl-status-cancel { background-color: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
     .pl-urgent-tag {
         display: inline-flex;
         align-items: center;
         gap: 3px;
-        padding: 1px 6px;
+        padding: 2px 7px;
         border-radius: 5px;
         font-size: 0.67rem;
         font-weight: 700;
@@ -159,14 +232,23 @@
         color: #b91c1c;
         border: 1px solid #fecaca;
     }
-    .pl-table { font-size: 0.83rem; margin-bottom: 0; }
-    .pl-table tbody td { padding: 12px 14px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
+    .pl-jenis-tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 7px;
+        border-radius: 5px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        background-color: #f1f5f9;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+    }
 
-    /* Toast Floating Feedback */
-    .pl-toast {
+    /* Floating Save Toast */
+    .kb-toast {
         position: fixed;
-        bottom: 24px;
-        right: 24px;
+        bottom: 22px;
+        right: 22px;
         z-index: 1080;
         background-color: #046B26;
         color: #ffffff;
@@ -179,16 +261,20 @@
         align-items: center;
         gap: 8px;
     }
-    .pl-toast.is-error { background-color: #b91c1c; }
+    .kb-toast.is-error { background-color: #b91c1c; }
+
+    .pl-table { font-size: 0.83rem; margin-bottom: 0; }
+    .pl-table tbody td { padding: 12px 14px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
+    .pl-table tbody tr:hover td { background-color: #f8fbf9; }
 
     @media (max-width: 991.98px) {
-        .pl-kanban-grid { grid-template-columns: 1fr; }
-        .pl-kanban-dropzone { min-height: 110px; }
+        .kb-board { grid-template-columns: 1fr; padding: 14px; }
+        .kb-col { min-height: auto; }
+        .kb-dropzone { min-height: 110px; }
     }
     @media (max-width: 575.98px) {
         .pl-title { font-size: 1.22rem; }
         .pl-header-btn { width: 100%; justify-content: center; }
-        .pl-kanban-wrap { padding: 12px; }
     }
 </style>
 
@@ -199,14 +285,14 @@
         <div class="text-muted mt-0.5" style="font-size: 0.82rem;">
             <a href="{{ route('dashboard') }}" class="text-decoration-none text-secondary">Dashboard</a>
             <span class="mx-1">/</span>
-            <span class="text-dark fw-medium">Tiket Troubleshooting, Jaringan &amp; LPTI</span>
+            <span class="text-dark fw-medium">Papan Tiket Troubleshooting, Jaringan &amp; LPTI</span>
         </div>
     </div>
 
     <div class="d-flex flex-wrap align-items-center gap-2">
-        <div class="pl-view-switch" role="group" aria-label="Pilih Tampilan">
-            <button type="button" class="is-active" data-view="kanban"><i class="bi bi-kanban"></i>Kanban</button>
-            <button type="button" data-view="table"><i class="bi bi-table"></i>Tabel</button>
+        <div class="pl-view-switch" role="group" aria-label="Pilih tampilan">
+            <button type="button" class="is-active" data-view-mode="kanban"><i class="bi bi-kanban"></i>Kanban</button>
+            <button type="button" data-view-mode="table"><i class="bi bi-table"></i>Tabel</button>
         </div>
 
         <button type="button"
@@ -230,9 +316,39 @@
     </div>
 @endif
 
-<!-- Main Board Shell -->
+@php
+    $boards = [
+        'masuk' => [
+            'id' => 'tabMasuk',
+            'tickets' => $incomingTickets->where('status', '!=', 'Dibatalkan')->values(),
+            'can_drag' => true,
+            'person_role' => 'Pemohon',
+        ],
+        'saya' => [
+            'id' => 'tabSaya',
+            'tickets' => $myRequests->where('status', '!=', 'Dibatalkan')->values(),
+            'can_drag' => false, // Pemohon HANYA melihat status progres (read-only)
+            'person_role' => 'Staf LPTI',
+        ],
+    ];
+    if ($isAdmin) {
+        $boards['semua'] = [
+            'id' => 'tabSemua',
+            'tickets' => $allTickets->where('status', '!=', 'Dibatalkan')->values(),
+            'can_drag' => true,
+            'person_role' => 'Pemohon / Staf',
+        ];
+    }
+
+    $columnsMeta = [
+        'Menunggu' => ['cls' => 'kb-col-wait', 'icon' => 'bi-clock-fill text-warning', 'label' => 'Menunggu'],
+        'Sedang Ditangani' => ['cls' => 'kb-col-active', 'icon' => 'bi-play-circle-fill text-primary', 'label' => 'Sedang Ditangani'],
+        'Selesai' => ['cls' => 'kb-col-done', 'icon' => 'bi-check-circle-fill text-success', 'label' => 'Selesai'],
+    ];
+@endphp
+
+<!-- Main Shell -->
 <div class="pl-shell overflow-hidden mb-4">
-    <!-- Top Tabs & Quick Filter -->
     <div class="px-3 px-md-4 border-bottom bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
         <ul class="nav pl-tabs" role="tablist">
             <li class="nav-item" role="presentation">
@@ -241,84 +357,216 @@
                     @if($pendingIncomingCount > 0)
                         <span class="badge rounded-pill ms-1" style="background-color: #FED802; color: #034418; font-size: 0.70rem;">{{ $pendingIncomingCount }}</span>
                     @else
-                        <span class="text-muted fw-normal">({{ $incomingTickets->where('status', '!=', 'Dibatalkan')->count() }})</span>
+                        <span class="text-muted fw-normal">({{ $boards['masuk']['tickets']->count() }})</span>
                     @endif
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link {{ $defaultTab === 'saya' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tabSaya" type="button" role="tab">
-                    Permintaan Saya <span class="text-muted fw-normal">({{ $myRequests->where('status', '!=', 'Dibatalkan')->count() }})</span>
+                    Permintaan Saya <span class="text-muted fw-normal">({{ $boards['saya']['tickets']->count() }})</span>
                 </button>
             </li>
             @if($isAdmin)
                 <li class="nav-item" role="presentation">
                     <button class="nav-link {{ $defaultTab === 'semua' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tabSemua" type="button" role="tab">
-                        Semua Tiket <span class="text-muted fw-normal">({{ $allTickets->where('status', '!=', 'Dibatalkan')->count() }})</span>
+                        Semua Tiket <span class="text-muted fw-normal">({{ $boards['semua']['tickets']->count() }})</span>
                     </button>
                 </li>
             @endif
         </ul>
 
-        <div class="d-flex flex-wrap align-items-center gap-2 py-2">
-            <select id="filterJenisLayanan" class="form-select form-select-sm" style="width: auto; font-size: 0.79rem; border-color: #cbd5e1;">
-                <option value="all">Semua Jenis</option>
-                @foreach(\App\Models\PermintaanLayanan::JENIS_OPTIONS as $val => $lbl)
-                    <option value="{{ $val }}">{{ $val }}</option>
-                @endforeach
-            </select>
-            <input type="search" id="searchLayananTicket" class="form-control form-control-sm" placeholder="Cari tiket, lokasi..." style="width: 190px; font-size: 0.79rem; border-color: #cbd5e1;">
+        <div class="small text-muted py-2" style="font-size: 0.75rem;">
+            <i class="bi bi-arrows-move me-1" style="color: #046B26;"></i>Seret kartu untuk ubah status otomatis (tersimpan tanpa refresh)
         </div>
     </div>
 
     <div class="tab-content">
-        <!-- TAB 1: PANGGILAN MASUK (DRAGGABLE UNTUK STAF LPTI) -->
-        <div class="tab-pane fade {{ $defaultTab === 'masuk' ? 'show active' : '' }}" id="tabMasuk" role="tabpanel">
-            <div class="px-3 px-md-4 py-2 bg-white border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2" style="font-size: 0.76rem; color: #475569;">
-                <span><i class="bi bi-arrows-move me-1" style="color: #046B26;"></i>Seret kartu antar kolom atau gunakan tombol cepat. Perubahan otomatis tersimpan tanpa refresh.</span>
-                <span class="text-muted">Otomatis tercatat sebagai kinerja <strong>Rutinitas</strong></span>
-            </div>
-            @include('pages.permintaan-layanan.partials.kanban_board', [
-                'boardId' => 'masuk',
-                'tickets' => $incomingTickets,
-                'canDrag' => true,
-                'roleMode' => 'assignee',
-            ])
-        </div>
+        @foreach($boards as $boardKey => $board)
+            <div class="tab-pane fade {{ $defaultTab === $boardKey ? 'show active' : '' }}" id="{{ $board['id'] }}" role="tabpanel">
+                @if(!$board['can_drag'])
+                    <div class="px-4 py-2 border-bottom small d-flex align-items-center gap-2" style="background-color: #f8fafc; color: #475569; font-size: 0.77rem;">
+                        <i class="bi bi-eye" style="color: #046B26;"></i>
+                        <span>Mode pantau pemohon: Anda hanya dapat melihat progres penanganan tiket secara langsung. Perubahan status dilakukan oleh staf LPTI.</span>
+                    </div>
+                @endif
 
-        <!-- TAB 2: PERMINTAAN SAYA (STRICTLY VIEW-ONLY UNTUK PEMOHON) -->
-        <div class="tab-pane fade {{ $defaultTab === 'saya' ? 'show active' : '' }}" id="tabSaya" role="tabpanel">
-            <div class="px-3 px-md-4 py-2 bg-white border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2" style="font-size: 0.76rem; color: #475569;">
-                <span><i class="bi bi-eye me-1" style="color: #046B26;"></i>Mode pantau saja (hanya melihat progres penanganan oleh tim LPTI).</span>
-            </div>
-            @include('pages.permintaan-layanan.partials.kanban_board', [
-                'boardId' => 'saya',
-                'tickets' => $myRequests,
-                'canDrag' => false,
-                'roleMode' => 'requester',
-            ])
-        </div>
+                <!-- VIEW 1: KANBAN BOARD -->
+                <div class="view-section-kanban">
+                    <div class="kb-board" data-board-key="{{ $boardKey }}" data-can-drag="{{ $board['can_drag'] ? '1' : '0' }}">
+                        @foreach($columnsMeta as $statusKey => $colInfo)
+                            @php
+                                $colTickets = $board['tickets']->where('status', $statusKey)->values();
+                            @endphp
+                            <div class="kb-col {{ $colInfo['cls'] }}" data-status="{{ $statusKey }}">
+                                <div class="kb-col-header">
+                                    <span class="kb-col-title">
+                                        <i class="bi {{ $colInfo['icon'] }}"></i>
+                                        <span>{{ $colInfo['label'] }}</span>
+                                    </span>
+                                    <span class="kb-col-count">{{ $colTickets->count() }}</span>
+                                </div>
 
-        <!-- TAB 3: SEMUA TIKET (ADMIN) -->
-        @if($isAdmin)
-        <div class="tab-pane fade {{ $defaultTab === 'semua' ? 'show active' : '' }}" id="tabSemua" role="tabpanel">
-            <div class="px-3 px-md-4 py-2 bg-white border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2" style="font-size: 0.76rem; color: #475569;">
-                <span><i class="bi bi-shield-check me-1" style="color: #046B26;"></i>Pemantauan seluruh tiket layanan LPTI (Admin dapat memindahkan kartu).</span>
+                                <div class="kb-dropzone" data-status="{{ $statusKey }}">
+                                    @forelse($colTickets as $tk)
+                                        <div class="kb-card {{ $board['can_drag'] ? 'is-draggable' : '' }}"
+                                             draggable="{{ $board['can_drag'] ? 'true' : 'false' }}"
+                                             data-ticket-id="{{ $tk->id }}"
+                                             data-kode="{{ $tk->kode_tiket }}"
+                                             data-judul="{{ $tk->judul }}"
+                                             data-status="{{ $tk->status }}">
+                                            <div class="kb-card-top">
+                                                <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                                                    <span class="kb-code">{{ $tk->kode_tiket }}</span>
+                                                    <span class="pl-jenis-tag">{{ $tk->jenis_layanan }}</span>
+                                                    @if(in_array($tk->prioritas, ['Tinggi', 'Mendesak'], true))
+                                                        <span class="pl-urgent-tag"><i class="bi bi-exclamation-circle-fill"></i>Tinggi</span>
+                                                    @endif
+                                                </div>
+                                                @if($board['can_drag'])
+                                                    <i class="bi bi-grip-vertical text-muted" title="Seret untuk pindahkan status"></i>
+                                                @endif
+                                            </div>
+
+                                            <div class="kb-title">{{ $tk->judul }}</div>
+
+                                            <div class="kb-meta">
+                                                @if($tk->lokasi)
+                                                    <div><i class="bi bi-geo-alt me-1"></i>{{ $tk->lokasi }}</div>
+                                                @endif
+                                                @if($tk->deskripsi)
+                                                    <div class="text-secondary">{{ \Illuminate\Support\Str::limit($tk->deskripsi, 110) }}</div>
+                                                @endif
+                                                @if($boardKey === 'saya')
+                                                    <div><i class="bi bi-person-gear me-1"></i>Staf LPTI: <strong class="text-dark">{{ $tk->assignee->name ?? '-' }}</strong></div>
+                                                @elseif($boardKey === 'masuk')
+                                                    <div><i class="bi bi-person me-1"></i>Pemohon: <strong class="text-dark">{{ $tk->requester->name ?? '-' }}</strong>{{ $tk->requester?->unit ? ' (' . $tk->requester->unit . ')' : '' }}</div>
+                                                @else
+                                                    <div><i class="bi bi-person me-1"></i>{{ $tk->requester->name ?? '-' }} &rarr; <strong class="text-dark">{{ $tk->assignee->name ?? '-' }}</strong></div>
+                                                @endif
+                                                @if($tk->lampiran)
+                                                    <div>
+                                                        <a href="{{ route('permintaan-layanan.lampiran', $tk->id) }}" target="_blank" class="text-decoration-none fw-semibold" style="color: #046B26;">
+                                                            <i class="bi bi-paperclip me-1"></i>Lihat Lampiran
+                                                        </a>
+                                                    </div>
+                                                @endif
+                                            </div>
+
+                                            <div class="kb-result-slot">
+                                                @if($tk->catatan_penyelesaian)
+                                                    <div class="kb-result-box">
+                                                        <strong>Hasil:</strong> {{ $tk->catatan_penyelesaian }}
+                                                    </div>
+                                                @endif
+                                            </div>
+
+                                            <div class="kb-card-footer">
+                                                <span class="text-muted" style="font-size: 0.71rem;">
+                                                    <i class="bi bi-clock me-1"></i>{{ $tk->created_at?->translatedFormat('d M, H:i') }}
+                                                </span>
+
+                                                @if($board['can_drag'])
+                                                    <div class="kb-card-actions d-inline-flex gap-1">
+                                                        @if($tk->status === 'Menunggu')
+                                                            <button type="button" class="btn btn-sm text-white fw-semibold px-2 py-0.5 rounded-2 btn-kb-start"
+                                                                    style="background-color: #046B26; border-color: #046B26; font-size: 0.72rem;"
+                                                                    data-id="{{ $tk->id }}">
+                                                                <i class="bi bi-play-fill"></i> Mulai
+                                                            </button>
+                                                        @elseif($tk->status === 'Sedang Ditangani')
+                                                            <button type="button" class="btn btn-sm text-white fw-semibold px-2 py-0.5 rounded-2 btn-kb-complete"
+                                                                    style="background-color: #046B26; border-color: #046B26; font-size: 0.72rem;"
+                                                                    data-id="{{ $tk->id }}" data-kode="{{ $tk->kode_tiket }}" data-judul="{{ $tk->judul }}">
+                                                                <i class="bi bi-check-lg"></i> Selesai
+                                                            </button>
+                                                        @elseif($tk->status === 'Selesai')
+                                                            <span class="small fw-semibold" style="color: #046B26; font-size: 0.72rem;">
+                                                                <i class="bi bi-check2-all"></i> Tuntas
+                                                            </span>
+                                                        @endif
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    @empty
+                                        <div class="kb-empty">Belum ada tiket</div>
+                                    @endforelse
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                <!-- VIEW 2: TABEL RINGKAS -->
+                <div class="view-section-table d-none">
+                    <div class="table-responsive">
+                        <table class="table pl-table align-middle">
+                            <thead>
+                                <tr>
+                                    <th class="py-2.5 px-3" style="width: 135px; background-color: #046B26 !important; color: #fff !important;">Tiket &amp; Waktu</th>
+                                    <th class="py-2.5 px-3" style="min-width: 240px; background-color: #046B26 !important; color: #fff !important;">Keluhan &amp; Lokasi</th>
+                                    <th class="py-2.5 px-3" style="min-width: 185px; background-color: #046B26 !important; color: #fff !important;">{{ $board['person_role'] }}</th>
+                                    <th class="py-2.5 text-center" style="width: 145px; background-color: #046B26 !important; color: #fff !important;">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($board['tickets'] as $tk)
+                                    <tr>
+                                        <td class="px-3 text-nowrap">
+                                            <div class="fw-bold font-monospace text-dark" style="font-size: 0.80rem;">{{ $tk->kode_tiket }}</div>
+                                            <div class="text-muted" style="font-size: 0.72rem;">{{ $tk->created_at?->translatedFormat('d M Y, H:i') }}</div>
+                                        </td>
+                                        <td class="px-3">
+                                            <div class="d-flex flex-wrap align-items-center gap-1.5 mb-1">
+                                                <span class="pl-jenis-tag">{{ $tk->jenis_layanan }}</span>
+                                                @if(in_array($tk->prioritas, ['Tinggi', 'Mendesak'], true))
+                                                    <span class="pl-urgent-tag"><i class="bi bi-exclamation-circle-fill"></i>Tinggi</span>
+                                                @endif
+                                            </div>
+                                            <div class="fw-bold text-dark">{{ $tk->judul }}</div>
+                                            @if($tk->lokasi)<div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ $tk->lokasi }}</div>@endif
+                                            @if($tk->catatan_penyelesaian)
+                                                <div class="kb-result-box mt-1"><strong>Hasil:</strong> {{ $tk->catatan_penyelesaian }}</div>
+                                            @endif
+                                        </td>
+                                        <td class="px-3">
+                                            @if($boardKey === 'saya')
+                                                <div class="fw-semibold text-dark">{{ $tk->assignee->name ?? '-' }}</div>
+                                                <div class="text-muted" style="font-size: 0.74rem;">{{ $tk->assignee->jabatan ?: 'LPTI' }}</div>
+                                            @elseif($boardKey === 'masuk')
+                                                <div class="fw-semibold text-dark">{{ $tk->requester->name ?? '-' }}</div>
+                                                <div class="text-muted" style="font-size: 0.74rem;">{{ $tk->requester->unit ?: '-' }}</div>
+                                            @else
+                                                <div class="fw-semibold text-dark">{{ $tk->requester->name ?? '-' }}</div>
+                                                <div class="text-muted" style="font-size: 0.74rem;">Ke: {{ $tk->assignee->name ?? '-' }}</div>
+                                            @endif
+                                        </td>
+                                        <td class="text-center">
+                                            @if($tk->status === 'Menunggu')
+                                                <span class="pl-status pl-status-wait">Menunggu</span>
+                                            @elseif($tk->status === 'Sedang Ditangani')
+                                                <span class="pl-status pl-status-active">Ditangani</span>
+                                            @else
+                                                <span class="pl-status pl-status-done">Selesai</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="4" class="text-center py-5 text-muted">Belum ada data tiket layanan.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
-            @include('pages.permintaan-layanan.partials.kanban_board', [
-                'boardId' => 'semua',
-                'tickets' => $allTickets,
-                'canDrag' => true,
-                'roleMode' => 'admin',
-            ])
-        </div>
-        @endif
+        @endforeach
     </div>
 </div>
 
-<!-- Toast Feedback -->
-<div class="pl-toast" id="plToast">
-    <i class="bi bi-check-circle-fill" id="plToastIcon"></i>
-    <span id="plToastText">Tersimpan</span>
+<!-- Toast Notifikasi Auto-Save -->
+<div class="kb-toast" id="kbSaveToast">
+    <i class="bi bi-check-circle-fill"></i>
+    <span id="kbSaveToastMsg">Tersimpan otomatis</span>
 </div>
 
 <!-- Modal Buat Permintaan Layanan -->
@@ -392,10 +640,11 @@
     </div>
 </div>
 
-<!-- Modal Selesaikan Layanan (AJAX Tanpa Refresh) -->
+<!-- Modal Selesaikan Layanan (AJAX Zero-Refresh) -->
 <div class="modal fade" id="modalCompleteLayanan" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form id="formCompleteLayanan" class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
+            @csrf
             <div class="modal-header py-3 px-4" style="background-color: #046B26; color: #ffffff;">
                 <h6 class="modal-title fw-bold mb-0"><i class="bi bi-check2-circle me-2"></i>Selesaikan Layanan: <span id="completeKodeLabel"></span></h6>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -405,7 +654,7 @@
 
                 <div class="mb-3">
                     <label class="form-label small fw-bold">Catatan Hasil Penanganan <span class="text-danger">*</span></label>
-                    <textarea id="inputCompleteCatatan" class="form-control form-control-sm" rows="3" placeholder="Contoh: Head printer dibersihkan dan cartridge diganti, sudah tes cetak normal." required></textarea>
+                    <textarea id="inputCompleteCatatan" name="catatan_penyelesaian" class="form-control form-control-sm" rows="3" placeholder="Contoh: Head printer dibersihkan dan cartridge diganti, sudah tes cetak normal." required></textarea>
                 </div>
 
                 <div>
@@ -415,12 +664,12 @@
                             <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 px-2 py-0.5 btn-pl-preset" data-menit="{{ $m }}" style="font-size: 0.74rem;">{{ $lbl }}</button>
                         @endforeach
                     </div>
-                    <input type="number" id="inputCompleteDurasi" class="form-control form-control-sm" min="5" max="720" placeholder="Kosongkan untuk pakai durasi timer otomatis (min. 15 menit)">
+                    <input type="number" name="durasi_menit" id="inputCompleteDurasi" class="form-control form-control-sm" min="5" max="720" placeholder="Kosongkan untuk pakai durasi timer otomatis (min. 15 menit)">
                 </div>
             </div>
             <div class="modal-footer py-2.5 px-4 bg-light border-top">
                 <button type="button" class="btn btn-sm btn-outline-secondary px-3" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" id="btnSubmitCompleteLayanan" class="btn btn-sm text-white fw-semibold px-4" style="background-color: #046B26; border-color: #046B26;">
+                <button type="submit" id="btnSubmitComplete" class="btn btn-sm text-white fw-semibold px-4" style="background-color: #046B26; border-color: #046B26;">
                     <i class="bi bi-check2-circle me-1"></i>Simpan &amp; Selesaikan
                 </button>
             </div>
@@ -433,137 +682,129 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
-    const toastEl = document.getElementById('plToast');
-    const toastText = document.getElementById('plToastText');
-    const toastIcon = document.getElementById('plToastIcon');
+    const toastEl = document.getElementById('kbSaveToast');
+    const toastMsgEl = document.getElementById('kbSaveToastMsg');
     let toastTimer = null;
 
     function showToast(msg, isError = false) {
-        if (!toastEl) return;
+        if (!toastEl || !toastMsgEl) return;
+        toastMsgEl.textContent = msg;
         toastEl.classList.toggle('is-error', isError);
-        if (toastIcon) toastIcon.className = isError ? 'bi bi-exclamation-triangle-fill' : 'bi bi-check-circle-fill';
-        if (toastText) toastText.textContent = msg;
-        toastEl.style.display = 'inline-flex';
+        toastEl.style.display = 'flex';
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 3200);
     }
 
-    // 1. Dual-View Toggle (Kanban | Tabel)
-    document.querySelectorAll('.pl-view-switch button[data-view]').forEach(btn => {
+    function escHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    // 1. Switcher Kanban | Tabel
+    document.querySelectorAll('.pl-view-switch button[data-view-mode]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-            const view = this.getAttribute('data-view');
+            const mode = this.getAttribute('data-view-mode');
             document.querySelectorAll('.pl-view-switch button').forEach(b => b.classList.toggle('is-active', b === this));
-            document.querySelectorAll('.pl-kanban-wrap').forEach(el => el.classList.toggle('d-none', view !== 'kanban'));
-            document.querySelectorAll('.pl-table-wrap').forEach(el => el.classList.toggle('d-none', view !== 'table'));
+            document.querySelectorAll('.view-section-kanban').forEach(el => el.classList.toggle('d-none', mode !== 'kanban'));
+            document.querySelectorAll('.view-section-table').forEach(el => el.classList.toggle('d-none', mode !== 'table'));
         });
     });
 
-    // 2. Live Filter Jenis & Pencarian
-    const filterJenis = document.getElementById('filterJenisLayanan');
-    const searchInput = document.getElementById('searchLayananTicket');
+    // 2. Refresh column counts & empty placeholders
+    function syncBoardState(boardEl) {
+        if (!boardEl) return;
+        boardEl.querySelectorAll('.kb-col').forEach(col => {
+            const dz = col.querySelector('.kb-dropzone');
+            const cards = dz.querySelectorAll('.kb-card');
+            const countEl = col.querySelector('.kb-col-count');
+            if (countEl) countEl.textContent = cards.length;
 
-    function updateBoardCounts(boardEl) {
-        boardEl.querySelectorAll('.pl-kanban-col').forEach(col => {
-            const cards = col.querySelectorAll('.pl-kcard:not(.d-none)');
-            const badge = col.querySelector('.pl-col-count');
-            const empty = col.querySelector('.pl-kanban-empty');
-            if (badge) badge.textContent = cards.length;
-            if (empty) empty.classList.toggle('d-none', cards.length > 0);
+            let emptyEl = dz.querySelector('.kb-empty');
+            if (cards.length === 0) {
+                if (!emptyEl) {
+                    emptyEl = document.createElement('div');
+                    emptyEl.className = 'kb-empty';
+                    emptyEl.textContent = 'Belum ada tiket';
+                    dz.appendChild(emptyEl);
+                }
+            } else if (emptyEl) {
+                emptyEl.remove();
+            }
         });
     }
 
-    function applyFilters() {
-        const jenis = filterJenis?.value || 'all';
-        const q = (searchInput?.value || '').trim().toLowerCase();
+    function updateCardActionButtons(card, newStatus) {
+        card.setAttribute('data-status', newStatus);
+        const actionsEl = card.querySelector('.kb-card-actions');
+        if (!actionsEl) return;
+        const id = card.getAttribute('data-ticket-id');
+        const kode = escHtml(card.getAttribute('data-kode'));
+        const judul = escHtml(card.getAttribute('data-judul'));
 
-        document.querySelectorAll('.pl-kcard').forEach(card => {
-            const matchJenis = jenis === 'all' || card.getAttribute('data-jenis') === jenis;
-            const matchQ = !q || (card.getAttribute('data-search') || '').includes(q);
-            card.classList.toggle('d-none', !(matchJenis && matchQ));
-        });
-
-        document.querySelectorAll('.pl-trow').forEach(row => {
-            const matchJenis = jenis === 'all' || row.getAttribute('data-jenis') === jenis;
-            const matchQ = !q || (row.getAttribute('data-search') || '').includes(q);
-            row.classList.toggle('d-none', !(matchJenis && matchQ));
-        });
-
-        document.querySelectorAll('.pl-kanban-wrap').forEach(updateBoardCounts);
+        if (newStatus === 'Menunggu') {
+            actionsEl.innerHTML = `<button type="button" class="btn btn-sm text-white fw-semibold px-2 py-0.5 rounded-2 btn-kb-start" style="background-color:#046B26;border-color:#046B26;font-size:0.72rem;" data-id="${id}"><i class="bi bi-play-fill"></i> Mulai</button>`;
+        } else if (newStatus === 'Sedang Ditangani') {
+            actionsEl.innerHTML = `<button type="button" class="btn btn-sm text-white fw-semibold px-2 py-0.5 rounded-2 btn-kb-complete" style="background-color:#046B26;border-color:#046B26;font-size:0.72rem;" data-id="${id}" data-kode="${kode}" data-judul="${judul}"><i class="bi bi-check-lg"></i> Selesai</button>`;
+        } else {
+            actionsEl.innerHTML = `<span class="small fw-semibold" style="color:#046B26;font-size:0.72rem;"><i class="bi bi-check2-all"></i> Tuntas</span>`;
+        }
     }
 
-    if (filterJenis) filterJenis.addEventListener('change', applyFilters);
-    if (searchInput) searchInput.addEventListener('input', applyFilters);
+    // 3. AJAX Move without Refresh
+    function performMoveCard(card, targetDropzone, targetStatus) {
+        const boardEl = card.closest('.kb-board');
+        const origDropzone = card.parentElement;
+        const origStatus = card.getAttribute('data-status');
+        const ticketId = card.getAttribute('data-ticket-id');
 
-    // 3. Helper Sinkronisasi Card DOM ke Status Baru (Tanpa Refresh)
-    function moveCardToStatusUI(card, targetStatus, extra = {}) {
-        const board = card.closest('.pl-kanban-wrap');
-        if (!board) return;
-        const targetZone = board.querySelector(`.pl-kanban-dropzone[data-status="${targetStatus}"]`);
-        if (!targetZone) return;
+        if (origStatus === targetStatus) return;
 
-        card.setAttribute('data-status', targetStatus);
-        targetZone.prepend(card);
+        // Optimistic UI move
+        targetDropzone.prepend(card);
+        updateCardActionButtons(card, targetStatus);
+        syncBoardState(boardEl);
 
-        // Update tombol cepat di kartu
-        const actionsWrap = card.querySelector('.pl-kcard-actions');
-        const btnStart = card.querySelector('.btn-quick-move');
-        const btnComplete = card.querySelector('.btn-quick-complete');
-        if (actionsWrap) {
-            actionsWrap.classList.toggle('d-none', targetStatus === 'Selesai');
-        }
-        if (btnStart) {
-            btnStart.classList.toggle('d-none', targetStatus !== 'Menunggu');
-        }
-        if (btnComplete) {
-            const isWorking = targetStatus === 'Sedang Ditangani';
-            btnComplete.style.backgroundColor = isWorking ? '#046B26' : '#ffffff';
-            btnComplete.style.color = isWorking ? '#ffffff' : '#046B26';
-        }
-
-        // Update catatan hasil jika selesai
-        if (targetStatus === 'Selesai' && extra.catatan_penyelesaian) {
-            const resWrap = card.querySelector('.pl-kcard-result');
-            const resTxt = card.querySelector('.pl-result-text');
-            if (resWrap) resWrap.classList.remove('d-none');
-            if (resTxt) resTxt.textContent = extra.catatan_penyelesaian;
-        }
-
-        // Sinkronkan juga baris tabel alternatif
-        const ticketId = card.getAttribute('data-id');
-        document.querySelectorAll(`.pl-trow[data-id="${ticketId}"] .pl-trow-status`).forEach(td => {
-            if (targetStatus === 'Menunggu') td.innerHTML = '<span class="pl-status pl-status-wait"><i class="bi bi-clock"></i>Menunggu</span>';
-            else if (targetStatus === 'Sedang Ditangani') td.innerHTML = '<span class="pl-status pl-status-active"><i class="bi bi-play-circle-fill"></i>Ditangani</span>';
-            else td.innerHTML = '<span class="pl-status pl-status-done"><i class="bi bi-check2-circle"></i>Selesai</span>';
-        });
-
-        updateBoardCounts(board);
-    }
-
-    function sendMoveAjax(card, targetStatus, payload = {}) {
-        const ticketId = card.getAttribute('data-id');
-        return fetch(`{{ url('permintaan-layanan') }}/${ticketId}/move`, {
+        fetch(`{{ url('permintaan-layanan') }}/${ticketId}/move`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
                 'X-CSRF-TOKEN': csrfToken
             },
-            body: JSON.stringify(Object.assign({ target_status: targetStatus }, payload))
-        }).then(r => r.json());
+            body: JSON.stringify({ status: targetStatus })
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.success) {
+                showToast(res.message || 'Status tiket tersimpan otomatis.');
+            } else {
+                origDropzone.prepend(card);
+                updateCardActionButtons(card, origStatus);
+                syncBoardState(boardEl);
+                showToast(res.message || 'Gagal memindahkan tiket.', true);
+            }
+        })
+        .catch(() => {
+            origDropzone.prepend(card);
+            updateCardActionButtons(card, origStatus);
+            syncBoardState(boardEl);
+            showToast('Terjadi kesalahan jaringan saat menyimpan status.', true);
+        });
     }
 
-    // 4. Modal Selesaikan (AJAX Tanpa Refresh)
+    // 4. Modal Selesaikan (AJAX Zero-Refresh)
     const completeModalEl = document.getElementById('modalCompleteLayanan');
     const completeForm = document.getElementById('formCompleteLayanan');
     const completeKode = document.getElementById('completeKodeLabel');
     const completeJudul = document.getElementById('completeJudulLabel');
     const inputCatatan = document.getElementById('inputCompleteCatatan');
     const inputDurasi = document.getElementById('inputCompleteDurasi');
-    const btnSubmitComplete = document.getElementById('btnSubmitCompleteLayanan');
+    const btnSubmitComplete = document.getElementById('btnSubmitComplete');
     let pendingCompleteCard = null;
+    let pendingCompleteDropzone = null;
 
-    function openCompleteModal(card) {
+    function openCompleteModal(card, targetDropzone) {
         pendingCompleteCard = card;
+        pendingCompleteDropzone = targetDropzone;
         if (completeKode) completeKode.textContent = card.getAttribute('data-kode') || '';
         if (completeJudul) completeJudul.textContent = card.getAttribute('data-judul') || '';
         if (inputCatatan) inputCatatan.value = '';
@@ -571,37 +812,49 @@ document.addEventListener('DOMContentLoaded', function () {
         bootstrap.Modal.getOrCreateInstance(completeModalEl).show();
     }
 
-    document.querySelectorAll('.btn-pl-preset').forEach(btn => {
-        btn.addEventListener('click', () => {
-            if (inputDurasi) inputDurasi.value = btn.getAttribute('data-menit');
-        });
-    });
-
     if (completeForm) {
         completeForm.addEventListener('submit', function (e) {
             e.preventDefault();
             if (!pendingCompleteCard) return;
-
+            const ticketId = pendingCompleteCard.getAttribute('data-ticket-id');
             const catatan = (inputCatatan?.value || '').trim();
+            const durasiMenit = parseInt(inputDurasi?.value || '0', 10) || null;
             if (!catatan) return;
-            const durasi = inputDurasi?.value ? parseInt(inputDurasi.value, 10) : null;
 
             const origHtml = btnSubmitComplete.innerHTML;
             btnSubmitComplete.disabled = true;
             btnSubmitComplete.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan...';
 
-            sendMoveAjax(pendingCompleteCard, 'Selesai', {
-                catatan_penyelesaian: catatan,
-                durasi_menit: durasi
+            fetch(`{{ url('permintaan-layanan') }}/${ticketId}/complete`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                body: JSON.stringify({
+                    catatan_penyelesaian: catatan,
+                    durasi_menit: durasiMenit
+                })
             })
+            .then(r => r.json())
             .then(res => {
                 btnSubmitComplete.disabled = false;
                 btnSubmitComplete.innerHTML = origHtml;
                 if (res.success) {
+                    const boardEl = pendingCompleteCard.closest('.kb-board');
+                    const doneDz = pendingCompleteDropzone || boardEl.querySelector('.kb-dropzone[data-status="Selesai"]');
+                    if (doneDz) doneDz.prepend(pendingCompleteCard);
+                    updateCardActionButtons(pendingCompleteCard, 'Selesai');
+                    const slot = pendingCompleteCard.querySelector('.kb-result-slot');
+                    if (slot) {
+                        slot.innerHTML = `<div class="kb-result-box"><strong>Hasil:</strong> ${escHtml(res.catatan_penyelesaian || catatan)}</div>`;
+                    }
+                    syncBoardState(boardEl);
                     bootstrap.Modal.getInstance(completeModalEl)?.hide();
-                    moveCardToStatusUI(pendingCompleteCard, 'Selesai', { catatan_penyelesaian: res.catatan_penyelesaian });
-                    showToast(res.message);
+                    showToast(res.message || 'Tiket selesai & tersimpan otomatis.');
                     pendingCompleteCard = null;
+                    pendingCompleteDropzone = null;
                 } else {
                     showToast(res.message || 'Gagal menyelesaikan tiket.', true);
                 }
@@ -614,101 +867,76 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 5. Drag-and-Drop HTML5 pada Board yang Diizinkan ($canDrag = true)
+    document.querySelectorAll('.btn-pl-preset').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (inputDurasi) inputDurasi.value = this.getAttribute('data-menit');
+        });
+    });
+
+    // 5. HTML5 Drag & Drop Events (Hanya untuk papan dengan data-can-drag="1")
     let draggedCard = null;
 
-    document.querySelectorAll('.pl-kcard.is-draggable').forEach(card => {
-        card.addEventListener('dragstart', function (e) {
-            draggedCard = this;
-            this.classList.add('is-dragging');
+    document.querySelectorAll('.kb-board[data-can-drag="1"]').forEach(boardEl => {
+        boardEl.addEventListener('dragstart', function (e) {
+            const card = e.target.closest('.kb-card.is-draggable');
+            if (!card) return;
+            draggedCard = card;
+            card.classList.add('is-dragging');
             e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/plain', this.getAttribute('data-id'));
+            e.dataTransfer.setData('text/plain', card.getAttribute('data-ticket-id') || '');
         });
 
-        card.addEventListener('dragend', function () {
-            this.classList.remove('is-dragging');
-            document.querySelectorAll('.pl-kanban-dropzone.is-dragover').forEach(z => z.classList.remove('is-dragover'));
+        boardEl.addEventListener('dragend', function () {
+            if (draggedCard) draggedCard.classList.remove('is-dragging');
             draggedCard = null;
-        });
-    });
-
-    document.querySelectorAll('.pl-kanban-dropzone.is-droppable').forEach(zone => {
-        zone.addEventListener('dragover', function (e) {
-            if (!draggedCard) return;
-            // Pastikan kartu hanya bisa di-drop di board yang sama
-            if (draggedCard.closest('.pl-kanban-wrap') !== this.closest('.pl-kanban-wrap')) return;
-            e.preventDefault();
-            e.dataTransfer.dropEffect = 'move';
-            this.classList.add('is-dragover');
+            boardEl.querySelectorAll('.kb-dropzone').forEach(dz => dz.classList.remove('is-drag-over'));
         });
 
-        zone.addEventListener('dragleave', function () {
-            this.classList.remove('is-dragover');
+        boardEl.querySelectorAll('.kb-dropzone').forEach(dz => {
+            dz.addEventListener('dragover', function (e) {
+                if (!draggedCard) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                this.classList.add('is-drag-over');
+            });
+
+            dz.addEventListener('dragleave', function () {
+                this.classList.remove('is-drag-over');
+            });
+
+            dz.addEventListener('drop', function (e) {
+                e.preventDefault();
+                this.classList.remove('is-drag-over');
+                if (!draggedCard) return;
+
+                const targetStatus = this.getAttribute('data-status');
+                const origStatus = draggedCard.getAttribute('data-status');
+                if (targetStatus === origStatus) return;
+
+                if (targetStatus === 'Selesai') {
+                    openCompleteModal(draggedCard, this);
+                } else {
+                    performMoveCard(draggedCard, this, targetStatus);
+                }
+            });
         });
 
-        zone.addEventListener('drop', function (e) {
-            e.preventDefault();
-            this.classList.remove('is-dragover');
-            if (!draggedCard) return;
-            if (draggedCard.closest('.pl-kanban-wrap') !== this.closest('.pl-kanban-wrap')) return;
-
-            const card = draggedCard;
-            const currentStatus = card.getAttribute('data-status');
-            const targetStatus = this.getAttribute('data-status');
-            if (currentStatus === targetStatus) return;
-
-            if (targetStatus === 'Selesai') {
-                openCompleteModal(card);
+        // Delegate tombol cepat Mulai / Selesai (ramah HP/Mobile, juga tanpa refresh!)
+        boardEl.addEventListener('click', function (e) {
+            const btnStart = e.target.closest('.btn-kb-start');
+            if (btnStart) {
+                const card = btnStart.closest('.kb-card');
+                const activeDz = boardEl.querySelector('.kb-dropzone[data-status="Sedang Ditangani"]');
+                if (card && activeDz) performMoveCard(card, activeDz, 'Sedang Ditangani');
                 return;
             }
-
-            // Optimistic UI update + AJAX simpan otomatis tanpa refresh
-            moveCardToStatusUI(card, targetStatus);
-            sendMoveAjax(card, targetStatus)
-                .then(res => {
-                    if (res.success) {
-                        showToast(res.message);
-                    } else {
-                        moveCardToStatusUI(card, currentStatus);
-                        showToast(res.message || 'Gagal memindahkan kartu.', true);
-                    }
-                })
-                .catch(() => {
-                    moveCardToStatusUI(card, currentStatus);
-                    showToast('Gagal menyimpan perubahan.', true);
-                });
+            const btnDone = e.target.closest('.btn-kb-complete');
+            if (btnDone) {
+                const card = btnDone.closest('.kb-card');
+                const doneDz = boardEl.querySelector('.kb-dropzone[data-status="Selesai"]');
+                if (card) openCompleteModal(card, doneDz);
+            }
         });
-    });
-
-    // 6. Tombol Cepat di Kartu (Mulai & Selesaikan, AJAX tanpa refresh)
-    document.addEventListener('click', function (e) {
-        const btnMove = e.target.closest('.btn-quick-move');
-        if (btnMove) {
-            const card = btnMove.closest('.pl-kcard');
-            if (!card) return;
-            const targetStatus = btnMove.getAttribute('data-target');
-            const prevStatus = card.getAttribute('data-status');
-            moveCardToStatusUI(card, targetStatus);
-            sendMoveAjax(card, targetStatus)
-                .then(res => {
-                    if (res.success) showToast(res.message);
-                    else {
-                        moveCardToStatusUI(card, prevStatus);
-                        showToast(res.message || 'Gagal memperbarui status.', true);
-                    }
-                })
-                .catch(() => {
-                    moveCardToStatusUI(card, prevStatus);
-                    showToast('Terjadi kesalahan jaringan.', true);
-                });
-            return;
-        }
-
-        const btnComp = e.target.closest('.btn-quick-complete');
-        if (btnComp) {
-            const card = btnComp.closest('.pl-kcard');
-            if (card) openCompleteModal(card);
-        }
     });
 });
 </script>

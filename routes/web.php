@@ -286,9 +286,9 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
     Route::prefix('permintaan-layanan')->name('permintaan-layanan.')->group(function () {
         Route::get('/', [\App\Http\Controllers\PermintaanLayananController::class, 'index'])->name('index');
         Route::post('/', [\App\Http\Controllers\PermintaanLayananController::class, 'store'])->name('store');
+        Route::post('/{permintaanLayanan}/move', [\App\Http\Controllers\PermintaanLayananController::class, 'move'])->name('move');
         Route::post('/{permintaanLayanan}/start', [\App\Http\Controllers\PermintaanLayananController::class, 'start'])->name('start');
         Route::post('/{permintaanLayanan}/complete', [\App\Http\Controllers\PermintaanLayananController::class, 'complete'])->name('complete');
-        Route::post('/{permintaanLayanan}/move', [\App\Http\Controllers\PermintaanLayananController::class, 'moveStatus'])->name('move');
         Route::post('/{permintaanLayanan}/cancel', [\App\Http\Controllers\PermintaanLayananController::class, 'cancel'])->name('cancel');
         Route::get('/{permintaanLayanan}/lampiran', [\App\Http\Controllers\PermintaanLayananController::class, 'lampiran'])->name('lampiran');
     });
