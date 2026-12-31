@@ -287,6 +287,7 @@ Route::middleware(['auth', 'checkrole'])->group(function () {
         Route::get('/', [\App\Http\Controllers\PermintaanLayananController::class, 'index'])->name('index');
         Route::post('/', [\App\Http\Controllers\PermintaanLayananController::class, 'store'])->name('store');
         Route::post('/{permintaanLayanan}/move', [\App\Http\Controllers\PermintaanLayananController::class, 'move'])->name('move');
+        Route::post('/{permintaanLayanan}/color', [\App\Http\Controllers\PermintaanLayananController::class, 'updateColor'])->name('color');
         Route::post('/{permintaanLayanan}/start', [\App\Http\Controllers\PermintaanLayananController::class, 'start'])->name('start');
         Route::post('/{permintaanLayanan}/complete', [\App\Http\Controllers\PermintaanLayananController::class, 'complete'])->name('complete');
         Route::post('/{permintaanLayanan}/cancel', [\App\Http\Controllers\PermintaanLayananController::class, 'cancel'])->name('cancel');

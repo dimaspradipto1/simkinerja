@@ -128,21 +128,30 @@
         border-radius: 8px;
     }
 
-    /* Kanban Card */
+    /* Kanban Card (Structured Executive Trello Style with Custom Color Cover) */
     .kb-card {
         background-color: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 9px;
-        padding: 12px 13px;
+        border-radius: 10px;
+        overflow: hidden;
         box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
         transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+    }
+    .kb-card-cover {
+        height: 5px;
+        width: 100%;
+        background-color: #046B26;
+        transition: background-color 0.2s ease;
+    }
+    .kb-card-body {
+        padding: 13px 14px 12px 14px;
     }
     .kb-card.is-draggable {
         cursor: grab;
     }
     .kb-card.is-draggable:hover {
-        border-color: #046B26;
-        box-shadow: 0 4px 12px rgba(4, 107, 38, 0.08);
+        border-color: #cbd5e1;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
         transform: translateY(-1px);
     }
     .kb-card.is-dragging {
@@ -153,47 +162,92 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 6px;
-        margin-bottom: 7px;
+        gap: 8px;
+        margin-bottom: 9px;
     }
     .kb-code {
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 0.72rem;
+        font-size: 0.71rem;
         font-weight: 700;
-        color: #475569;
+        color: #64748b;
+        letter-spacing: 0.02em;
     }
     .kb-title {
-        font-size: 0.85rem;
+        font-size: 0.90rem;
         font-weight: 700;
         color: #0f172a;
-        line-height: 1.35;
-        margin-bottom: 6px;
+        line-height: 1.38;
+        margin-bottom: 8px;
+        word-break: break-word;
     }
-    .kb-meta {
-        font-size: 0.74rem;
-        color: #64748b;
+    .kb-desc-note {
+        font-size: 0.76rem;
+        color: #475569;
+        line-height: 1.4;
+        padding: 5px 9px;
+        margin-bottom: 10px;
+        border-left: 2px solid #cbd5e1;
+        background-color: #f8fafc;
+        border-radius: 0 5px 5px 0;
+    }
+    .kb-meta-list {
         display: flex;
         flex-direction: column;
-        gap: 3px;
+        gap: 6px;
+        font-size: 0.75rem;
+        color: #475569;
     }
-    .kb-result-box {
-        margin-top: 8px;
-        padding: 7px 9px;
-        border-radius: 6px;
-        background-color: #E8F5EC;
-        border: 1px solid #bbf7d0;
-        color: #034418;
-        font-size: 0.74rem;
-        line-height: 1.35;
+    .kb-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        line-height: 1.3;
+    }
+    .kb-meta-icon {
+        width: 18px;
+        text-align: center;
+        color: #64748b;
+        flex-shrink: 0;
+        font-size: 0.80rem;
+    }
+    .kb-avatar-mini {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background-color: #046B26;
+        color: #ffffff;
+        font-size: 0.62rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .kb-color-swatch {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 2px solid #ffffff;
+        box-shadow: 0 0 0 1px #cbd5e1;
+        cursor: pointer;
+        padding: 0;
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .kb-color-swatch:hover {
+        transform: scale(1.15);
+    }
+    .kb-color-swatch.is-selected {
+        box-shadow: 0 0 0 2px #0f172a;
+        transform: scale(1.1);
     }
     .kb-card-footer {
-        margin-top: 10px;
-        padding-top: 8px;
+        margin-top: 11px;
+        padding-top: 9px;
         border-top: 1px solid #f1f5f9;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 6px;
+        gap: 8px;
     }
     .kb-empty {
         text-align: center;
@@ -411,86 +465,129 @@
 
                                 <div class="kb-dropzone" data-status="{{ $statusKey }}">
                                     @forelse($colTickets as $tk)
+                                        @php
+                                            $cardColor = $tk->effective_color;
+                                            $personName = $boardKey === 'saya'
+                                                ? ($tk->assignee->name ?? '-')
+                                                : ($tk->requester->name ?? '-');
+                                            $pParts = array_values(array_filter(explode(' ', trim(explode(',', $personName)[0] ?? ''))));
+                                            $pInit = strtoupper((isset($pParts[0]) ? mb_substr($pParts[0], 0, 1) : '') . (isset($pParts[1]) ? mb_substr($pParts[1], 0, 1) : '')) ?: 'ST';
+                                        @endphp
                                         <div class="kb-card {{ $board['can_drag'] ? 'is-draggable' : '' }}"
                                              draggable="{{ $board['can_drag'] ? 'true' : 'false' }}"
                                              data-ticket-id="{{ $tk->id }}"
                                              data-kode="{{ $tk->kode_tiket }}"
                                              data-judul="{{ $tk->judul }}"
-                                             data-status="{{ $tk->status }}">
-                                            <div class="kb-card-top">
-                                                <div class="d-flex align-items-center gap-1.5 flex-wrap">
-                                                    <span class="kb-code">{{ $tk->kode_tiket }}</span>
-                                                    <span class="pl-jenis-tag">{{ $tk->jenis_layanan }}</span>
-                                                    @if(in_array($tk->prioritas, ['Tinggi', 'Mendesak'], true))
-                                                        <span class="pl-urgent-tag"><i class="bi bi-exclamation-circle-fill"></i>Tinggi</span>
-                                                    @elseif($tk->prioritas === 'Sedang')
-                                                        <span class="badge rounded-2 fw-bold" style="background-color: #FEF9C3; color: #854d0e; border: 1px solid #fde047; font-size: 0.67rem;">Sedang</span>
-                                                    @endif
-                                                </div>
-                                                @if($board['can_drag'])
-                                                    <i class="bi bi-grip-vertical text-muted" title="Seret untuk pindahkan status"></i>
-                                                @endif
-                                            </div>
+                                             data-status="{{ $tk->status }}"
+                                             data-color="{{ $cardColor }}">
+                                            <!-- Custom Color Cover Strip -->
+                                            <div class="kb-card-cover" style="background-color: {{ $cardColor }};"></div>
 
-                                            <div class="kb-title">{{ $tk->judul }}</div>
-
-                                            <div class="kb-meta">
-                                                @if($tk->lokasi)
-                                                    <div><i class="bi bi-geo-alt me-1"></i>{{ $tk->lokasi }}</div>
-                                                @endif
-                                                @if($tk->deskripsi)
-                                                    <div class="text-secondary">{{ \Illuminate\Support\Str::limit($tk->deskripsi, 110) }}</div>
-                                                @endif
-                                                @if($boardKey === 'saya')
-                                                    <div><i class="bi bi-person-gear me-1"></i>Staf LPTI: <strong class="text-dark">{{ $tk->assignee->name ?? '-' }}</strong></div>
-                                                @elseif($boardKey === 'masuk')
-                                                    <div><i class="bi bi-person me-1"></i>Pemohon: <strong class="text-dark">{{ $tk->requester->name ?? '-' }}</strong>{{ $tk->requester?->unit ? ' (' . $tk->requester->unit . ')' : '' }}</div>
-                                                @else
-                                                    <div><i class="bi bi-person me-1"></i>{{ $tk->requester->name ?? '-' }} &rarr; <strong class="text-dark">{{ $tk->assignee->name ?? '-' }}</strong></div>
-                                                @endif
-                                                @if($tk->lampiran)
-                                                    <div>
-                                                        <a href="{{ route('permintaan-layanan.lampiran', $tk->id) }}" target="_blank" class="text-decoration-none fw-semibold" style="color: #046B26;">
-                                                            <i class="bi bi-paperclip me-1"></i>Lihat Lampiran
-                                                        </a>
+                                            <div class="kb-card-body">
+                                                <div class="kb-card-top">
+                                                    <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                                                        <span class="kb-code">{{ $tk->kode_tiket }}</span>
+                                                        <span class="pl-jenis-tag">{{ $tk->jenis_layanan }}</span>
                                                     </div>
-                                                @endif
-                                            </div>
+                                                    <div class="d-flex align-items-center gap-1.5 flex-shrink-0">
+                                                        @if(in_array($tk->prioritas, ['Tinggi', 'Mendesak'], true))
+                                                            <span class="pl-urgent-tag"><i class="bi bi-exclamation-circle-fill"></i>Tinggi</span>
+                                                        @elseif($tk->prioritas === 'Sedang')
+                                                            <span class="badge rounded-2 fw-bold" style="background-color: #FEF9C3; color: #854d0e; border: 1px solid #fde047; font-size: 0.67rem;">Sedang</span>
+                                                        @endif
 
-                                            <div class="kb-result-slot">
-                                                @if($tk->catatan_penyelesaian)
-                                                    <div class="kb-result-box">
-                                                        <strong>Hasil:</strong> {{ $tk->catatan_penyelesaian }}
-                                                    </div>
-                                                @endif
-                                            </div>
-
-                                            <div class="kb-card-footer">
-                                                <span class="text-muted" style="font-size: 0.71rem;">
-                                                    <i class="bi bi-clock me-1"></i>{{ $tk->created_at?->translatedFormat('d M, H:i') }}
-                                                </span>
-
-                                                @if($board['can_drag'])
-                                                    <div class="kb-card-actions d-inline-flex gap-1">
-                                                        @if($tk->status === 'Menunggu')
-                                                            <button type="button" class="btn btn-sm text-white fw-semibold px-2 py-0.5 rounded-2 btn-kb-start"
-                                                                    style="background-color: #046B26; border-color: #046B26; font-size: 0.72rem;"
-                                                                    data-id="{{ $tk->id }}">
-                                                                <i class="bi bi-play-fill"></i> Mulai
-                                                            </button>
-                                                        @elseif($tk->status === 'Sedang Ditangani')
-                                                            <button type="button" class="btn btn-sm text-white fw-semibold px-2 py-0.5 rounded-2 btn-kb-complete"
-                                                                    style="background-color: #046B26; border-color: #046B26; font-size: 0.72rem;"
-                                                                    data-id="{{ $tk->id }}" data-kode="{{ $tk->kode_tiket }}" data-judul="{{ $tk->judul }}">
-                                                                <i class="bi bi-check-lg"></i> Selesai
-                                                            </button>
-                                                        @elseif($tk->status === 'Selesai')
-                                                            <span class="small fw-semibold" style="color: #046B26; font-size: 0.72rem;">
-                                                                <i class="bi bi-check2-all"></i> Tuntas
-                                                            </span>
+                                                        @if($board['can_drag'])
+                                                            <div class="dropdown">
+                                                                <button type="button" class="btn btn-link btn-sm p-0 text-muted" data-bs-toggle="dropdown" aria-expanded="false" title="Ubah warna label tiket" style="line-height: 1;">
+                                                                    <i class="bi bi-palette" style="font-size: 0.80rem;"></i>
+                                                                </button>
+                                                                <div class="dropdown-menu dropdown-menu-end p-2 shadow-sm border" style="min-width: 175px;">
+                                                                    <div class="small fw-bold text-muted mb-1.5 px-1" style="font-size: 0.68rem;">WARNA TIKET</div>
+                                                                    <div class="d-flex flex-wrap gap-1.5 px-1">
+                                                                        @foreach(\App\Models\PermintaanLayanan::COLOR_PALETTE as $hex => $cName)
+                                                                            <button type="button"
+                                                                                    class="kb-color-swatch btn-kb-set-color {{ strtolower($cardColor) === strtolower($hex) ? 'is-selected' : '' }}"
+                                                                                    style="background-color: {{ $hex }};"
+                                                                                    data-ticket-id="{{ $tk->id }}"
+                                                                                    data-color="{{ $hex }}"
+                                                                                    title="{{ $cName }}"></button>
+                                                                        @endforeach
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <i class="bi bi-grip-vertical text-muted" title="Seret untuk pindahkan status" style="font-size: 0.85rem;"></i>
                                                         @endif
                                                     </div>
+                                                </div>
+
+                                                <div class="kb-title">{{ $tk->judul }}</div>
+
+                                                @if($tk->deskripsi)
+                                                    <div class="kb-desc-note">{{ \Illuminate\Support\Str::limit($tk->deskripsi, 110) }}</div>
                                                 @endif
+
+                                                <div class="kb-meta-list">
+                                                    @if($tk->lokasi)
+                                                        <div class="kb-meta-item">
+                                                            <span class="kb-meta-icon"><i class="bi bi-geo-alt-fill"></i></span>
+                                                            <span>{{ $tk->lokasi }}</span>
+                                                        </div>
+                                                    @endif
+                                                    <div class="kb-meta-item">
+                                                        <span class="kb-avatar-mini" style="background-color: {{ $cardColor }};">{{ $pInit }}</span>
+                                                        <div class="lh-sm">
+                                                            @if($boardKey === 'saya')
+                                                                <span class="text-muted">Staf LPTI:</span> <strong class="text-dark">{{ $tk->assignee->name ?? '-' }}</strong>
+                                                            @elseif($boardKey === 'masuk')
+                                                                <span class="text-muted">Pemohon:</span> <strong class="text-dark">{{ $tk->requester->name ?? '-' }}</strong>{{ $tk->requester?->unit ? ' · ' . $tk->requester->unit : '' }}
+                                                            @else
+                                                                <strong class="text-dark">{{ $tk->requester->name ?? '-' }}</strong> <span class="text-muted">&rarr;</span> <strong class="text-dark">{{ $tk->assignee->name ?? '-' }}</strong>
+                                                            @endif
+                                                        </div>
+                                                    </div>
+                                                    @if($tk->lampiran)
+                                                        <div class="kb-meta-item">
+                                                            <span class="kb-meta-icon"><i class="bi bi-paperclip" style="color: #046B26;"></i></span>
+                                                            <a href="{{ route('permintaan-layanan.lampiran', $tk->id) }}" target="_blank" class="text-decoration-none fw-semibold" style="color: #046B26;">Lihat Lampiran</a>
+                                                        </div>
+                                                    @endif
+                                                </div>
+
+                                                <div class="kb-result-slot">
+                                                    @if($tk->catatan_penyelesaian)
+                                                        <div class="kb-result-box" style="margin-top: 9px; padding: 7px 9px; border-radius: 6px; background-color: #E8F5EC; border: 1px solid #bbf7d0; color: #034418; font-size: 0.74rem;">
+                                                            <strong>Hasil:</strong> {{ $tk->catatan_penyelesaian }}
+                                                        </div>
+                                                    @endif
+                                                </div>
+
+                                                <div class="kb-card-footer">
+                                                    <span class="text-muted d-inline-flex align-items-center gap-1" style="font-size: 0.71rem;">
+                                                        <i class="bi bi-clock"></i>{{ $tk->created_at?->translatedFormat('d M, H:i') }}
+                                                    </span>
+
+                                                    @if($board['can_drag'])
+                                                        <div class="kb-card-actions d-inline-flex gap-1">
+                                                            @if($tk->status === 'Menunggu')
+                                                                <button type="button" class="btn btn-sm text-white fw-semibold px-2.5 py-0.5 rounded-2 btn-kb-start"
+                                                                        style="background-color: #046B26; border-color: #046B26; font-size: 0.72rem;"
+                                                                        data-id="{{ $tk->id }}">
+                                                                    <i class="bi bi-play-fill"></i> Mulai
+                                                                </button>
+                                                            @elseif($tk->status === 'Sedang Ditangani')
+                                                                <button type="button" class="btn btn-sm text-white fw-semibold px-2.5 py-0.5 rounded-2 btn-kb-complete"
+                                                                        style="background-color: #046B26; border-color: #046B26; font-size: 0.72rem;"
+                                                                        data-id="{{ $tk->id }}" data-kode="{{ $tk->kode_tiket }}" data-judul="{{ $tk->judul }}">
+                                                                    <i class="bi bi-check-lg"></i> Selesai
+                                                                </button>
+                                                            @elseif($tk->status === 'Selesai')
+                                                                <span class="small fw-semibold" style="color: #046B26; font-size: 0.72rem;">
+                                                                    <i class="bi bi-check2-all"></i> Tuntas
+                                                                </span>
+                                                            @endif
+                                                        </div>
+                                                    @endif
+                                                </div>
                                             </div>
                                         </div>
                                     @empty
@@ -637,6 +734,20 @@
                         </div>
                     </div>
                     <div class="col-12">
+                        <label class="form-label small fw-bold d-block">Warna Label Tiket (Opsional)</label>
+                        <input type="hidden" name="warna_tiket" id="inputCreateWarnaTiket" value="#046B26">
+                        <div class="d-flex flex-wrap align-items-center gap-2" id="createColorPalette">
+                            @foreach(\App\Models\PermintaanLayanan::COLOR_PALETTE as $hex => $cName)
+                                <button type="button"
+                                        class="kb-color-swatch btn-create-color {{ $hex === '#046B26' ? 'is-selected' : '' }}"
+                                        style="background-color: {{ $hex }}; width: 24px; height: 24px;"
+                                        data-color="{{ $hex }}"
+                                        title="{{ $cName }}"></button>
+                            @endforeach
+                            <span class="small text-muted ms-1" id="createColorNameLabel">Hijau UIS</span>
+                        </div>
+                    </div>
+                    <div class="col-12">
                         <label class="form-label small fw-bold">Keterangan Tambahan (Opsional)</label>
                         <textarea name="deskripsi" class="form-control form-control-sm" rows="3" placeholder="Jelaskan detail kendala agar teknisi bisa menyiapkan peralatan..."></textarea>
                     </div>
@@ -754,6 +865,54 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
     syncPrioritasStyles();
+
+    // 0b. Custom Color Picker di Modal Buat Permintaan
+    const createColorInput = document.getElementById('inputCreateWarnaTiket');
+    const createColorNameEl = document.getElementById('createColorNameLabel');
+    document.querySelectorAll('.btn-create-color').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const hex = this.getAttribute('data-color');
+            if (createColorInput) createColorInput.value = hex;
+            if (createColorNameEl) createColorNameEl.textContent = this.getAttribute('title') || hex;
+            document.querySelectorAll('.btn-create-color').forEach(b => b.classList.toggle('is-selected', b === this));
+        });
+    });
+
+    // 0c. Custom Color Picker Langsung di Kartu Kanban (Auto-Save Tanpa Refresh)
+    document.addEventListener('click', function (e) {
+        const swatch = e.target.closest('.btn-kb-set-color');
+        if (!swatch) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        const ticketId = swatch.getAttribute('data-ticket-id');
+        const hex = swatch.getAttribute('data-color');
+        const card = swatch.closest('.kb-card');
+        if (!card || !ticketId || !hex) return;
+
+        const cover = card.querySelector('.kb-card-cover');
+        const avatar = card.querySelector('.kb-avatar-mini');
+        if (cover) cover.style.backgroundColor = hex;
+        if (avatar) avatar.style.backgroundColor = hex;
+        card.setAttribute('data-color', hex);
+        card.querySelectorAll('.btn-kb-set-color').forEach(b => b.classList.toggle('is-selected', b === swatch));
+
+        fetch(`{{ url('permintaan-layanan') }}/${ticketId}/color`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: JSON.stringify({ warna_tiket: hex })
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.success) showToast(res.message || 'Warna tiket disimpan.');
+            else showToast(res.message || 'Gagal mengubah warna tiket.', true);
+        })
+        .catch(() => showToast('Gagal menyimpan warna tiket.', true));
+    });
 
     // 1. Switcher Kanban | Tabel
     document.querySelectorAll('.pl-view-switch button[data-view-mode]').forEach(function (btn) {

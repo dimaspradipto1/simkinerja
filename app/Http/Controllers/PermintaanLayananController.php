@@ -114,6 +114,7 @@ class PermintaanLayananController extends Controller
             'deskripsi' => ['nullable', 'string', 'max:2000'],
             'lokasi' => ['nullable', 'string', 'max:150'],
             'prioritas' => ['required', 'in:Normal,Sedang,Tinggi'],
+            'warna_tiket' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'lampiran' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
         ], [
             'assignee_id.required' => 'Pilih staf support tujuan terlebih dahulu.',
@@ -150,6 +151,7 @@ class PermintaanLayananController extends Controller
                 'deskripsi' => trim((string) ($validated['deskripsi'] ?? '')) ?: null,
                 'lokasi' => trim((string) ($validated['lokasi'] ?? '')) ?: null,
                 'prioritas' => $validated['prioritas'],
+                'warna_tiket' => !empty($validated['warna_tiket']) ? $validated['warna_tiket'] : null,
                 'lampiran' => $lampiranPath,
                 'status' => 'Menunggu',
             ]);
@@ -182,6 +184,29 @@ class PermintaanLayananController extends Controller
             ->toToast()->autoClose(4500)->timerProgressBar();
 
         return redirect()->route('permintaan-layanan.index', ['tab' => 'saya']);
+    }
+
+    /**
+     * AJAX endpoint untuk mengubah warna kustom kartu tiket (tanpa refresh).
+     */
+    public function updateColor(Request $request, PermintaanLayanan $permintaanLayanan)
+    {
+        $authUser = Auth::user();
+        if (!$authUser || ((int) $permintaanLayanan->assignee_id !== (int) $authUser->id && !$this->canManageAllTickets($authUser))) {
+            return response()->json(['success' => false, 'message' => 'Anda tidak memiliki izin mengubah warna tiket ini.'], 403);
+        }
+
+        $validated = $request->validate([
+            'warna_tiket' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+        ]);
+
+        $permintaanLayanan->update(['warna_tiket' => $validated['warna_tiket']]);
+
+        return response()->json([
+            'success' => true,
+            'warna_tiket' => $validated['warna_tiket'],
+            'message' => "Warna tiket {$permintaanLayanan->kode_tiket} berhasil diperbarui.",
+        ]);
     }
 
     /**

@@ -19,6 +19,7 @@ class PermintaanLayanan extends Model
         'deskripsi',
         'lokasi',
         'prioritas',
+        'warna_tiket',
         'lampiran',
         'status',
         'started_at',
@@ -37,6 +38,30 @@ class PermintaanLayanan extends Model
         'Aplikasi & Akun' => 'Aplikasi, Email & Akun Sistem',
         'Layanan Teknis Lainnya' => 'Layanan Teknis Lainnya',
     ];
+
+    public const COLOR_PALETTE = [
+        '#046B26' => 'Hijau UIS',
+        '#FED802' => 'Kuning UIS',
+        '#dc2626' => 'Merah',
+        '#2563eb' => 'Biru',
+        '#0d9488' => 'Teal',
+        '#ea580c' => 'Oranye',
+        '#475569' => 'Abu Slate',
+    ];
+
+    public function getEffectiveColorAttribute(): string
+    {
+        if (!empty($this->warna_tiket) && preg_match('/^#[0-9a-fA-F]{6}$/', $this->warna_tiket)) {
+            return $this->warna_tiket;
+        }
+        if (in_array($this->prioritas, ['Tinggi', 'Mendesak'], true)) {
+            return '#dc2626';
+        }
+        if ($this->prioritas === 'Sedang') {
+            return '#FED802';
+        }
+        return '#046B26';
+    }
 
     public function requester()
     {
