@@ -113,7 +113,7 @@ class PermintaanLayananController extends Controller
             'judul' => ['required', 'string', 'max:200'],
             'deskripsi' => ['nullable', 'string', 'max:2000'],
             'lokasi' => ['nullable', 'string', 'max:150'],
-            'prioritas' => ['required', 'in:Normal,Tinggi'],
+            'prioritas' => ['required', 'in:Normal,Sedang,Tinggi'],
             'lampiran' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
         ], [
             'assignee_id.required' => 'Pilih staf support tujuan terlebih dahulu.',

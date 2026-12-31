@@ -423,6 +423,8 @@
                                                     <span class="pl-jenis-tag">{{ $tk->jenis_layanan }}</span>
                                                     @if(in_array($tk->prioritas, ['Tinggi', 'Mendesak'], true))
                                                         <span class="pl-urgent-tag"><i class="bi bi-exclamation-circle-fill"></i>Tinggi</span>
+                                                    @elseif($tk->prioritas === 'Sedang')
+                                                        <span class="badge rounded-2 fw-bold" style="background-color: #FEF9C3; color: #854d0e; border: 1px solid #fde047; font-size: 0.67rem;">Sedang</span>
                                                     @endif
                                                 </div>
                                                 @if($board['can_drag'])
@@ -524,6 +526,8 @@
                                                 <span class="pl-jenis-tag">{{ $tk->jenis_layanan }}</span>
                                                 @if(in_array($tk->prioritas, ['Tinggi', 'Mendesak'], true))
                                                     <span class="pl-urgent-tag"><i class="bi bi-exclamation-circle-fill"></i>Tinggi</span>
+                                                @elseif($tk->prioritas === 'Sedang')
+                                                    <span class="badge rounded-2 fw-bold" style="background-color: #FEF9C3; color: #854d0e; border: 1px solid #fde047; font-size: 0.67rem;">Sedang</span>
                                                 @endif
                                             </div>
                                             <div class="fw-bold text-dark">{{ $tk->judul }}</div>
@@ -611,17 +615,26 @@
                         <label class="form-label small fw-bold">Kendala / Kebutuhan <span class="text-danger">*</span></label>
                         <input type="text" name="judul" class="form-control form-control-sm" placeholder="Contoh: Printer ruang Humas macet / WiFi ruang rapat FST tidak konek" required>
                     </div>
-                    <div class="col-md-8">
+                    <div class="col-md-6">
                         <label class="form-label small fw-bold">Lokasi / Ruangan</label>
                         <input type="text" name="lokasi" class="form-control form-control-sm" placeholder="Contoh: Gedung B Lt. 2 Ruang BKAK">
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label small fw-bold d-block">Prioritas</label>
-                        <input type="hidden" name="prioritas" value="Normal">
-                        <label class="d-flex align-items-center gap-2 px-3 py-1.5 rounded-2 border bg-white mb-0" style="cursor: pointer; height: 32px; border-color: #cbd5e1 !important;" for="checkPrioritasTinggi">
-                            <input class="form-check-input m-0" type="checkbox" name="prioritas" value="Tinggi" id="checkPrioritasTinggi" style="cursor: pointer;">
-                            <span class="small fw-semibold text-dark">Prioritas Tinggi</span>
-                        </label>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold d-block">Level Prioritas <span class="text-danger">*</span></label>
+                        <div class="d-flex flex-wrap gap-2" id="prioritasLevelGroup">
+                            <label class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-2 border bg-white mb-0 flex-grow-1 justify-content-center" style="cursor: pointer; height: 32px; border-color: #046B26 !important; background-color: #E8F5EC !important;">
+                                <input class="form-check-input m-0 prioritas-level-cb" type="checkbox" name="prioritas" value="Normal" checked style="cursor: pointer;">
+                                <span class="small fw-semibold text-dark">Normal</span>
+                            </label>
+                            <label class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-2 border bg-white mb-0 flex-grow-1 justify-content-center" style="cursor: pointer; height: 32px; border-color: #cbd5e1 !important;">
+                                <input class="form-check-input m-0 prioritas-level-cb" type="checkbox" name="prioritas" value="Sedang" style="cursor: pointer;">
+                                <span class="small fw-semibold text-dark">Sedang</span>
+                            </label>
+                            <label class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-2 border bg-white mb-0 flex-grow-1 justify-content-center" style="cursor: pointer; height: 32px; border-color: #cbd5e1 !important;">
+                                <input class="form-check-input m-0 prioritas-level-cb" type="checkbox" name="prioritas" value="Tinggi" style="cursor: pointer;">
+                                <span class="small fw-semibold text-danger">Tinggi</span>
+                            </label>
+                        </div>
                     </div>
                     <div class="col-12">
                         <label class="form-label small fw-bold">Keterangan Tambahan (Opsional)</label>
@@ -701,6 +714,46 @@ document.addEventListener('DOMContentLoaded', function () {
     function escHtml(str) {
         return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
+
+    // 0. Level Prioritas Checkbox (Single-Select: Normal / Sedang / Tinggi)
+    const prioBoxes = document.querySelectorAll('.prioritas-level-cb');
+    function syncPrioritasStyles() {
+        prioBoxes.forEach(cb => {
+            const lbl = cb.closest('label');
+            if (!lbl) return;
+            if (cb.checked) {
+                if (cb.value === 'Tinggi') {
+                    lbl.style.borderColor = '#dc2626';
+                    lbl.style.backgroundColor = '#fef2f2';
+                } else if (cb.value === 'Sedang') {
+                    lbl.style.borderColor = '#eab308';
+                    lbl.style.backgroundColor = '#FEF9C3';
+                } else {
+                    lbl.style.borderColor = '#046B26';
+                    lbl.style.backgroundColor = '#E8F5EC';
+                }
+            } else {
+                lbl.style.borderColor = '#cbd5e1';
+                lbl.style.backgroundColor = '#ffffff';
+            }
+        });
+    }
+    prioBoxes.forEach(cb => {
+        cb.addEventListener('change', function () {
+            if (this.checked) {
+                prioBoxes.forEach(other => { if (other !== this) other.checked = false; });
+            } else {
+                // Pastikan selalu ada 1 level terpilih (fallback ke Normal)
+                const anyChecked = Array.from(prioBoxes).some(c => c.checked);
+                if (!anyChecked) {
+                    const normalCb = document.querySelector('.prioritas-level-cb[value="Normal"]');
+                    if (normalCb) normalCb.checked = true;
+                }
+            }
+            syncPrioritasStyles();
+        });
+    });
+    syncPrioritasStyles();
 
     // 1. Switcher Kanban | Tabel
     document.querySelectorAll('.pl-view-switch button[data-view-mode]').forEach(function (btn) {
