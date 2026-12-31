@@ -641,7 +641,7 @@
                                 @if($pimpinanList->isNotEmpty())
                                     @foreach($pimpinanList as $pimpinan)
                                         <option value="{{ $pimpinan->id }}">
-                                            {{ $pimpinan->name }} — {{ $pimpinan->jabatan ?: $pimpinan->roles }} (Unit: {{ $pimpinan->unit ?: 'Universitas' }})
+                                            {{ $pimpinan->name }} - {{ $pimpinan->jabatan ?: $pimpinan->roles }} (Unit: {{ $pimpinan->unit ?: 'Universitas' }})
                                         </option>
                                     @endforeach
                                 @endif
@@ -1093,7 +1093,7 @@
                 activeBarcodeSession = 'datang';
                 $('#btn-barcode-datang').removeClass('btn-outline-success').addClass('btn-success');
                 $('#btn-barcode-pulang').removeClass('btn-primary').addClass('btn-outline-primary');
-                $('#barcode-session-indicator').text('2 Kali Scan — Waktu Datang');
+                $('#barcode-session-indicator').text('2 Kali Scan (Waktu Datang)');
             }
 
             refreshBarcodeQr();
@@ -1115,7 +1115,7 @@
             activeBarcodeSession = 'datang';
             $(this).removeClass('btn-outline-success').addClass('btn-success');
             $('#btn-barcode-pulang').removeClass('btn-primary').addClass('btn-outline-primary');
-            $('#barcode-session-indicator').text('2 Kali Scan — Waktu Datang');
+            $('#barcode-session-indicator').text('2 Kali Scan (Waktu Datang)');
             refreshBarcodeQr();
         });
 
@@ -1123,7 +1123,7 @@
             activeBarcodeSession = 'pulang';
             $(this).removeClass('btn-outline-primary').addClass('btn-primary');
             $('#btn-barcode-datang').removeClass('btn-success').addClass('btn-outline-success');
-            $('#barcode-session-indicator').text('2 Kali Scan — Waktu Pulang');
+            $('#barcode-session-indicator').text('2 Kali Scan (Waktu Pulang)');
             refreshBarcodeQr();
         });
 
@@ -2286,7 +2286,7 @@
 
                     <!-- Countdown Text -->
                     <p class="text-muted small mb-3">
-                        <i class="bi bi-lightning-fill text-warning"></i> Kode dinamis &mdash; berganti dalam <span id="barcode-countdown" class="fw-bold text-dark">60</span> detik
+                        <i class="bi bi-lightning-fill text-warning"></i> Kode dinamis, berganti dalam <span id="barcode-countdown" class="fw-bold text-dark">60</span> detik
                     </p>
 
                     <div class="d-flex justify-content-center gap-2">

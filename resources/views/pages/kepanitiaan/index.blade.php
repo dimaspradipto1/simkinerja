@@ -157,7 +157,7 @@
                     <div class="header-title-text d-flex align-items-center gap-2 flex-wrap text-white py-1">
                         <i class="bi bi-award-fill text-warning me-1" style="font-size: 1.15rem;"></i>
                         <span class="fw-bold text-white fs-6 mb-0">Kegiatan Kepanitiaan</span>
-                        <span class="text-white-50 d-none d-sm-inline">&mdash;</span>
+                        <span class="text-white-50 d-none d-sm-inline">-</span>
                         <span id="judul-jabatan" class="fw-semibold" style="color: #f1f5f9; font-size: 0.95rem;">
                             {{ auth()->user()->jabatan ? auth()->user()->jabatan . ' - ' . auth()->user()->name : auth()->user()->name }}
                         </span>
@@ -322,7 +322,7 @@
                         <select name="user_id" id="export_user_id" class="form-select bg-white">
                             <option value="">-- Semua Staff / Jabatan --</option>
                             @foreach($usersWithJabatan as $u)
-                                <option value="{{ $u->id }}" data-jabatan="{{ $u->jabatan }}">{{ $u->name }} &mdash; {{ $u->jabatan }}</option>
+                                <option value="{{ $u->id }}" data-jabatan="{{ $u->jabatan }}">{{ $u->name }} ({{ $u->jabatan }})</option>
                             @endforeach
                         </select>
                     </div>

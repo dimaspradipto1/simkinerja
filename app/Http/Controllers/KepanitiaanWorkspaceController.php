@@ -93,7 +93,7 @@ class KepanitiaanWorkspaceController extends Controller
             if ($unitText !== '' && strcasecmp($unitText, 'Universitas') !== 0) {
                 $namaFinal .= ' ' . $unitText;
             }
-            $namaFinal .= ' — ' . $periodeText;
+            $namaFinal .= ' (' . $periodeText . ')';
         }
 
         $skId = $validated['sk_kepanitiaan_id'] ?? null;

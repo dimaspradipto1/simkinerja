@@ -110,7 +110,7 @@
                         <!-- Induk Kegiatan / Proyek (Opsional) -->
                         <div class="col-12">
                             <label for="parent_id" class="form-label fw-semibold">
-                                Induk Kegiatan / Proyek <small class="text-muted fw-normal">(opsional — pilih jika ini detail/sub-kegiatan dari kegiatan utama)</small>
+                                Induk Kegiatan / Proyek <small class="text-muted fw-normal">(opsional, pilih jika ini detail atau sub-kegiatan dari kegiatan utama)</small>
                             </label>
                             <select class="form-select @error('parent_id') is-invalid @enderror" id="parent_id" name="parent_id">
                                 <option value="">-- Kegiatan Utama (Tanpa Induk) --</option>

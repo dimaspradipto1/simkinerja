@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QR Presensi — {{ $sesi->nama_sesi }}</title>
+    <title>QR Presensi | {{ $sesi->nama_sesi }}</title>
     <link href="{{ asset('assets/img/logouis.png') }}" rel="icon">
     <link href="{{ asset('assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">

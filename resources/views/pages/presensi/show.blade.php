@@ -307,7 +307,7 @@
                     @if($isSekretarisOrAdmin)
                         Daftar Kehadiran Pegawai
                     @else
-                        Data Presensi Saya &mdash; {{ auth()->user()->name }}
+                        Data Presensi Saya: {{ auth()->user()->name }}
                     @endif
                 </h5>
                 <p class="text-muted small mb-0 mt-0.5">

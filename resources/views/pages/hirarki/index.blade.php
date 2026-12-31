@@ -239,7 +239,7 @@
                     @foreach($allUsers as $u)
                         @if(!$u->isPimpinanRektorat() && !$u->isAdmin())
                         <option value="{{ $u->id }}" data-supervisor="{{ $u->supervisor_id }}">
-                            {{ $u->name }}{{ $u->jabatan ? ' — '.$u->jabatan : '' }}{{ $u->unit ? ' ('.$u->unit.')' : '' }}
+                            {{ $u->name }}{{ $u->jabatan ? ' - '.$u->jabatan : '' }}{{ $u->unit ? ' ('.$u->unit.')' : '' }}
                         </option>
                         @endif
                     @endforeach
@@ -268,9 +268,9 @@
                 <p class="text-muted mb-3" id="supervisorModalDesc" style="font-size:.88rem;"></p>
                 <label class="form-label fw-semibold small">Pilih Atasan</label>
                 <select id="supervisorSelect" class="form-select" style="width:100%;">
-                    <option value="">— Tidak Ada Atasan —</option>
+                    <option value="">Tidak Ada Atasan</option>
                     @foreach($pimpinan as $p)
-                    <option value="{{ $p->id }}">{{ $p->name }}{{ $p->jabatan ? ' — '.$p->jabatan : '' }}{{ $p->unit ? ' ('.$p->unit.')' : '' }}</option>
+                    <option value="{{ $p->id }}">{{ $p->name }}{{ $p->jabatan ? ' - '.$p->jabatan : '' }}{{ $p->unit ? ' ('.$p->unit.')' : '' }}</option>
                     @endforeach
                 </select>
             </div>
@@ -368,7 +368,7 @@ function confirmSyncOtk() {
 function openAssignModal(leaderId, leaderName) {
     currentLeaderId = leaderId; currentLeaderName = leaderName;
     document.getElementById('assignModalDesc').textContent = `Pilih pegawai yang akan menjadi bawahan langsung dari ${leaderName}.`;
-    document.getElementById('assignModalLabel').innerHTML = `<i class="bi bi-person-plus-fill me-2"></i>Tambah Bawahan — ${leaderName}`;
+    document.getElementById('assignModalLabel').innerHTML = `<i class="bi bi-person-plus-fill me-2"></i>Tambah Bawahan: ${leaderName}`;
     if (window._assignS2) { $('#assignUserSelect').val(null).trigger('change'); }
     new bootstrap.Modal(document.getElementById('assignModal')).show();
     setTimeout(() => {

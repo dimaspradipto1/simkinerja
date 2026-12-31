@@ -343,7 +343,7 @@ class AbsensiKinerjaHelper
         $html .= '  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pb-2 border-bottom">';
         $html .= '    <span class="text-dark small fw-bold d-inline-flex align-items-center gap-1">'
                . '<i class="bi bi-calendar-check-fill text-success fs-6 me-1"></i>'
-               . 'Absensi Kinerja Harian &mdash; <span class="text-success">' . $tanggalFormatted . '</span>'
+               . 'Absensi Kinerja Harian: <span class="text-success">' . $tanggalFormatted . '</span>'
                . '</span>';
         $html .= '    <small class="text-muted" style="font-size:0.72rem;">'
                . '<i class="bi bi-clock me-1"></i>Target: ' . $standar . ' jam kerja + '

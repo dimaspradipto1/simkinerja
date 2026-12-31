@@ -1044,7 +1044,7 @@ class RencanaKerjaController extends Controller
 
         $guides = [
             ['1. Kegiatan Tunggal', 'Isi Kolom A (Kategori) dan Kolom B (Kegiatan Utama), kosongkan Kolom C (Sub-Kegiatan).'],
-            ['2. Induk + Sub-Kegiatan (Sejajar)', 'Tulis nama Induk di Kolom B dan Sub pertama langsung di Kolom C pada baris yang sama. Untuk Sub ke-2, ke-3, dst., tulis di baris bawahnya pada Kolom C (Kolom A & B cukup dikosongkan — atau boleh di-Merge vertikal).'],
+            ['2. Induk + Sub-Kegiatan (Sejajar)', 'Tulis nama Induk di Kolom B dan Sub pertama langsung di Kolom C pada baris yang sama. Untuk Sub ke-2, ke-3, dst., tulis di baris bawahnya pada Kolom C (Kolom A & B cukup dikosongkan, atau boleh di-Merge vertikal).'],
             ['3. Rentang Tanggal Otomatis', 'Rentang tanggal Kegiatan Induk akan otomatis menyesuaikan mulai dari tanggal sub pertama sampai tanggal sub terakhir.'],
             ['4. Kategori', 'Pilih dari dropdown: Rutinitas, Kepanitiaan, atau Insidentil. Pada baris sub, Kolom A boleh dikosongkan (otomatis mengikuti kategori Induk).'],
             ['5. Hari Pelaksanaan', 'Gunakan hari kerja Senin s.d. Jumat (boleh tulis lebih dari satu dipisah koma, mis. Senin, Selasa).'],

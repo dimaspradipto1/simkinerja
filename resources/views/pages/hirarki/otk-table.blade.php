@@ -500,9 +500,9 @@ tr.otk-row.otk-drag-over-bottom {
                 </select>
                 <label for="supervisorSelect" class="form-label fw-semibold">Atasan Langsung</label>
                 <select id="supervisorSelect" class="form-select" style="width: 100%;">
-                    <option value="">— Tidak Ada Atasan —</option>
+                    <option value="">Tidak Ada Atasan</option>
                     @foreach($pimpinan as $leader)
-                        <option value="{{ $leader->id }}">{{ $leader->name }} — {{ $leader->jabatan }} ({{ $leader->unit }})</option>
+                        <option value="{{ $leader->id }}">{{ $leader->name }} - {{ $leader->jabatan }} ({{ $leader->unit }})</option>
                     @endforeach
                 </select>
             </div>
@@ -533,7 +533,7 @@ tr.otk-row.otk-drag-over-bottom {
                             value="{{ $user->id }}"
                             data-position="{{ $user->jabatan }}"
                             data-unit="{{ $user->unit }}"
-                        >{{ $user->name }} — {{ $user->jabatan ?: 'Tanpa jabatan' }} ({{ $user->unit ?: 'Tanpa unit' }})</option>
+                        >{{ $user->name }} - {{ $user->jabatan ?: 'Tanpa jabatan' }} ({{ $user->unit ?: 'Tanpa unit' }})</option>
                     @endforeach
                 </select>
                 <label for="addOtkPosition" class="form-label fw-semibold">Jabatan OTK <span class="text-muted fw-normal">(Opsional)</span></label>
@@ -544,7 +544,7 @@ tr.otk-row.otk-drag-over-bottom {
                 <select id="addOtkSupervisor" class="form-select" style="width: 100%;">
                     <option value="">Pilih atasan...</option>
                     @foreach($pimpinan as $leader)
-                        <option value="{{ $leader->id }}">{{ $leader->name }} — {{ $leader->jabatan }} ({{ $leader->unit }})</option>
+                        <option value="{{ $leader->id }}">{{ $leader->name }} - {{ $leader->jabatan }} ({{ $leader->unit }})</option>
                     @endforeach
                 </select>
             </div>
@@ -608,10 +608,10 @@ tr.otk-row.otk-drag-over-bottom {
                 <div id="insertExistingUserSection" class="mb-3">
                     <label for="insertExistingUserSelect" class="form-label small fw-semibold">Pilih Pengguna</label>
                     <select id="insertExistingUserSelect" class="form-select form-select-sm" style="width: 100%;">
-                        <option value="">— Kosongkan / Lewati (Bypass) —</option>
+                        <option value="">Kosongkan / Lewati (Bypass)</option>
                         @foreach($availableUsers as $user)
                             <option value="{{ $user->id }}" data-position="{{ $user->jabatan }}" data-unit="{{ $user->unit }}">
-                                {{ $user->name }} — {{ $user->jabatan ?: 'Tanpa Jabatan' }} ({{ $user->unit ?: 'Tanpa Unit' }})
+                                {{ $user->name }} - {{ $user->jabatan ?: 'Tanpa Jabatan' }} ({{ $user->unit ?: 'Tanpa Unit' }})
                             </option>
                         @endforeach
                     </select>
@@ -646,9 +646,9 @@ tr.otk-row.otk-drag-over-bottom {
                 <div class="mb-2">
                     <label for="insertSupervisorSelect" class="form-label small fw-semibold">Atasan Langsung (Hierarki OTK)</label>
                     <select id="insertSupervisorSelect" class="form-select form-select-sm" style="width: 100%;">
-                        <option value="">— Tidak Ada Atasan (Tingkat Pimpinan) —</option>
+                        <option value="">Tidak Ada Atasan (Tingkat Pimpinan)</option>
                         @foreach($pimpinan as $leader)
-                            <option value="{{ $leader->id }}">{{ $leader->name }} — {{ $leader->jabatan }} ({{ $leader->unit }})</option>
+                            <option value="{{ $leader->id }}">{{ $leader->name }} - {{ $leader->jabatan }} ({{ $leader->unit }})</option>
                         @endforeach
                     </select>
                 </div>

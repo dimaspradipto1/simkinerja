@@ -59,7 +59,7 @@
             <div class="card border shadow-none mb-0">
                 <div class="card-header bg-light fw-semibold">
                     Pemberitahuan: {{ $label }}
-                    <span class="text-muted fw-normal">— berlaku otomatis untuk semua jenis rencana</span>
+                    <span class="text-muted fw-normal">(berlaku otomatis untuk semua jenis rencana)</span>
                 </div>
                 <div class="card-body row g-3">
                     <div class="col-12">
@@ -80,7 +80,7 @@
                     <div class="col-md-6">
                         <label for="jadwal_tipe_{{ $loop->index }}" class="form-label fw-semibold">Jadwal Pengiriman <span class="text-danger">*</span></label>
                         <select id="jadwal_tipe_{{ $loop->index }}" class="form-select js-jadwal-tipe" data-target="#time_wrapper_{{ $loop->index }}" data-time-input="#pesan_{{ $loop->index }}_time">
-                            <option value="langsung" @selected(!$hasTime)>Saat status berubah (Waktu tidak ditentukan — otomatis langsung terkirim ke penerima)</option>
+                            <option value="langsung" @selected(!$hasTime)>Saat status berubah (otomatis langsung terkirim ke penerima)</option>
                             <option value="terjadwal" @selected($hasTime)>Terjadwal (Kirim sesuai waktu yang ditentukan)</option>
                         </select>
                         <div class="form-text">

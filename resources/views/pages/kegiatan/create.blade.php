@@ -260,7 +260,7 @@
                                                {{ old('has_sub_kegiatans') ? 'checked' : '' }}>
                                         <label class="form-check-label fw-semibold text-dark" for="toggleHasSubKegiatans" style="cursor: pointer;">
                                             Tambahkan Sub-Kegiatan / Rincian Harian
-                                            <span class="text-muted fw-normal small d-block d-sm-inline ms-sm-1">(opsional — aktifkan jika kegiatan ini memiliki tahapan harian)</span>
+                                            <span class="text-muted fw-normal small d-block d-sm-inline ms-sm-1">(opsional, aktifkan jika kegiatan ini memiliki tahapan harian)</span>
                                         </label>
                                     </div>
                                     <button type="button" class="btn btn-sm fw-semibold d-none" id="btnTambahBarisSub"

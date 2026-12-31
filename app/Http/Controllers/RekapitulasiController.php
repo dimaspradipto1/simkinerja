@@ -279,11 +279,11 @@ class RekapitulasiController extends Controller
                 $level = 'danger';
             } elseif ($overloadStrukturalCount > 0 && $underloadCount > 0) {
                 $kesimpulan = 'Redistribusi Beban Internal';
-                $catatan = "Ada {$overloadStrukturalCount} staf overload & {$underloadCount} staf longgar — pemerataan dulu sebelum rekrut.";
+                $catatan = "Terdapat {$overloadStrukturalCount} staf overload dan {$underloadCount} staf yang masih longgar, lakukan pemerataan beban terlebih dahulu sebelum rekrutmen.";
                 $level = 'warning';
             } elseif ($rasioTotalUnit > 100 && $rasioRutinitasUnit <= 85) {
                 $kesimpulan = 'Lonjakan Kepanitiaan / Musiman';
-                $catatan = 'Kelebihan beban berasal dari kepanitiaan/insidentil — belum perlu rekrut staf tetap.';
+                $catatan = 'Kelebihan beban berasal dari kepanitiaan atau insidentil sehingga belum perlu merekrut staf tetap.';
                 $level = 'info';
             } elseif ($rasioTotalUnit >= 70) {
                 $kesimpulan = 'Formasi Cukup & Ideal';
@@ -414,7 +414,7 @@ class RekapitulasiController extends Controller
             return [
                 'code' => 'overload_kritis',
                 'label' => 'Overload Kritis (Struktural)',
-                'rekomendasi' => 'Beban rutinitas melampaui kapasitas — evaluasi penambahan staf / formasi unit.',
+                'rekomendasi' => 'Beban rutinitas melampaui kapasitas, perlu evaluasi penambahan staf atau penyesuaian formasi unit.',
                 'badge_class' => 'abk-badge-danger',
             ];
         }
@@ -432,7 +432,7 @@ class RekapitulasiController extends Controller
             return [
                 'code' => 'overload_temporer',
                 'label' => 'Overload Temporer',
-                'rekomendasi' => 'Lonjakan dari Kepanitiaan/Insidentil — belum perlu rekrut staf tetap.',
+                'rekomendasi' => 'Lonjakan beban berasal dari kepanitiaan atau insidentil sehingga belum perlu merekrut staf tetap.',
                 'badge_class' => 'abk-badge-info',
             ];
         }
@@ -441,7 +441,7 @@ class RekapitulasiController extends Controller
             return [
                 'code' => 'ideal',
                 'label' => 'Sesuai Target (Ideal)',
-                'rekomendasi' => 'Beban kerja proporsional & sehat — pertahankan.',
+                'rekomendasi' => 'Beban kerja sudah proporsional dan sehat, silakan dipertahankan.',
                 'badge_class' => 'abk-badge-success',
             ];
         }
@@ -449,7 +449,7 @@ class RekapitulasiController extends Controller
         return [
             'code' => 'underload',
             'label' => 'Underload',
-            'rekomendasi' => 'Kapasitas masih longgar — dapat menerima redistribusi tugas.',
+            'rekomendasi' => 'Kapasitas kerja masih longgar dan dapat menerima redistribusi tugas.',
             'badge_class' => 'abk-badge-muted',
         ];
     }
@@ -492,7 +492,7 @@ class RekapitulasiController extends Controller
         $s1->setTitle('Beban Kerja Staff (ABK)');
 
         $s1->mergeCells('A1:K1');
-        $s1->setCellValue('A1', 'UNIVERSITAS IBNU SINA — REKAPITULASI ANALISIS BEBAN KERJA (ABK) STAFF');
+        $s1->setCellValue('A1', 'UNIVERSITAS IBNU SINA - REKAPITULASI ANALISIS BEBAN KERJA (ABK) STAFF');
         $s1->getStyle('A1')->getFont()->setBold(true)->setSize(13)->getColor()->setRGB('046B26');
         $s1->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 

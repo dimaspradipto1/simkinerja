@@ -169,7 +169,7 @@
 
                     <div class="col-12">
                         <label class="form-label fw-semibold">Nama Custom (Opsional)</label>
-                        <input type="text" name="nama_custom" class="form-control" placeholder="Biarkan kosong agar otomatis digenerate rapi: [Jenis] [Unit] — [Periode]">
+                        <input type="text" name="nama_custom" class="form-control" placeholder="Biarkan kosong agar otomatis dibuat rapi: [Jenis] [Unit] ([Periode])">
                     </div>
 
                     <div class="col-md-6">

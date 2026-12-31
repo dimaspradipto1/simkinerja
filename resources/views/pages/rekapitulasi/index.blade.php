@@ -252,7 +252,7 @@
     <div class="abk-kpi-box">
         <div class="abk-kpi-label">Overload Temporer (Panitia)</div>
         <div class="abk-kpi-num" style="color: #b45309;">{{ $summary['overload_temporer_count'] }} <span class="fs-6 fw-normal text-muted">staf</span></div>
-        <div class="small text-muted mt-1" style="font-size: 0.74rem;">Lonjakan musiman SK — bukan rekrut tetap</div>
+        <div class="small text-muted mt-1" style="font-size: 0.74rem;">Lonjakan musiman SK, belum perlu rekrut tetap</div>
     </div>
     <div class="abk-kpi-box">
         <div class="abk-kpi-label">Underload (&lt; 70%)</div>

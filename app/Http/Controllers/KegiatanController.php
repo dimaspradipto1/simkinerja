@@ -163,7 +163,7 @@ class KegiatanController extends Controller
                             foreach ($subs->take(5) as $sub) {
                                 $subDone = in_array($sub->status, ['Selesai', 'Disetujui', 'Menunggu Validasi', 'Menunggu'], true);
                                 $dotColor = $subDone ? '#16a34a' : ($sub->status === 'Proses' ? '#0284c7' : '#94a3b8');
-                                $subDate = $sub->estimasi_tanggal_mulai ? date('d/m/Y', strtotime($sub->estimasi_tanggal_mulai)) . ' — ' : '';
+                                $subDate = $sub->estimasi_tanggal_mulai ? date('d/m/Y', strtotime($sub->estimasi_tanggal_mulai)) . ' - ' : '';
                                 $subTitle = \Illuminate\Support\Str::limit(trim(strip_tags($sub->uraian_tugas)), 90);
                                 $html .= '<div class="small text-dark d-flex align-items-center gap-2" style="font-size: 0.78rem;">'
                                     . '<span style="width:7px;height:7px;border-radius:50%;background:' . $dotColor . ';display:inline-block;flex-shrink:0;"></span>'
