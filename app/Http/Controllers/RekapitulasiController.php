@@ -566,60 +566,81 @@ class RekapitulasiController extends Controller
             $s1->getColumnDimension($col)->setAutoSize(true);
         }
 
-        // SHEET 2: ANALISIS FORMASI KEBUTUHAN STAF PER UNIT
-        $s2 = $spreadsheet->createSheet();
-        $s2->setTitle('Analisis Formasi Unit');
+        // SHEET 2: ANALISIS FORMASI KEBUTUHAN STAF PER UNIT (Khusus Pimpinan / Admin)
+        if (!empty($abk['isLeaderRekap'])) {
+            $s2 = $spreadsheet->createSheet();
+            $s2->setTitle('Analisis Formasi Unit');
 
-        $s2->mergeCells('A1:I1');
-        $s2->setCellValue('A1', 'ANALISIS FORMASI & KEBUTUHAN TAMBAHAN STAF PER UNIT OTK');
-        $s2->getStyle('A1')->getFont()->setBold(true)->setSize(13)->getColor()->setRGB('046B26');
-        $s2->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $s2->mergeCells('A1:I1');
+            $s2->setCellValue('A1', 'ANALISIS FORMASI & KEBUTUHAN TAMBAHAN STAF PER UNIT OTK');
+            $s2->getStyle('A1')->getFont()->setBold(true)->setSize(13)->getColor()->setRGB('046B26');
+            $s2->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
-        $headers2 = [
-            'A3' => 'No',
-            'B3' => 'Unit OTK',
-            'C3' => 'Jumlah Staf',
-            'D3' => 'Kapasitas Unit',
-            'E3' => 'Realisasi Rutinitas',
-            'F3' => 'Total Realisasi',
-            'G3' => 'Kebutuhan Ideal (Org)',
-            'H3' => 'Kesimpulan Formasi',
-            'I3' => 'Catatan Rekomendasi',
-        ];
-        foreach ($headers2 as $cell => $label) {
-            $s2->setCellValue($cell, $label);
-        }
-        $s2->getStyle('A3:I3')->applyFromArray([
-            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
-            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
-            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '046B26']],
-            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'CBD5E1']]],
-        ]);
-        $s2->getRowDimension(3)->setRowHeight(24);
+            $headers2 = [
+                'A3' => 'No',
+                'B3' => 'Unit OTK',
+                'C3' => 'Jumlah Staf',
+                'D3' => 'Kapasitas Unit',
+                'E3' => 'Realisasi Rutinitas',
+                'F3' => 'Total Realisasi',
+                'G3' => 'Kebutuhan Ideal (Org)',
+                'H3' => 'Kesimpulan Formasi',
+                'I3' => 'Catatan Rekomendasi',
+            ];
+            foreach ($headers2 as $cell => $label) {
+                $s2->setCellValue($cell, $label);
+            }
+            $s2->getStyle('A3:I3')->applyFromArray([
+                'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+                'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '046B26']],
+                'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'CBD5E1']]],
+            ]);
+            $s2->getRowDimension(3)->setRowHeight(24);
 
-        $r2 = 4;
-        foreach ($abk['unitAnalysis'] as $idx => $uRow) {
-            $s2->setCellValue('A' . $r2, $idx + 1);
-            $s2->setCellValue('B' . $r2, $uRow['unit']);
-            $s2->setCellValue('C' . $r2, $uRow['jumlah_staf']);
-            $s2->setCellValue('D' . $r2, $uRow['kapasitas_label']);
-            $s2->setCellValue('E' . $r2, $uRow['rutinitas_label'] . ' (' . $uRow['rasio_rutinitas'] . '%)');
-            $s2->setCellValue('F' . $r2, $uRow['total_label'] . ' (' . $uRow['rasio_total'] . '%)');
-            $s2->setCellValue('G' . $r2, $uRow['kebutuhan_ideal']);
-            $s2->setCellValue('H' . $r2, $uRow['kesimpulan']);
-            $s2->setCellValue('I' . $r2, $uRow['catatan']);
+            $r2 = 4;
+            foreach ($abk['unitAnalysis'] as $idx => $uRow) {
+                $s2->setCellValue('A' . $r2, $idx + 1);
+                $s2->setCellValue('B' . $r2, $uRow['unit']);
+                $s2->setCellValue('C' . $r2, $uRow['jumlah_staf']);
+                $s2->setCellValue('D' . $r2, $uRow['kapasitas_label']);
+                $s2->setCellValue('E' . $r2, $uRow['rutinitas_label'] . ' (' . $uRow['rasio_rutinitas'] . '%)');
+                $s2->setCellValue('F' . $r2, $uRow['total_label'] . ' (' . $uRow['rasio_total'] . '%)');
+                $s2->setCellValue('G' . $r2, $uRow['kebutuhan_ideal']);
+                $s2->setCellValue('H' . $r2, $uRow['kesimpulan']);
+                $s2->setCellValue('I' . $r2, $uRow['catatan']);
 
-            $s2->getStyle("A{$r2}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-            $s2->getStyle("C{$r2}:G{$r2}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-            $s2->getStyle("A{$r2}:I{$r2}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('E2E8F0');
-            $r2++;
-        }
-        foreach (range('A', 'I') as $col) {
-            $s2->getColumnDimension($col)->setAutoSize(true);
+                $s2->getStyle("A{$r2}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $s2->getStyle("C{$r2}:G{$r2}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $s2->getStyle("A{$r2}:I{$r2}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('E2E8F0');
+                $r2++;
+            }
+            foreach (range('A', 'I') as $col) {
+                $s2->getColumnDimension($col)->setAutoSize(true);
+            }
         }
 
         $spreadsheet->setActiveSheetIndex(0);
-        $fileName = 'Rekapitulasi_ABK_UIS_' . $abk['periodeMode'] . '_' . $abk['startDate']->format('Ymd') . '.xlsx';
+
+        if ($abk['periodeMode'] === 'bulanan') {
+            $periodeSlug = ($abk['daftarBulan'][$abk['bulan']] ?? $abk['bulan']) . '_' . $abk['tahun'];
+        } elseif ($abk['periodeMode'] === 'mingguan') {
+            $periodeSlug = 'Minggu_' . $abk['startDate']->format('d_M_Y');
+        } else {
+            $periodeSlug = preg_replace('/[^A-Za-z0-9]+/', '_', trim((string) ($abk['periodeAkademiks']->firstWhere('id', $abk['selectedPeriodeId'])?->nama_periode ?? 'Semester')));
+            $periodeSlug = trim((string) $periodeSlug, '_');
+        }
+
+        if (empty($abk['isLeaderRekap'])) {
+            $baseName = explode(',', (string) $authUser->name)[0] ?? $authUser->name;
+            $safeStaffName = trim((string) preg_replace('/[^A-Za-z0-9]+/', '_', $baseName), '_');
+            $fileName = 'Rekapitulasi_Kinerja_' . ($safeStaffName ?: 'Staff') . '_' . $periodeSlug . '.xlsx';
+        } else {
+            $unitPart = !empty($abk['selectedUnit'])
+                ? '_' . trim((string) preg_replace('/[^A-Za-z0-9]+/', '_', $abk['selectedUnit']), '_')
+                : '';
+            $fileName = 'Rekapitulasi_ABK_UIS' . $unitPart . '_' . $periodeSlug . '.xlsx';
+        }
         $writer = new Xlsx($spreadsheet);
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
