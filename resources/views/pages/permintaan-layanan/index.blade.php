@@ -395,23 +395,12 @@
                         </select>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label small fw-bold">Staf Support Tujuan <span class="text-danger">*</span></label>
+                        <label class="form-label small fw-bold">Staf LPTI Tujuan <span class="text-danger">*</span></label>
                         <select name="assignee_id" class="form-select form-select-sm" required>
-                            <option value="">Pilih staf support...</option>
-                            @if($supportStaff->isNotEmpty())
-                                <optgroup label="Tim Troubleshooting, Jaringan &amp; LPTI">
-                                    @foreach($supportStaff as $st)
-                                        <option value="{{ $st->id }}">{{ $st->name }} ({{ $st->jabatan ?: $st->unit }})</option>
-                                    @endforeach
-                                </optgroup>
-                            @endif
-                            @if($otherStaff->isNotEmpty())
-                                <optgroup label="Staf Unit Lainnya">
-                                    @foreach($otherStaff as $st)
-                                        <option value="{{ $st->id }}">{{ $st->name }} ({{ $st->jabatan ?: $st->unit }})</option>
-                                    @endforeach
-                                </optgroup>
-                            @endif
+                            <option value="">Pilih staf LPTI...</option>
+                            @foreach($supportStaff as $st)
+                                <option value="{{ $st->id }}">{{ $st->name }} ({{ $st->jabatan ?: 'LPTI' }})</option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="col-12">

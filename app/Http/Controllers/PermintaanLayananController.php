@@ -45,26 +45,26 @@ class PermintaanLayananController extends Controller
                 ->get()
             : collect();
 
-        // Daftar Staf Support (prioritaskan staf Troubleshooting, Jaringan, Infrastruktur, Helpdesk, LPTI di urutan teratas)
-        $allActiveUsers = User::where('is_active', true)
+        // Daftar Staf Support: khusus personel unit LPTI (bukan unit lain)
+        $supportStaff = User::where('is_active', true)
             ->where('id', '!=', $authUser->id)
             ->orderBy('name')
-            ->get(['id', 'name', 'unit', 'jabatan']);
+            ->get(['id', 'name', 'unit', 'jabatan'])
+            ->filter(function ($u) {
+                $jab = strtoupper(trim((string) ($u->jabatan ?? '')));
+                $unit = strtoupper(trim((string) ($u->unit ?? '')));
+                if (str_contains($unit, 'PRODI') || str_contains($jab, 'PRODI')) {
+                    return false;
+                }
+                return str_contains($unit, 'LPTI')
+                    || str_contains($unit, 'TEKNOLOGI INFORMASI')
+                    || str_contains($unit, 'TEKNIK INFORMASI')
+                    || str_contains($jab, 'LPTI')
+                    || str_contains($jab, 'LEMBAGA PENGEMBANGAN TEKNOLOGI INFORMASI');
+            })
+            ->values();
 
-        $supportStaff = $allActiveUsers->filter(function ($u) {
-            $jab = strtoupper((string) ($u->jabatan ?? ''));
-            $unit = strtoupper((string) ($u->unit ?? ''));
-            return str_contains($jab, 'TROUBLESHOOTING')
-                || str_contains($jab, 'HELPDESK')
-                || str_contains($jab, 'SUPPORT')
-                || str_contains($jab, 'JARINGAN')
-                || str_contains($jab, 'INFRASTRUKTUR')
-                || str_contains($jab, 'TEKNISI')
-                || str_contains($unit, 'LPTI')
-                || str_contains($unit, 'TEKNIK INFORMASI');
-        })->values();
-
-        $otherStaff = $allActiveUsers->reject(fn ($u) => $supportStaff->contains('id', $u->id))->values();
+        $otherStaff = collect();
 
         $pendingIncomingCount = $incomingTickets->whereIn('status', ['Menunggu', 'Sedang Ditangani'])->count();
         $defaultTab = $request->query('tab');
