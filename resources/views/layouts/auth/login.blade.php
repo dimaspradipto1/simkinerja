@@ -157,11 +157,13 @@
         .topbar-date {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 6px;
             color: #475569;
             font-size: 0.78rem;
             font-weight: 600;
             letter-spacing: 0.01em;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         /* Main Split Stage — True Symmetrical 52/48 Full-Width Balance */
@@ -686,6 +688,28 @@
                 --orbit-size: 286px;
                 --orbit-radius: 128px;
                 --hero-size: 192px;
+            }
+            .login-topbar {
+                width: 100%;
+                gap: 8px !important;
+            }
+            .brand-masthead {
+                gap: 8px;
+                min-width: 0;
+            }
+            .brand-masthead-bar {
+                height: 24px;
+            }
+            .brand-masthead-title {
+                font-size: 0.70rem;
+                letter-spacing: 0.05em;
+            }
+            .brand-masthead-sub {
+                font-size: 0.63rem;
+            }
+            .topbar-date {
+                font-size: 0.69rem;
+                gap: 4px;
             }
             .orbit-node {
                 width: 44px;
