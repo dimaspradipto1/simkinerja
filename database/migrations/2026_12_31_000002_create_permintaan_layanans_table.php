@@ -11,20 +11,20 @@ return new class extends Migration
         if (!Schema::hasTable('permintaan_layanans')) {
             Schema::create('permintaan_layanans', function (Blueprint $table) {
                 $table->id();
-                $table->string('kode_tiket', 32)->unique();
+                $table->string('kode_tiket', 30)->unique();
                 $table->unsignedBigInteger('requester_id')->index();
-                $table->string('requester_unit', 120)->nullable();
-                $table->unsignedBigInteger('target_user_id')->index();
-                $table->string('kategori_layanan', 80)->default('Troubleshooting & Perangkat');
-                $table->string('judul', 255);
+                $table->unsignedBigInteger('assignee_id')->index();
+                $table->unsignedBigInteger('kegiatan_id')->nullable()->index();
+                $table->string('jenis_layanan', 60)->default('Troubleshooting'); // Troubleshooting, Jaringan & Internet, Aplikasi & Akun, Lainnya
+                $table->string('judul', 200);
                 $table->text('deskripsi')->nullable();
                 $table->string('lokasi', 150)->nullable();
-                $table->string('prioritas', 20)->default('Normal');
-                $table->string('status', 30)->default('Menunggu')->index();
-                $table->unsignedBigInteger('kegiatan_id')->nullable()->index();
-                $table->text('catatan_penyelesaian')->nullable();
+                $table->string('prioritas', 20)->default('Normal'); // Normal, Mendesak
+                $table->string('lampiran', 255)->nullable();
+                $table->string('status', 30)->default('Menunggu')->index(); // Menunggu, Sedang Ditangani, Selesai, Dibatalkan
                 $table->timestamp('started_at')->nullable();
                 $table->timestamp('completed_at')->nullable();
+                $table->text('catatan_penyelesaian')->nullable();
                 $table->timestamps();
             });
         }

@@ -10,10 +10,14 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class PermintaanLayananController extends Controller
 {
+    /**
+     * Tampilan utama Permintaan Layanan (Tab Panggilan Masuk & Tab Permintaan Saya).
+     */
     public function index(Request $request)
     {
         $authUser = Auth::user();
@@ -23,67 +27,69 @@ class PermintaanLayananController extends Controller
 
         $isAdmin = $authUser->isAdmin() || $authUser->isSuperAdmin();
 
-        // Permintaan masuk yang ditujukan kepada user login (atau semua jika Admin memilih filter semua)
-        $incomingQuery = PermintaanLayanan::with(['requester:id,name,unit,jabatan', 'targetUser:id,name,unit,jabatan', 'kegiatan:id,status,durasi_detik'])
-            ->orderByRaw("CASE status WHEN 'Menunggu' THEN 1 WHEN 'Diproses' THEN 2 WHEN 'Selesai' THEN 3 ELSE 4 END ASC")
-            ->orderByDesc('created_at');
-
-        if (!$isAdmin || $request->query('scope') !== 'all') {
-            $incomingQuery->where('target_user_id', $authUser->id);
-        }
-
-        $incomingRequests = $incomingQuery->get();
-
-        // Permintaan yang diajukan oleh user login
-        $myRequests = PermintaanLayanan::with(['targetUser:id,name,unit,jabatan', 'kegiatan:id,status,durasi_detik'])
-            ->where('requester_id', $authUser->id)
-            ->orderByDesc('created_at')
+        $incomingTickets = PermintaanLayanan::with(['requester:id,name,unit,jabatan', 'assignee:id,name,unit,jabatan', 'kegiatan:id,status,durasi_detik'])
+            ->where('assignee_id', $authUser->id)
+            ->orderByRaw("FIELD(status, 'Menunggu', 'Sedang Ditangani', 'Selesai', 'Dibatalkan')")
+            ->latest('id')
             ->get();
 
-        // Daftar staf aktif (prioritaskan staf Troubleshooting / Jaringan / LPTI / Support di atas)
+        $myRequests = PermintaanLayanan::with(['requester:id,name,unit,jabatan', 'assignee:id,name,unit,jabatan', 'kegiatan:id,status,durasi_detik'])
+            ->where('requester_id', $authUser->id)
+            ->latest('id')
+            ->get();
+
+        $allTickets = $isAdmin
+            ? PermintaanLayanan::with(['requester:id,name,unit,jabatan', 'assignee:id,name,unit,jabatan', 'kegiatan:id,status,durasi_detik'])
+                ->latest('id')
+                ->limit(150)
+                ->get()
+            : collect();
+
+        // Daftar Staf Support (prioritaskan staf Troubleshooting, Jaringan, Infrastruktur, Helpdesk, LPTI di urutan teratas)
         $allActiveUsers = User::where('is_active', true)
             ->where('id', '!=', $authUser->id)
             ->orderBy('name')
             ->get(['id', 'name', 'unit', 'jabatan']);
 
-        $isSupportFn = function ($u): bool {
-            $hay = mb_strtolower(($u->jabatan ?? '') . ' ' . ($u->unit ?? ''));
-            return str_contains($hay, 'troubleshoot')
-                || str_contains($hay, 'jaringan')
-                || str_contains($hay, 'infrastruktur')
-                || str_contains($hay, 'help')
-                || str_contains($hay, 'support')
-                || str_contains($hay, 'lpti')
-                || str_contains($hay, 'teknik informasi');
-        };
+        $supportStaff = $allActiveUsers->filter(function ($u) {
+            $jab = strtoupper((string) ($u->jabatan ?? ''));
+            $unit = strtoupper((string) ($u->unit ?? ''));
+            return str_contains($jab, 'TROUBLESHOOTING')
+                || str_contains($jab, 'HELPDESK')
+                || str_contains($jab, 'SUPPORT')
+                || str_contains($jab, 'JARINGAN')
+                || str_contains($jab, 'INFRASTRUKTUR')
+                || str_contains($jab, 'TEKNISI')
+                || str_contains($unit, 'LPTI')
+                || str_contains($unit, 'TEKNIK INFORMASI');
+        })->values();
 
-        $supportUsers = $allActiveUsers->filter($isSupportFn)->values();
-        $otherUsers = $allActiveUsers->reject($isSupportFn)->values();
+        $otherStaff = $allActiveUsers->reject(fn ($u) => $supportStaff->contains('id', $u->id))->values();
 
-        // Auto-mapping rekomendasi petugas default per kategori layanan
-        $defaultTargetByKategori = [
-            'Troubleshooting & Perangkat' => $supportUsers->first(fn ($u) => str_contains(mb_strtolower($u->jabatan ?? ''), 'troubleshoot') || str_contains(mb_strtolower($u->jabatan ?? ''), 'help'))?->id,
-            'Infrastruktur & Jaringan' => $supportUsers->first(fn ($u) => str_contains(mb_strtolower($u->jabatan ?? ''), 'jaringan') || str_contains(mb_strtolower($u->jabatan ?? ''), 'infrastruktur'))?->id,
-            'Layanan Aplikasi & Sistem' => $supportUsers->first(fn ($u) => str_contains(mb_strtolower($u->jabatan ?? ''), 'programmer') || str_contains(mb_strtolower($u->jabatan ?? ''), 'sistem'))?->id,
-            'Layanan Support Lainnya' => null,
-        ];
-
-        $pendingIncomingCount = $incomingRequests->whereIn('status', ['Menunggu', 'Diproses'])->count();
-        $defaultTab = $request->query('tab') ?: ($pendingIncomingCount > 0 ? 'masuk' : 'saya');
+        $pendingIncomingCount = $incomingTickets->whereIn('status', ['Menunggu', 'Sedang Ditangani'])->count();
+        $defaultTab = $request->query('tab');
+        if (!in_array($defaultTab, ['masuk', 'saya', 'semua'], true)) {
+            $defaultTab = $pendingIncomingCount > 0 ? 'masuk' : 'saya';
+        }
+        if ($defaultTab === 'semua' && !$isAdmin) {
+            $defaultTab = 'saya';
+        }
 
         return view('pages.permintaan-layanan.index', compact(
-            'authUser',
-            'isAdmin',
-            'incomingRequests',
+            'incomingTickets',
             'myRequests',
-            'supportUsers',
-            'otherUsers',
-            'defaultTargetByKategori',
+            'allTickets',
+            'supportStaff',
+            'otherStaff',
             'pendingIncomingCount',
-            'defaultTab'
+            'defaultTab',
+            'isAdmin'
         ));
     }
 
+    /**
+     * Buat permintaan layanan baru & otomatis catat sebagai tugas Rutinitas staf support tujuan.
+     */
     public function store(Request $request)
     {
         $authUser = Auth::user();
@@ -92,85 +98,100 @@ class PermintaanLayananController extends Controller
         }
 
         $validated = $request->validate([
-            'kategori_layanan' => ['required', 'string', 'max:80'],
-            'target_user_id' => ['required', 'integer', 'exists:users,id'],
-            'judul' => ['required', 'string', 'max:255'],
-            'lokasi' => ['nullable', 'string', 'max:150'],
+            'jenis_layanan' => ['required', 'string', 'max:60'],
+            'assignee_id' => ['required', 'integer', 'exists:users,id'],
+            'judul' => ['required', 'string', 'max:200'],
             'deskripsi' => ['nullable', 'string', 'max:2000'],
-            'prioritas' => ['required', 'in:Normal,Tinggi,Mendesak'],
+            'lokasi' => ['nullable', 'string', 'max:150'],
+            'prioritas' => ['required', 'in:Normal,Mendesak'],
+            'lampiran' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:2048'],
+        ], [
+            'assignee_id.required' => 'Pilih staf support tujuan terlebih dahulu.',
+            'judul.required' => 'Kendala atau kebutuhan layanan wajib diisi.',
         ]);
 
-        if ((int) $validated['target_user_id'] === (int) $authUser->id) {
-            Alert::warning('Tidak Valid', 'Anda tidak dapat mengirim permintaan layanan ke diri sendiri.')
-                ->toToast()->autoClose(3500);
-            return back()->withInput();
+        $lampiranPath = null;
+        if ($request->hasFile('lampiran')) {
+            $lampiranPath = $request->file('lampiran')->store('permintaan_layanan', 'public');
         }
 
-        $targetUser = User::findOrFail($validated['target_user_id']);
+        $assignee = User::findOrFail($validated['assignee_id']);
         $activePeriode = PeriodeAkademik::getActive() ?: PeriodeAkademik::first();
-        $today = now()->format('Y-m-d');
+
         $hariMap = [
-            'Monday' => 'Senin', 'Tuesday' => 'Selasa', 'Wednesday' => 'Rabu',
-            'Thursday' => 'Kamis', 'Friday' => 'Jumat', 'Saturday' => 'Sabtu', 'Sunday' => 'Minggu',
+            'Monday' => 'Senin',
+            'Tuesday' => 'Selasa',
+            'Wednesday' => 'Rabu',
+            'Thursday' => 'Kamis',
+            'Friday' => 'Jumat',
+            'Saturday' => 'Sabtu',
+            'Sunday' => 'Minggu',
         ];
+        $today = now()->format('Y-m-d');
         $hari = $hariMap[now()->format('l')] ?? null;
 
-        DB::transaction(function () use ($validated, $authUser, $targetUser, $activePeriode, $today, $hari) {
-            $kode = PermintaanLayanan::generateKodeTiket();
-            $unitPemohon = trim((string) ($authUser->unit ?: 'Universitas Ibnu Sina'));
-            $lokasiPart = !empty($validated['lokasi']) ? ' | Lokasi: ' . trim($validated['lokasi']) : '';
+        $ticket = DB::transaction(function () use ($validated, $authUser, $assignee, $lampiranPath, $activePeriode, $today, $hari) {
+            $ticket = PermintaanLayanan::create([
+                'kode_tiket' => PermintaanLayanan::generateKodeTiket(),
+                'requester_id' => $authUser->id,
+                'assignee_id' => $assignee->id,
+                'jenis_layanan' => $validated['jenis_layanan'],
+                'judul' => trim($validated['judul']),
+                'deskripsi' => trim((string) ($validated['deskripsi'] ?? '')) ?: null,
+                'lokasi' => trim((string) ($validated['lokasi'] ?? '')) ?: null,
+                'prioritas' => $validated['prioritas'],
+                'lampiran' => $lampiranPath,
+                'status' => 'Menunggu',
+            ]);
 
-            // Otomatis buatkan tugas Rutinitas pada akun Staf Support tujuan (bukan di akun pemohon!)
+            $lokasiPart = !empty($ticket->lokasi) ? " ({$ticket->lokasi})" : '';
+            $unitPemohon = $authUser->unit ? " - {$authUser->unit}" : '';
+            $uraian = "[{$ticket->jenis_layanan}] {$ticket->judul}{$lokasiPart} | Pemohon: {$authUser->name}{$unitPemohon}";
+
             $kegiatan = Kegiatan::create([
-                'user_id' => $targetUser->id,
+                'user_id' => $assignee->id,
                 'periode_akademik_id' => $activePeriode?->id,
                 'kategori' => 'Rutinitas',
-                'source_type' => 'layanan:' . $kode,
-                'uraian_tugas' => "[{$validated['kategori_layanan']}] " . trim($validated['judul']) . " (Pemohon: {$authUser->name} - {$unitPemohon}{$lokasiPart})",
+                'source_type' => 'layanan:' . $ticket->id,
+                'uraian_tugas' => $uraian,
                 'hari' => $hari,
                 'tanggal_mulai' => $today,
                 'tanggal_selesai' => $today,
                 'estimasi_tanggal_mulai' => $today,
                 'estimasi_tanggal_selesai' => $today,
                 'status' => 'Belum Dimulai',
-                'hasil_kerja' => !empty($validated['deskripsi']) ? 'Keluhan: ' . trim($validated['deskripsi']) : null,
+                'durasi_detik' => 0,
             ]);
 
-            PermintaanLayanan::create([
-                'kode_tiket' => $kode,
-                'requester_id' => $authUser->id,
-                'requester_unit' => $unitPemohon,
-                'target_user_id' => $targetUser->id,
-                'kategori_layanan' => $validated['kategori_layanan'],
-                'judul' => trim($validated['judul']),
-                'deskripsi' => !empty($validated['deskripsi']) ? trim($validated['deskripsi']) : null,
-                'lokasi' => !empty($validated['lokasi']) ? trim($validated['lokasi']) : null,
-                'prioritas' => $validated['prioritas'],
-                'status' => 'Menunggu',
-                'kegiatan_id' => $kegiatan->id,
-            ]);
+            $ticket->update(['kegiatan_id' => $kegiatan->id]);
+
+            return $ticket;
         });
 
-        Alert::success('Permintaan Terkirim', "Permintaan layanan berhasil dikirim ke {$targetUser->name} dan otomatis masuk sebagai tugas Rutinitasnya.")
-            ->toToast()->autoClose(4000)->timerProgressBar();
+        Alert::success('Permintaan Terkirim', "Tiket {$ticket->kode_tiket} telah dikirim ke {$assignee->name} dan otomatis masuk ke daftar tugas Rutinitas-nya.")
+            ->toToast()->autoClose(4500)->timerProgressBar();
 
         return redirect()->route('permintaan-layanan.index', ['tab' => 'saya']);
     }
 
+    /**
+     * Staf Support mulai menangani tiket (otomatis jalankan timer kegiatan Rutinitas).
+     */
     public function start(PermintaanLayanan $permintaanLayanan)
     {
         $authUser = Auth::user();
-        if (!$authUser || ((int) $permintaanLayanan->target_user_id !== (int) $authUser->id && !$authUser->isAdmin() && !$authUser->isSuperAdmin())) {
-            abort(403, 'Anda tidak berhak memproses permintaan ini.');
+        if (!$authUser || ((int) $permintaanLayanan->assignee_id !== (int) $authUser->id && !$authUser->isAdmin() && !$authUser->isSuperAdmin())) {
+            abort(403, 'Anda tidak memiliki akses untuk menangani permintaan ini.');
         }
 
         if ($permintaanLayanan->status !== 'Menunggu') {
-            return back();
+            Alert::info('Info', 'Permintaan ini sudah diproses sebelumnya.')->toToast()->autoClose(3000);
+            return redirect()->route('permintaan-layanan.index', ['tab' => 'masuk']);
         }
 
         $now = now();
         $permintaanLayanan->update([
-            'status' => 'Diproses',
+            'status' => 'Sedang Ditangani',
             'started_at' => $now,
         ]);
 
@@ -183,22 +204,27 @@ class PermintaanLayananController extends Controller
             ]);
         }
 
-        Alert::success('Mulai Ditangani', "Tiket {$permintaanLayanan->kode_tiket} kini berstatus Diproses dan timer kegiatan telah dimulai.")
+        Alert::success('Mulai Ditangani', "Timer kinerja untuk {$permintaanLayanan->kode_tiket} telah berjalan.")
             ->toToast()->autoClose(3500)->timerProgressBar();
 
         return redirect()->route('permintaan-layanan.index', ['tab' => 'masuk']);
     }
 
+    /**
+     * Staf Support menyelesaikan tiket & kirim hasil kerja ke validasi atasan.
+     */
     public function complete(Request $request, PermintaanLayanan $permintaanLayanan)
     {
         $authUser = Auth::user();
-        if (!$authUser || ((int) $permintaanLayanan->target_user_id !== (int) $authUser->id && !$authUser->isAdmin() && !$authUser->isSuperAdmin())) {
-            abort(403, 'Anda tidak berhak menyelesaikan permintaan ini.');
+        if (!$authUser || ((int) $permintaanLayanan->assignee_id !== (int) $authUser->id && !$authUser->isAdmin() && !$authUser->isSuperAdmin())) {
+            abort(403, 'Anda tidak memiliki akses untuk menyelesaikan permintaan ini.');
         }
 
         $validated = $request->validate([
-            'catatan_penyelesaian' => ['required', 'string', 'max:2000'],
+            'catatan_penyelesaian' => ['required', 'string', 'max:1500'],
             'durasi_menit' => ['nullable', 'integer', 'min:5', 'max:720'],
+        ], [
+            'catatan_penyelesaian.required' => 'Catatan hasil penanganan wajib diisi.',
         ]);
 
         $now = now();
@@ -208,58 +234,78 @@ class PermintaanLayananController extends Controller
             $durasiDetik = ((int) $validated['durasi_menit']) * 60;
         } else {
             $elapsed = (int) abs($now->diffInSeconds($startedAt));
-            // Jika lupa tekan Mulai lebih awal (< 5 menit), gunakan standar minimal 15 menit
-            $durasiDetik = $elapsed >= 300 ? $elapsed : 900;
+            $durasiDetik = max(900, $elapsed); // minimal 15 menit jika selesai cepat
         }
 
         $permintaanLayanan->update([
             'status' => 'Selesai',
-            'catatan_penyelesaian' => trim($validated['catatan_penyelesaian']),
-            'started_at' => $permintaanLayanan->started_at ?: $startedAt,
+            'started_at' => $permintaanLayanan->started_at ?: $now->copy()->subSeconds($durasiDetik),
             'completed_at' => $now,
+            'catatan_penyelesaian' => trim($validated['catatan_penyelesaian']),
         ]);
 
         if ($permintaanLayanan->kegiatan) {
-            $mulaiStr = $startedAt->format('H:i:s');
-            $selesaiStr = Carbon::parse($now->format('Y-m-d') . ' ' . $mulaiStr)->addSeconds($durasiDetik)->format('H:i:s');
+            $mulaiTime = $permintaanLayanan->started_at
+                ? $permintaanLayanan->started_at->format('H:i:s')
+                : $now->copy()->subSeconds($durasiDetik)->format('H:i:s');
+
             $permintaanLayanan->kegiatan->update([
                 'status' => 'Menunggu Validasi',
-                'tanggal_mulai' => $startedAt->format('Y-m-d'),
+                'tanggal_mulai' => $permintaanLayanan->started_at ? $permintaanLayanan->started_at->format('Y-m-d') : $now->format('Y-m-d'),
                 'tanggal_selesai' => $now->format('Y-m-d'),
-                'waktu_mulai' => $mulaiStr,
-                'waktu_selesai' => $selesaiStr,
+                'waktu_mulai' => $mulaiTime,
+                'waktu_selesai' => $now->format('H:i:s'),
                 'durasi_detik' => $durasiDetik,
                 'hasil_kerja' => trim($validated['catatan_penyelesaian']),
+                'last_started_at' => null,
             ]);
         }
 
-        Alert::success('Layanan Selesai', "Tiket {$permintaanLayanan->kode_tiket} selesai ditangani dan otomatis tercatat sebagai kinerja Rutinitas (Menunggu Validasi atasan).")
-            ->toToast()->autoClose(4000)->timerProgressBar();
+        Alert::success('Layanan Selesai', "Tiket {$permintaanLayanan->kode_tiket} selesai dan otomatis tercatat sebagai kinerja Rutinitas (Menunggu Validasi atasan).")
+            ->toToast()->autoClose(4500)->timerProgressBar();
 
         return redirect()->route('permintaan-layanan.index', ['tab' => 'masuk']);
     }
 
+    /**
+     * Batalkan permintaan (hanya pemohon saat masih Menunggu, atau Admin).
+     */
     public function cancel(PermintaanLayanan $permintaanLayanan)
     {
         $authUser = Auth::user();
-        if (!$authUser || ((int) $permintaanLayanan->requester_id !== (int) $authUser->id && !$authUser->isAdmin() && !$authUser->isSuperAdmin())) {
+        $isOwner = $authUser && (int) $permintaanLayanan->requester_id === (int) $authUser->id;
+        $isAdmin = $authUser && ($authUser->isAdmin() || $authUser->isSuperAdmin());
+
+        if (!$isOwner && !$isAdmin) {
             abort(403, 'Anda tidak berhak membatalkan permintaan ini.');
         }
 
-        if ($permintaanLayanan->status !== 'Menunggu') {
-            Alert::warning('Tidak Dapat Dibatalkan', 'Permintaan yang sudah diproses atau selesai tidak dapat dibatalkan.')
-                ->toToast()->autoClose(3500);
-            return back();
+        if ($permintaanLayanan->status !== 'Menunggu' && !$isAdmin) {
+            Alert::warning('Tidak Dapat Dibatalkan', 'Permintaan yang sudah ditangani tidak dapat dibatalkan.')->toToast()->autoClose(3500);
+            return redirect()->route('permintaan-layanan.index', ['tab' => 'saya']);
         }
 
-        $permintaanLayanan->update(['status' => 'Dibatalkan']);
         if ($permintaanLayanan->kegiatan && $permintaanLayanan->kegiatan->status === 'Belum Dimulai') {
             $permintaanLayanan->kegiatan->delete();
         }
 
-        Alert::success('Dibatalkan', "Permintaan {$permintaanLayanan->kode_tiket} telah dibatalkan.")
-            ->toToast()->autoClose(3000)->timerProgressBar();
+        $permintaanLayanan->update(['status' => 'Dibatalkan']);
+
+        Alert::success('Dibatalkan', "Permintaan {$permintaanLayanan->kode_tiket} berhasil dibatalkan.")
+            ->toToast()->autoClose(3500)->timerProgressBar();
 
         return redirect()->route('permintaan-layanan.index', ['tab' => 'saya']);
+    }
+
+    /**
+     * Tampilkan lampiran secara aman (cPanel-safe fallback).
+     */
+    public function lampiran(PermintaanLayanan $permintaanLayanan)
+    {
+        if (!$permintaanLayanan->lampiran || !Storage::disk('public')->exists($permintaanLayanan->lampiran)) {
+            abort(404);
+        }
+
+        return Storage::disk('public')->response($permintaanLayanan->lampiran);
     }
 }

@@ -157,9 +157,7 @@
                             request()->routeIs('pemantauan-staff.*') ||
                             request()->routeIs('analisis-keterlambatan.*')
                         );
-                        $incomingLayananBadgeCount = ($u && \App\Models\PermintaanLayanan::tableReady())
-                            ? \App\Models\PermintaanLayanan::where('target_user_id', $u->id)->where('status', 'Menunggu')->count()
-                            : 0;
+                        $pendingLayananCount = \App\Models\PermintaanLayanan::countPendingForUser($u);
                     @endphp
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle {{ $isKinerjaActive ? 'active' : '' }}" href="#" id="kegiatanDropdown" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
@@ -170,8 +168,8 @@
                                 @else Kegiatan
                                 @endif
                             </span>
-                            @if($incomingLayananBadgeCount > 0)
-                                <span class="badge rounded-pill ms-1 px-1.5 py-0" style="background-color: #FED802; color: #034418; font-size: 10px; font-weight: 700;">{{ $incomingLayananBadgeCount }}</span>
+                            @if($pendingLayananCount > 0)
+                                <span class="badge rounded-pill ms-1 px-1.5 py-0" style="background-color: #FED802; color: #034418; font-size: 10px; font-weight: 700;">{{ $pendingLayananCount }}</span>
                             @endif
                              <i class="bi bi-chevron-down dropdown-chevron"></i></a>
                         <ul class="dropdown-menu" aria-labelledby="kegiatanDropdown">
@@ -188,8 +186,8 @@
                             <li>
                                 <a class="dropdown-item d-flex align-items-center justify-content-between gap-2 {{ request()->routeIs('permintaan-layanan.*') ? 'active' : '' }}" href="{{ route('permintaan-layanan.index') }}">
                                     <span>Permintaan Layanan</span>
-                                    @if($incomingLayananBadgeCount > 0)
-                                        <span class="badge rounded-pill px-2 py-0" style="background-color: #046B26; color: #ffffff; font-size: 10px;">{{ $incomingLayananBadgeCount }}</span>
+                                    @if($pendingLayananCount > 0)
+                                        <span class="badge rounded-pill px-2 py-0.5" style="background-color: #FED802; color: #034418; font-size: 10px; font-weight: 700;">{{ $pendingLayananCount }}</span>
                                     @endif
                                 </a>
                             </li>

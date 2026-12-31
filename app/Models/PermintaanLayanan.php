@@ -12,18 +12,18 @@ class PermintaanLayanan extends Model
     protected $fillable = [
         'kode_tiket',
         'requester_id',
-        'requester_unit',
-        'target_user_id',
-        'kategori_layanan',
+        'assignee_id',
+        'kegiatan_id',
+        'jenis_layanan',
         'judul',
         'deskripsi',
         'lokasi',
         'prioritas',
+        'lampiran',
         'status',
-        'kegiatan_id',
-        'catatan_penyelesaian',
         'started_at',
         'completed_at',
+        'catatan_penyelesaian',
     ];
 
     protected $casts = [
@@ -31,12 +31,27 @@ class PermintaanLayanan extends Model
         'completed_at' => 'datetime',
     ];
 
-    public const KATEGORI_LIST = [
-        'Troubleshooting & Perangkat' => 'Laptop, PC, Printer, Monitor, Proyektor',
-        'Infrastruktur & Jaringan' => 'WiFi, Internet, LAN, Router, Access Point',
-        'Layanan Aplikasi & Sistem' => 'SIM Kinerja, Akun, Software Kampus',
-        'Layanan Support Lainnya' => 'Bantuan teknis atau dukungan unit lainnya',
+    public const JENIS_OPTIONS = [
+        'Troubleshooting' => 'Troubleshooting (PC, Laptop, Printer, Proyektor)',
+        'Jaringan & Internet' => 'Jaringan & Internet (WiFi, LAN, Router)',
+        'Aplikasi & Akun' => 'Aplikasi, Email & Akun Sistem',
+        'Layanan Teknis Lainnya' => 'Layanan Teknis Lainnya',
     ];
+
+    public function requester()
+    {
+        return $this->belongsTo(User::class, 'requester_id');
+    }
+
+    public function assignee()
+    {
+        return $this->belongsTo(User::class, 'assignee_id');
+    }
+
+    public function kegiatan()
+    {
+        return $this->belongsTo(Kegiatan::class, 'kegiatan_id');
+    }
 
     public static function tableReady(): bool
     {
@@ -49,31 +64,18 @@ class PermintaanLayanan extends Model
 
     public static function generateKodeTiket(): string
     {
-        $prefix = 'LYN-' . now()->format('Ym') . '-';
-        $last = self::where('kode_tiket', 'like', $prefix . '%')
-            ->orderByDesc('id')
-            ->value('kode_tiket');
+        $prefix = 'LYN-' . now()->format('ymd') . '-';
+        $count = self::where('kode_tiket', 'like', $prefix . '%')->count() + 1;
+        return $prefix . str_pad((string) $count, 3, '0', STR_PAD_LEFT);
+    }
 
-        $seq = 1;
-        if ($last && preg_match('/(\d+)$/', (string) $last, $m)) {
-            $seq = ((int) $m[1]) + 1;
+    public static function countPendingForUser(?User $user): int
+    {
+        if (!$user || !self::tableReady()) {
+            return 0;
         }
-
-        return $prefix . str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
-    }
-
-    public function requester()
-    {
-        return $this->belongsTo(User::class, 'requester_id');
-    }
-
-    public function targetUser()
-    {
-        return $this->belongsTo(User::class, 'target_user_id');
-    }
-
-    public function kegiatan()
-    {
-        return $this->belongsTo(Kegiatan::class, 'kegiatan_id');
+        return self::where('assignee_id', $user->id)
+            ->whereIn('status', ['Menunggu', 'Sedang Ditangani'])
+            ->count();
     }
 }

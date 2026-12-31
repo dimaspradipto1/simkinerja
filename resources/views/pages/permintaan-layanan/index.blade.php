@@ -15,15 +15,6 @@
         letter-spacing: -0.02em;
         margin: 0;
     }
-    .pl-subtitle {
-        font-size: 0.82rem;
-        color: #64748b;
-        margin-top: 3px;
-    }
-    .pl-tabs {
-        border-bottom: none;
-        gap: 4px;
-    }
     .pl-tabs .nav-link {
         font-size: 0.85rem;
         font-weight: 600;
@@ -38,40 +29,39 @@
         color: #046B26;
         border-bottom-color: #046B26;
     }
-    .pl-badge {
+    .pl-status {
         display: inline-flex;
         align-items: center;
-        gap: 4px;
-        padding: 3px 9px;
+        gap: 5px;
+        padding: 4px 10px;
         border-radius: 6px;
-        font-size: 0.72rem;
+        font-size: 0.74rem;
         font-weight: 700;
         white-space: nowrap;
     }
-    .pl-badge-wait   { background-color: #FEF9C3; color: #854d0e; border: 1px solid #fde047; }
-    .pl-badge-proc   { background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-    .pl-badge-done   { background-color: #E8F5EC; color: #046B26; border: 1px solid #bbf7d0; }
-    .pl-badge-cancel { background-color: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
-    .pl-badge-urgent { background-color: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-    .pl-table {
-        font-size: 0.83rem;
-        margin-bottom: 0;
+    .pl-status-wait   { background-color: #FEF9C3; color: #854d0e; border: 1px solid #fde047; }
+    .pl-status-active { background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .pl-status-done   { background-color: #E8F5EC; color: #046B26; border: 1px solid #bbf7d0; }
+    .pl-status-cancel { background-color: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+    .pl-urgent-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 2px 7px;
+        border-radius: 5px;
+        font-size: 0.68rem;
+        font-weight: 700;
+        background-color: #fef2f2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
     }
-    .pl-table thead th {
-        background-color: #046B26 !important;
-        color: #ffffff !important;
-        font-size: 0.74rem;
-        font-weight: 600;
-        padding: 11px 12px;
-        border: none;
-    }
-    .pl-table tbody td {
-        padding: 12px;
-        border-bottom: 1px solid #eef2f6;
-        vertical-align: middle;
-    }
-    .pl-table tbody tr:hover td {
-        background-color: #f8fbf9;
+    .pl-table { font-size: 0.83rem; margin-bottom: 0; }
+    .pl-table tbody td { padding: 13px 14px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
+    .pl-table tbody tr:hover td { background-color: #f8fbf9; }
+
+    @media (max-width: 575.98px) {
+        .pl-title { font-size: 1.22rem; }
+        .pl-header-btn { width: 100%; justify-content: center; }
     }
 </style>
 
@@ -79,31 +69,25 @@
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
     <div>
         <h1 class="pl-title">Permintaan Layanan</h1>
-        <div class="pl-subtitle">
+        <div class="text-muted mt-0.5" style="font-size: 0.82rem;">
             <a href="{{ route('dashboard') }}" class="text-decoration-none text-secondary">Dashboard</a>
             <span class="mx-1">/</span>
-            <span class="text-dark fw-medium">Layanan Troubleshooting, Jaringan &amp; Support Internal</span>
+            <span class="text-dark fw-medium">Layanan Troubleshooting, Jaringan &amp; Support</span>
         </div>
     </div>
 
-    <div class="d-flex flex-wrap align-items-center gap-2">
-        @if($isAdmin)
-            <a href="{{ route('permintaan-layanan.index', ['tab' => 'masuk', 'scope' => request('scope') === 'all' ? 'mine' : 'all']) }}"
-               class="btn btn-sm btn-outline-secondary bg-white text-dark fw-semibold px-3 py-2 rounded-2 border" style="border-color: #cbd5e1; font-size: 0.82rem;">
-                <i class="bi bi-funnel me-1"></i>{{ request('scope') === 'all' ? 'Tampilkan Untuk Saya' : 'Lihat Semua Tiket' }}
-            </a>
-        @endif
-        <button type="button" class="btn btn-sm text-white fw-semibold px-3 py-2 rounded-2 d-inline-flex align-items-center gap-1.5"
-                style="background-color: #046B26; border-color: #046B26; font-size: 0.84rem;"
-                data-bs-toggle="modal" data-bs-target="#modalBuatPermintaan">
-            <i class="bi bi-plus-lg"></i>
-            <span>Buat Permintaan</span>
-        </button>
-    </div>
+    <button type="button"
+            class="btn btn-sm text-white fw-semibold px-3 py-2 rounded-2 d-inline-flex align-items-center gap-1.5 pl-header-btn"
+            style="background-color: #046B26; border-color: #046B26; font-size: 0.84rem;"
+            data-bs-toggle="modal" data-bs-target="#modalCreateLayanan">
+        <i class="bi bi-plus-lg"></i>
+        <span>Buat Permintaan Layanan</span>
+    </button>
 </div>
 
 @if($errors->any())
-    <div class="alert alert-danger border-0 rounded-3 mb-3 small">
+    <div class="alert alert-danger border-0 rounded-3 mb-3" style="font-size: 0.84rem;">
+        <div class="fw-bold mb-1">Periksa kembali data yang dikirim:</div>
         <ul class="mb-0 ps-3">
             @foreach($errors->all() as $err)
                 <li>{{ $err }}</li>
@@ -112,132 +96,134 @@
     </div>
 @endif
 
-<!-- Main Shell -->
+<!-- Main Card -->
 <div class="pl-shell overflow-hidden mb-4">
     <div class="px-3 px-md-4 border-bottom bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
         <ul class="nav pl-tabs" role="tablist">
             <li class="nav-item" role="presentation">
-                <button class="nav-link {{ $defaultTab === 'masuk' ? 'active' : '' }} d-inline-flex align-items-center gap-1.5"
-                        data-bs-toggle="tab" data-bs-target="#tabMasuk" type="button" role="tab">
-                    <span>Permintaan Masuk</span>
+                <button class="nav-link {{ $defaultTab === 'masuk' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tabMasuk" type="button" role="tab">
+                    Panggilan Masuk
                     @if($pendingIncomingCount > 0)
-                        <span class="badge rounded-pill px-2 py-0.5" style="background-color: #FED802; color: #034418; font-size: 0.72rem;">{{ $pendingIncomingCount }}</span>
+                        <span class="badge rounded-pill ms-1" style="background-color: #FED802; color: #034418; font-size: 0.70rem;">{{ $pendingIncomingCount }}</span>
+                    @else
+                        <span class="text-muted fw-normal">({{ $incomingTickets->count() }})</span>
                     @endif
                 </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link {{ $defaultTab === 'saya' ? 'active' : '' }}"
-                        data-bs-toggle="tab" data-bs-target="#tabSaya" type="button" role="tab">
-                    Permintaan Saya ({{ $myRequests->count() }})
+                <button class="nav-link {{ $defaultTab === 'saya' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tabSaya" type="button" role="tab">
+                    Permintaan Saya <span class="text-muted fw-normal">({{ $myRequests->count() }})</span>
                 </button>
             </li>
+            @if($isAdmin)
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {{ $defaultTab === 'semua' ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tabSemua" type="button" role="tab">
+                        Semua Tiket <span class="text-muted fw-normal">({{ $allTickets->count() }})</span>
+                    </button>
+                </li>
+            @endif
         </ul>
 
-        <div class="small text-muted py-2" style="font-size: 0.77rem;">
-            <i class="bi bi-info-circle me-1" style="color: #046B26;"></i>Permintaan masuk otomatis tercatat sebagai kinerja <strong>Rutinitas</strong> staf support terkait.
+        <div class="small text-muted py-2" style="font-size: 0.76rem;">
+            <i class="bi bi-info-circle me-1" style="color: #046B26;"></i>Tiket otomatis masuk ke kinerja <strong>Rutinitas</strong> staf support tujuan
         </div>
     </div>
 
     <div class="tab-content">
-        <!-- TAB 1: PERMINTAAN MASUK (UNTUK STAF SUPPORT) -->
+        <!-- TAB 1: PANGGILAN MASUK (UNTUK STAF SUPPORT) -->
         <div class="tab-pane fade {{ $defaultTab === 'masuk' ? 'show active' : '' }}" id="tabMasuk" role="tabpanel">
             <div class="table-responsive">
                 <table class="table pl-table align-middle">
                     <thead>
                         <tr>
-                            <th style="width: 130px;">Tiket &amp; Waktu</th>
-                            <th style="min-width: 180px;">Pemohon</th>
-                            <th style="min-width: 240px;">Kendala / Keperluan</th>
-                            <th class="text-center" style="width: 110px;">Prioritas</th>
-                            <th class="text-center" style="width: 115px;">Status</th>
-                            <th class="text-center" style="width: 165px;">Aksi</th>
+                            <th class="py-2.5 px-3" style="width: 135px; background-color: #046B26 !important; color: #fff !important;">Tiket &amp; Waktu</th>
+                            <th class="py-2.5 px-3" style="min-width: 260px; background-color: #046B26 !important; color: #fff !important;">Keluhan &amp; Lokasi</th>
+                            <th class="py-2.5 px-3" style="min-width: 185px; background-color: #046B26 !important; color: #fff !important;">Pemohon</th>
+                            <th class="py-2.5 text-center" style="width: 145px; background-color: #046B26 !important; color: #fff !important;">Status</th>
+                            <th class="py-2.5 text-center px-3" style="width: 165px; background-color: #046B26 !important; color: #fff !important;">Tindakan</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($incomingRequests as $item)
-                            @php
-                                $stClass = match($item->status) {
-                                    'Menunggu' => 'pl-badge-wait',
-                                    'Diproses' => 'pl-badge-proc',
-                                    'Selesai' => 'pl-badge-done',
-                                    default => 'pl-badge-cancel',
-                                };
-                            @endphp
+                        @forelse($incomingTickets as $tk)
                             <tr>
-                                <td class="text-nowrap">
-                                    <div class="fw-bold font-monospace text-dark" style="font-size: 0.78rem;">{{ $item->kode_tiket }}</div>
-                                    <div class="text-muted" style="font-size: 0.72rem;">{{ $item->created_at?->translatedFormat('d M Y H:i') }}</div>
+                                <td class="px-3 text-nowrap">
+                                    <div class="fw-bold font-monospace text-dark" style="font-size: 0.80rem;">{{ $tk->kode_tiket }}</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">{{ $tk->created_at?->translatedFormat('d M Y, H:i') }}</div>
                                 </td>
-                                <td>
-                                    <div class="fw-bold text-dark lh-sm">{{ $item->requester?->name ?? '-' }}</div>
-                                    <div class="text-muted" style="font-size: 0.74rem;">{{ $item->requester_unit ?: ($item->requester?->unit ?? '-') }}</div>
-                                    @if($isAdmin && request('scope') === 'all')
-                                        <div style="font-size: 0.71rem; color: #046B26;">Tujuan: {{ $item->targetUser?->name ?? '-' }}</div>
+                                <td class="px-3">
+                                    <div class="d-flex flex-wrap align-items-center gap-1.5 mb-1">
+                                        <span class="badge rounded-2 fw-semibold" style="background-color: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-size: 0.70rem;">{{ $tk->jenis_layanan }}</span>
+                                        @if($tk->prioritas === 'Mendesak')
+                                            <span class="pl-urgent-tag"><i class="bi bi-exclamation-circle-fill"></i>Mendesak</span>
+                                        @endif
+                                    </div>
+                                    <div class="fw-bold text-dark">{{ $tk->judul }}</div>
+                                    @if($tk->lokasi)
+                                        <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ $tk->lokasi }}</div>
                                     @endif
-                                </td>
-                                <td>
-                                    <div class="small fw-semibold mb-0.5" style="color: #046B26; font-size: 0.74rem;">{{ $item->kategori_layanan }}</div>
-                                    <div class="fw-bold text-dark">{{ $item->judul }}</div>
-                                    @if(!empty($item->lokasi))
-                                        <div class="text-muted" style="font-size: 0.74rem;"><i class="bi bi-geo-alt me-1"></i>{{ $item->lokasi }}</div>
+                                    @if($tk->deskripsi)
+                                        <div class="text-muted mt-0.5" style="font-size: 0.76rem;">{{ $tk->deskripsi }}</div>
                                     @endif
-                                    @if(!empty($item->deskripsi))
-                                        <div class="text-muted mt-0.5" style="font-size: 0.75rem;">{{ $item->deskripsi }}</div>
+                                    @if($tk->lampiran)
+                                        <a href="{{ route('permintaan-layanan.lampiran', $tk->id) }}" target="_blank" class="d-inline-flex align-items-center gap-1 mt-1 text-decoration-none small fw-semibold" style="color: #046B26;">
+                                            <i class="bi bi-paperclip"></i>Lihat Lampiran
+                                        </a>
                                     @endif
-                                    @if(!empty($item->catatan_penyelesaian))
-                                        <div class="mt-1 px-2 py-1 rounded-2" style="background-color: #E8F5EC; color: #034418; font-size: 0.74rem;">
-                                            <strong>Hasil:</strong> {{ $item->catatan_penyelesaian }}
+                                    @if($tk->catatan_penyelesaian)
+                                        <div class="mt-1.5 p-2 rounded-2 small" style="background-color: #E8F5EC; color: #034418; font-size: 0.76rem;">
+                                            <strong>Hasil:</strong> {{ $tk->catatan_penyelesaian }}
                                         </div>
                                     @endif
                                 </td>
+                                <td class="px-3">
+                                    <div class="fw-semibold text-dark">{{ $tk->requester->name ?? '-' }}</div>
+                                    <div class="text-muted" style="font-size: 0.74rem;">{{ $tk->requester->unit ?: ($tk->requester->jabatan ?: '-') }}</div>
+                                </td>
                                 <td class="text-center">
-                                    @if($item->prioritas === 'Mendesak')
-                                        <span class="pl-badge pl-badge-urgent">Mendesak</span>
-                                    @elseif($item->prioritas === 'Tinggi')
-                                        <span class="pl-badge pl-badge-wait">Tinggi</span>
+                                    @if($tk->status === 'Menunggu')
+                                        <span class="pl-status pl-status-wait"><i class="bi bi-clock"></i>Menunggu</span>
+                                    @elseif($tk->status === 'Sedang Ditangani')
+                                        <span class="pl-status pl-status-active"><i class="bi bi-play-circle-fill"></i>Ditangani</span>
+                                    @elseif($tk->status === 'Selesai')
+                                        <span class="pl-status pl-status-done"><i class="bi bi-check2-circle"></i>Selesai</span>
                                     @else
-                                        <span class="pl-badge pl-badge-cancel">Normal</span>
+                                        <span class="pl-status pl-status-cancel">Dibatalkan</span>
                                     @endif
                                 </td>
-                                <td class="text-center">
-                                    <span class="pl-badge {{ $stClass }}">{{ $item->status }}</span>
-                                </td>
-                                <td class="text-center">
-                                    @if($item->status === 'Menunggu')
-                                        <div class="d-inline-flex gap-1">
-                                            <form action="{{ route('permintaan-layanan.start', $item->id) }}" method="POST" class="m-0">
+                                <td class="text-center px-3">
+                                    @if($tk->status === 'Menunggu')
+                                        <div class="d-inline-flex flex-wrap justify-content-center gap-1.5">
+                                            <form action="{{ route('permintaan-layanan.start', $tk->id) }}" method="POST" class="m-0">
                                                 @csrf
-                                                <button type="submit" class="btn btn-sm text-white fw-semibold px-2.5 py-1 rounded-2" style="background-color: #046B26; border-color: #046B26; font-size: 0.75rem;">
-                                                    <i class="bi bi-play-fill"></i> Mulai
+                                                <button type="submit" class="btn btn-sm text-white fw-semibold px-2.5 py-1 rounded-2" style="background-color: #046B26; border-color: #046B26; font-size: 0.76rem;">
+                                                    <i class="bi bi-play-fill me-1"></i>Mulai
                                                 </button>
                                             </form>
-                                            <button type="button" class="btn btn-sm btn-outline-success fw-semibold px-2 py-1 rounded-2 btn-open-complete"
-                                                    style="border-color: #046B26; color: #046B26; font-size: 0.75rem;"
-                                                    data-id="{{ $item->id }}"
-                                                    data-kode="{{ $item->kode_tiket }}"
-                                                    data-judul="{{ $item->judul }}"
-                                                    title="Langsung selesaikan">
-                                                <i class="bi bi-check2"></i>
+                                            <button type="button" class="btn btn-sm btn-outline-success fw-semibold px-2.5 py-1 rounded-2 btn-complete-ticket"
+                                                    style="border-color: #046B26; color: #046B26; font-size: 0.76rem;"
+                                                    data-id="{{ $tk->id }}" data-kode="{{ $tk->kode_tiket }}" data-judul="{{ $tk->judul }}">
+                                                <i class="bi bi-check-lg me-1"></i>Selesai
                                             </button>
                                         </div>
-                                    @elseif($item->status === 'Diproses')
-                                        <button type="button" class="btn btn-sm text-white fw-semibold px-3 py-1 rounded-2 btn-open-complete"
-                                                style="background-color: #046B26; border-color: #046B26; font-size: 0.76rem;"
-                                                data-id="{{ $item->id }}"
-                                                data-kode="{{ $item->kode_tiket }}"
-                                                data-judul="{{ $item->judul }}">
+                                    @elseif($tk->status === 'Sedang Ditangani')
+                                        <button type="button" class="btn btn-sm text-white fw-semibold px-3 py-1.5 rounded-2 btn-complete-ticket"
+                                                style="background-color: #046B26; border-color: #046B26; font-size: 0.78rem;"
+                                                data-id="{{ $tk->id }}" data-kode="{{ $tk->kode_tiket }}" data-judul="{{ $tk->judul }}">
                                             <i class="bi bi-check2-circle me-1"></i>Selesaikan
                                         </button>
+                                    @elseif($tk->status === 'Selesai')
+                                        <span class="small text-muted">{{ $tk->completed_at?->translatedFormat('d M, H:i') }}</span>
                                     @else
-                                        <span class="text-muted small">{{ $item->completed_at?->translatedFormat('d M H:i') ?: '-' }}</span>
+                                        <span class="small text-muted">-</span>
                                     @endif
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="text-center py-5 text-muted">
+                                <td colspan="5" class="text-center py-5 text-muted">
                                     <i class="bi bi-inbox fs-2 d-block mb-2 opacity-50"></i>
-                                    <div class="fw-semibold">Belum ada permintaan layanan yang masuk</div>
+                                    <div class="fw-semibold">Belum ada panggilan layanan masuk</div>
+                                    <div class="small">Permintaan bantuan yang ditujukan kepada Anda akan muncul di sini beserta notifikasi.</div>
                                 </td>
                             </tr>
                         @endforelse
@@ -246,82 +232,77 @@
             </div>
         </div>
 
-        <!-- TAB 2: PERMINTAAN SAYA (YANG DIAJUKAN KE UNIT SUPPORT) -->
+        <!-- TAB 2: PERMINTAAN SAYA (RIWAYAT PEMOHON) -->
         <div class="tab-pane fade {{ $defaultTab === 'saya' ? 'show active' : '' }}" id="tabSaya" role="tabpanel">
             <div class="table-responsive">
                 <table class="table pl-table align-middle">
                     <thead>
                         <tr>
-                            <th style="width: 130px;">Tiket &amp; Waktu</th>
-                            <th style="min-width: 190px;">Petugas Tujuan</th>
-                            <th style="min-width: 240px;">Kendala / Keperluan</th>
-                            <th class="text-center" style="width: 110px;">Prioritas</th>
-                            <th class="text-center" style="width: 115px;">Status</th>
-                            <th class="text-center" style="width: 110px;">Aksi</th>
+                            <th class="py-2.5 px-3" style="width: 135px; background-color: #046B26 !important; color: #fff !important;">Tiket &amp; Waktu</th>
+                            <th class="py-2.5 px-3" style="min-width: 260px; background-color: #046B26 !important; color: #fff !important;">Kebutuhan Layanan</th>
+                            <th class="py-2.5 px-3" style="min-width: 195px; background-color: #046B26 !important; color: #fff !important;">Staf Support Tujuan</th>
+                            <th class="py-2.5 text-center" style="width: 145px; background-color: #046B26 !important; color: #fff !important;">Status</th>
+                            <th class="py-2.5 text-center px-3" style="width: 115px; background-color: #046B26 !important; color: #fff !important;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($myRequests as $item)
-                            @php
-                                $stClass = match($item->status) {
-                                    'Menunggu' => 'pl-badge-wait',
-                                    'Diproses' => 'pl-badge-proc',
-                                    'Selesai' => 'pl-badge-done',
-                                    default => 'pl-badge-cancel',
-                                };
-                            @endphp
+                        @forelse($myRequests as $tk)
                             <tr>
-                                <td class="text-nowrap">
-                                    <div class="fw-bold font-monospace text-dark" style="font-size: 0.78rem;">{{ $item->kode_tiket }}</div>
-                                    <div class="text-muted" style="font-size: 0.72rem;">{{ $item->created_at?->translatedFormat('d M Y H:i') }}</div>
+                                <td class="px-3 text-nowrap">
+                                    <div class="fw-bold font-monospace text-dark" style="font-size: 0.80rem;">{{ $tk->kode_tiket }}</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">{{ $tk->created_at?->translatedFormat('d M Y, H:i') }}</div>
                                 </td>
-                                <td>
-                                    <div class="fw-bold text-dark lh-sm">{{ $item->targetUser?->name ?? '-' }}</div>
-                                    <div class="text-muted" style="font-size: 0.74rem;">{{ $item->targetUser?->jabatan ?: ($item->targetUser?->unit ?? '-') }}</div>
-                                </td>
-                                <td>
-                                    <div class="small fw-semibold mb-0.5" style="color: #046B26; font-size: 0.74rem;">{{ $item->kategori_layanan }}</div>
-                                    <div class="fw-bold text-dark">{{ $item->judul }}</div>
-                                    @if(!empty($item->lokasi))
-                                        <div class="text-muted" style="font-size: 0.74rem;"><i class="bi bi-geo-alt me-1"></i>{{ $item->lokasi }}</div>
+                                <td class="px-3">
+                                    <div class="d-flex flex-wrap align-items-center gap-1.5 mb-1">
+                                        <span class="badge rounded-2 fw-semibold" style="background-color: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-size: 0.70rem;">{{ $tk->jenis_layanan }}</span>
+                                        @if($tk->prioritas === 'Mendesak')
+                                            <span class="pl-urgent-tag"><i class="bi bi-exclamation-circle-fill"></i>Mendesak</span>
+                                        @endif
+                                    </div>
+                                    <div class="fw-bold text-dark">{{ $tk->judul }}</div>
+                                    @if($tk->lokasi)
+                                        <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ $tk->lokasi }}</div>
                                     @endif
-                                    @if(!empty($item->catatan_penyelesaian))
-                                        <div class="mt-1 px-2 py-1 rounded-2" style="background-color: #E8F5EC; color: #034418; font-size: 0.74rem;">
-                                            <strong>Catatan Petugas:</strong> {{ $item->catatan_penyelesaian }}
+                                    @if($tk->catatan_penyelesaian)
+                                        <div class="mt-1.5 p-2 rounded-2 small" style="background-color: #E8F5EC; color: #034418; font-size: 0.76rem;">
+                                            <strong>Hasil Penanganan:</strong> {{ $tk->catatan_penyelesaian }}
                                         </div>
                                     @endif
                                 </td>
+                                <td class="px-3">
+                                    <div class="fw-semibold text-dark">{{ $tk->assignee->name ?? '-' }}</div>
+                                    <div class="text-muted" style="font-size: 0.74rem;">{{ $tk->assignee->jabatan ?: ($tk->assignee->unit ?: '-') }}</div>
+                                </td>
                                 <td class="text-center">
-                                    @if($item->prioritas === 'Mendesak')
-                                        <span class="pl-badge pl-badge-urgent">Mendesak</span>
-                                    @elseif($item->prioritas === 'Tinggi')
-                                        <span class="pl-badge pl-badge-wait">Tinggi</span>
+                                    @if($tk->status === 'Menunggu')
+                                        <span class="pl-status pl-status-wait"><i class="bi bi-clock"></i>Menunggu</span>
+                                    @elseif($tk->status === 'Sedang Ditangani')
+                                        <span class="pl-status pl-status-active"><i class="bi bi-play-circle-fill"></i>Ditangani</span>
+                                    @elseif($tk->status === 'Selesai')
+                                        <span class="pl-status pl-status-done"><i class="bi bi-check2-circle"></i>Selesai</span>
                                     @else
-                                        <span class="pl-badge pl-badge-cancel">Normal</span>
+                                        <span class="pl-status pl-status-cancel">Dibatalkan</span>
                                     @endif
                                 </td>
-                                <td class="text-center">
-                                    <span class="pl-badge {{ $stClass }}">{{ $item->status }}</span>
-                                </td>
-                                <td class="text-center">
-                                    @if($item->status === 'Menunggu')
-                                        <form action="{{ route('permintaan-layanan.cancel', $item->id) }}" method="POST" class="m-0" onsubmit="return confirm('Batalkan permintaan layanan ini?')">
+                                <td class="text-center px-3">
+                                    @if($tk->status === 'Menunggu')
+                                        <form action="{{ route('permintaan-layanan.cancel', $tk->id) }}" method="POST" class="m-0" onsubmit="return confirm('Batalkan permintaan {{ $tk->kode_tiket }}?')">
                                             @csrf
                                             <button type="submit" class="btn btn-sm btn-outline-danger px-2.5 py-1 rounded-2" style="font-size: 0.75rem;">
                                                 Batalkan
                                             </button>
                                         </form>
                                     @else
-                                        <span class="text-muted small">{{ $item->completed_at?->translatedFormat('d M H:i') ?: '-' }}</span>
+                                        <span class="small text-muted">-</span>
                                     @endif
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="text-center py-5 text-muted">
-                                    <i class="bi bi-send fs-2 d-block mb-2 opacity-50"></i>
-                                    <div class="fw-semibold">Belum ada permintaan layanan yang Anda kirim</div>
-                                    <div class="small">Klik <strong>Buat Permintaan</strong> untuk memanggil tim Troubleshooting atau Jaringan.</div>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <i class="bi bi-headset fs-2 d-block mb-2 opacity-50"></i>
+                                    <div class="fw-semibold">Belum ada permintaan layanan</div>
+                                    <div class="small">Klik <strong>Buat Permintaan Layanan</strong> di kanan atas untuk memanggil tim Troubleshooting atau Jaringan.</div>
                                 </td>
                             </tr>
                         @endforelse
@@ -329,21 +310,76 @@
                 </table>
             </div>
         </div>
+
+        <!-- TAB 3: SEMUA TIKET (ADMIN) -->
+        @if($isAdmin)
+        <div class="tab-pane fade {{ $defaultTab === 'semua' ? 'show active' : '' }}" id="tabSemua" role="tabpanel">
+            <div class="table-responsive">
+                <table class="table pl-table align-middle">
+                    <thead>
+                        <tr>
+                            <th class="py-2.5 px-3" style="width: 135px; background-color: #046B26 !important; color: #fff !important;">Tiket &amp; Waktu</th>
+                            <th class="py-2.5 px-3" style="min-width: 240px; background-color: #046B26 !important; color: #fff !important;">Keluhan &amp; Lokasi</th>
+                            <th class="py-2.5 px-3" style="min-width: 170px; background-color: #046B26 !important; color: #fff !important;">Pemohon</th>
+                            <th class="py-2.5 px-3" style="min-width: 170px; background-color: #046B26 !important; color: #fff !important;">Staf Support</th>
+                            <th class="py-2.5 text-center" style="width: 135px; background-color: #046B26 !important; color: #fff !important;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($allTickets as $tk)
+                            <tr>
+                                <td class="px-3 text-nowrap">
+                                    <div class="fw-bold font-monospace text-dark" style="font-size: 0.80rem;">{{ $tk->kode_tiket }}</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">{{ $tk->created_at?->translatedFormat('d M Y, H:i') }}</div>
+                                </td>
+                                <td class="px-3">
+                                    <span class="badge rounded-2 fw-semibold mb-1" style="background-color: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-size: 0.70rem;">{{ $tk->jenis_layanan }}</span>
+                                    <div class="fw-bold text-dark">{{ $tk->judul }}</div>
+                                    @if($tk->lokasi)<div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ $tk->lokasi }}</div>@endif
+                                </td>
+                                <td class="px-3">
+                                    <div class="fw-semibold text-dark">{{ $tk->requester->name ?? '-' }}</div>
+                                    <div class="text-muted" style="font-size: 0.74rem;">{{ $tk->requester->unit ?: '-' }}</div>
+                                </td>
+                                <td class="px-3">
+                                    <div class="fw-semibold text-dark">{{ $tk->assignee->name ?? '-' }}</div>
+                                    <div class="text-muted" style="font-size: 0.74rem;">{{ $tk->assignee->jabatan ?: '-' }}</div>
+                                </td>
+                                <td class="text-center">
+                                    @if($tk->status === 'Menunggu')
+                                        <span class="pl-status pl-status-wait">Menunggu</span>
+                                    @elseif($tk->status === 'Sedang Ditangani')
+                                        <span class="pl-status pl-status-active">Ditangani</span>
+                                    @elseif($tk->status === 'Selesai')
+                                        <span class="pl-status pl-status-done">Selesai</span>
+                                    @else
+                                        <span class="pl-status pl-status-cancel">Dibatalkan</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="text-center py-5 text-muted">Belum ada data tiket layanan.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        @endif
     </div>
 </div>
 
 <!-- Modal Buat Permintaan Layanan -->
-<div class="modal fade" id="modalBuatPermintaan" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="modalCreateLayanan" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <form action="{{ route('permintaan-layanan.store') }}" method="POST" class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
+        <form action="{{ route('permintaan-layanan.store') }}" method="POST" enctype="multipart/form-data" class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
             @csrf
             <div class="modal-header py-3 px-4" style="background-color: #046B26; color: #ffffff;">
                 <div>
                     <h5 class="modal-title fw-bold mb-0" style="font-size: 1rem;">
-                        <i class="bi bi-tools me-2"></i>Buat Permintaan Layanan
+                        <i class="bi bi-headset me-2"></i>Buat Permintaan Layanan
                     </h5>
                     <div style="font-size: 0.76rem; color: #dcfce7;">
-                        Permintaan otomatis masuk notifikasi &amp; daftar Rutinitas petugas tujuan
+                        Otomatis mengirim notifikasi dan mencatat kinerja Rutinitas untuk staf support tujuan
                     </div>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -351,57 +387,62 @@
             <div class="modal-body p-4">
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label small fw-bold">Kategori Layanan <span class="text-danger">*</span></label>
-                        <select name="kategori_layanan" id="selectKategoriLayanan" class="form-select form-select-sm" required>
-                            @foreach(\App\Models\PermintaanLayanan::KATEGORI_LIST as $kat => $desc)
-                                <option value="{{ $kat }}">{{ $kat }}</option>
+                        <label class="form-label small fw-bold">Jenis Layanan <span class="text-danger">*</span></label>
+                        <select name="jenis_layanan" class="form-select form-select-sm" required>
+                            @foreach(\App\Models\PermintaanLayanan::JENIS_OPTIONS as $val => $label)
+                                <option value="{{ $val }}">{{ $label }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label small fw-bold">Petugas Support Tujuan <span class="text-danger">*</span></label>
-                        <select name="target_user_id" id="selectTargetUser" class="form-select form-select-sm" required>
-                            <option value="">-- Pilih Petugas --</option>
-                            @if($supportUsers->isNotEmpty())
-                                <optgroup label="Tim Support, Jaringan &amp; LPTI">
-                                    @foreach($supportUsers as $su)
-                                        <option value="{{ $su->id }}">{{ $su->name }} ({{ $su->jabatan ?: $su->unit }})</option>
+                        <label class="form-label small fw-bold">Staf Support Tujuan <span class="text-danger">*</span></label>
+                        <select name="assignee_id" class="form-select form-select-sm" required>
+                            <option value="">Pilih staf support...</option>
+                            @if($supportStaff->isNotEmpty())
+                                <optgroup label="Tim Troubleshooting, Jaringan &amp; LPTI">
+                                    @foreach($supportStaff as $st)
+                                        <option value="{{ $st->id }}">{{ $st->name }} ({{ $st->jabatan ?: $st->unit }})</option>
                                     @endforeach
                                 </optgroup>
                             @endif
-                            <optgroup label="Staf Unit Lainnya">
-                                @foreach($otherUsers as $ou)
-                                    <option value="{{ $ou->id }}">{{ $ou->name }} ({{ $ou->jabatan ?: $ou->unit }})</option>
-                                @endforeach
-                            </optgroup>
+                            @if($otherStaff->isNotEmpty())
+                                <optgroup label="Staf Unit Lainnya">
+                                    @foreach($otherStaff as $st)
+                                        <option value="{{ $st->id }}">{{ $st->name }} ({{ $st->jabatan ?: $st->unit }})</option>
+                                    @endforeach
+                                </optgroup>
+                            @endif
                         </select>
                     </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold">Kendala / Kebutuhan <span class="text-danger">*</span></label>
+                        <input type="text" name="judul" class="form-control form-control-sm" placeholder="Contoh: Printer ruang Humas macet / WiFi ruang rapat FST tidak konek" required>
+                    </div>
                     <div class="col-md-8">
-                        <label class="form-label small fw-bold">Kendala / Keperluan <span class="text-danger">*</span></label>
-                        <input type="text" name="judul" class="form-control form-control-sm" placeholder="Contoh: Perbaikan printer ruang Humas macet / WiFi ruang 204 putus" required>
+                        <label class="form-label small fw-bold">Lokasi / Ruangan</label>
+                        <input type="text" name="lokasi" class="form-control form-control-sm" placeholder="Contoh: Gedung B Lt. 2 Ruang BKAK">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-bold">Prioritas <span class="text-danger">*</span></label>
-                        <select name="prioritas" class="form-select form-select-sm" required>
+                        <label class="form-label small fw-bold">Prioritas</label>
+                        <select name="prioritas" class="form-select form-select-sm">
                             <option value="Normal" selected>Normal</option>
-                            <option value="Tinggi">Tinggi</option>
                             <option value="Mendesak">Mendesak</option>
                         </select>
                     </div>
                     <div class="col-12">
-                        <label class="form-label small fw-bold">Lokasi / Ruangan</label>
-                        <input type="text" name="lokasi" class="form-control form-control-sm" placeholder="Contoh: Gedung A Lt. 2 Ruang BKAK / Lab Komputer 1">
+                        <label class="form-label small fw-bold">Keterangan Tambahan (Opsional)</label>
+                        <textarea name="deskripsi" class="form-control form-control-sm" rows="3" placeholder="Jelaskan detail kendala agar teknisi bisa menyiapkan peralatan..."></textarea>
                     </div>
                     <div class="col-12">
-                        <label class="form-label small fw-bold">Detail Tambahan (Opsional)</label>
-                        <textarea name="deskripsi" rows="3" class="form-control form-control-sm" placeholder="Jelaskan detail kendala agar petugas bisa membawa peralatan yang sesuai..."></textarea>
+                        <label class="form-label small fw-bold">Lampiran Foto / Dokumen (Opsional, Maks. 2MB)</label>
+                        <input type="file" name="lampiran" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.webp,.pdf">
                     </div>
                 </div>
             </div>
             <div class="modal-footer py-2.5 px-4 bg-light border-top">
                 <button type="button" class="btn btn-sm btn-outline-secondary px-3" data-bs-dismiss="modal">Batal</button>
                 <button type="submit" class="btn btn-sm text-white fw-semibold px-4" style="background-color: #046B26; border-color: #046B26;">
-                    <i class="bi bi-send-fill me-1"></i>Kirim Permintaan
+                    <i class="bi bi-send me-1"></i>Kirim Permintaan
                 </button>
             </div>
         </form>
@@ -409,37 +450,36 @@
 </div>
 
 <!-- Modal Selesaikan Layanan -->
-<div class="modal fade" id="modalSelesaiLayanan" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="modalCompleteLayanan" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <form id="formSelesaiLayanan" method="POST" class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
+        <form id="formCompleteLayanan" method="POST" class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
             @csrf
             <div class="modal-header py-3 px-4" style="background-color: #046B26; color: #ffffff;">
-                <h6 class="modal-title fw-bold mb-0"><i class="bi bi-check2-circle me-2"></i>Selesaikan Permintaan Layanan</h6>
+                <h6 class="modal-title fw-bold mb-0"><i class="bi bi-check2-circle me-2"></i>Selesaikan Layanan: <span id="completeKodeLabel"></span></h6>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
-                <div class="small text-muted mb-1" id="completeTiketKode"></div>
-                <div class="fw-bold text-dark mb-3" id="completeTiketJudul"></div>
+                <div class="fw-bold text-dark mb-3 small" id="completeJudulLabel"></div>
 
                 <div class="mb-3">
-                    <label class="form-label small fw-bold">Hasil / Tindakan Penanganan <span class="text-danger">*</span></label>
-                    <textarea name="catatan_penyelesaian" rows="3" class="form-control form-control-sm" placeholder="Contoh: Sudah dilakukan pembersihan head printer dan test print berhasil." required></textarea>
+                    <label class="form-label small fw-bold">Catatan Hasil Penanganan <span class="text-danger">*</span></label>
+                    <textarea name="catatan_penyelesaian" class="form-control form-control-sm" rows="3" placeholder="Contoh: Head printer dibersihkan dan cartridge diganti, sudah tes cetak normal." required></textarea>
                 </div>
 
                 <div>
-                    <label class="form-label small fw-bold">Durasi Aktual (Menit) <span class="text-muted fw-normal">(opsional)</span></label>
+                    <label class="form-label small fw-bold">Durasi Penanganan (Menit, Opsional)</label>
                     <div class="d-flex flex-wrap gap-1.5 mb-2">
                         @foreach([15 => '15 mnt', 30 => '30 mnt', 45 => '45 mnt', 60 => '1 jam', 90 => '1,5 jam', 120 => '2 jam'] as $m => $lbl)
-                            <button type="button" class="btn btn-sm btn-outline-secondary px-2 py-0.5 rounded-2 btn-layanan-preset" data-menit="{{ $m }}" style="font-size: 0.74rem;">{{ $lbl }}</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 px-2 py-0.5 btn-pl-preset" data-menit="{{ $m }}" style="font-size: 0.74rem;">{{ $lbl }}</button>
                         @endforeach
                     </div>
-                    <input type="number" name="durasi_menit" id="inputLayananDurasi" min="5" max="720" step="5" class="form-control form-control-sm" placeholder="Kosongkan untuk hitung otomatis dari tombol Mulai">
+                    <input type="number" name="durasi_menit" id="inputCompleteDurasi" class="form-control form-control-sm" min="5" max="720" placeholder="Kosongkan untuk pakai durasi timer otomatis (min. 15 menit)">
                 </div>
             </div>
             <div class="modal-footer py-2.5 px-4 bg-light border-top">
                 <button type="button" class="btn btn-sm btn-outline-secondary px-3" data-bs-dismiss="modal">Batal</button>
                 <button type="submit" class="btn btn-sm text-white fw-semibold px-4" style="background-color: #046B26; border-color: #046B26;">
-                    <i class="bi bi-check2-all me-1"></i>Tandai Selesai
+                    <i class="bi bi-check2-circle me-1"></i>Simpan &amp; Selesaikan
                 </button>
             </div>
         </form>
@@ -450,39 +490,24 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const defaultMap = @json($defaultTargetByKategori);
-    const selectKat = document.getElementById('selectKategoriLayanan');
-    const selectTarget = document.getElementById('selectTargetUser');
+    const completeModalEl = document.getElementById('modalCompleteLayanan');
+    const completeForm = document.getElementById('formCompleteLayanan');
+    const completeKode = document.getElementById('completeKodeLabel');
+    const completeJudul = document.getElementById('completeJudulLabel');
+    const inputDurasi = document.getElementById('inputCompleteDurasi');
 
-    function applyDefaultTarget() {
-        if (!selectKat || !selectTarget) return;
-        const suggestedId = defaultMap[selectKat.value];
-        if (suggestedId) {
-            selectTarget.value = String(suggestedId);
-        }
-    }
-
-    if (selectKat) {
-        selectKat.addEventListener('change', applyDefaultTarget);
-        applyDefaultTarget();
-    }
-
-    const modalCompleteEl = document.getElementById('modalSelesaiLayanan');
-    const formComplete = document.getElementById('formSelesaiLayanan');
-    const inputDurasi = document.getElementById('inputLayananDurasi');
-
-    document.querySelectorAll('.btn-open-complete').forEach(function (btn) {
+    document.querySelectorAll('.btn-complete-ticket').forEach(function (btn) {
         btn.addEventListener('click', function () {
             const id = this.getAttribute('data-id');
-            formComplete.action = '{{ url('permintaan-layanan') }}/' + encodeURIComponent(id) + '/complete';
-            document.getElementById('completeTiketKode').textContent = this.getAttribute('data-kode') || '';
-            document.getElementById('completeTiketJudul').textContent = this.getAttribute('data-judul') || '';
+            if (completeForm) completeForm.action = '{{ url('permintaan-layanan') }}/' + id + '/complete';
+            if (completeKode) completeKode.textContent = this.getAttribute('data-kode') || '';
+            if (completeJudul) completeJudul.textContent = this.getAttribute('data-judul') || '';
             if (inputDurasi) inputDurasi.value = '';
-            bootstrap.Modal.getOrCreateInstance(modalCompleteEl).show();
+            bootstrap.Modal.getOrCreateInstance(completeModalEl).show();
         });
     });
 
-    document.querySelectorAll('.btn-layanan-preset').forEach(function (btn) {
+    document.querySelectorAll('.btn-pl-preset').forEach(function (btn) {
         btn.addEventListener('click', function () {
             if (inputDurasi) inputDurasi.value = this.getAttribute('data-menit');
         });

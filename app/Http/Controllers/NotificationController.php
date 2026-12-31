@@ -238,71 +238,68 @@ class NotificationController extends Controller
             }
         }
 
-        // 6. Notifikasi Permintaan Layanan (Panggilan Troubleshooting / Jaringan / Support)
+        // 6. Notifikasi Permintaan Layanan (Panggilan Masuk untuk Staf Support & Layanan Selesai untuk Pemohon)
         if (\App\Models\PermintaanLayanan::tableReady()) {
-            // 6a. Permintaan masuk untuk Staf Support
-            $incomingLayanan = \App\Models\PermintaanLayanan::with('requester:id,name,unit')
-                ->where('target_user_id', $authUser->id)
+            $incomingTickets = \App\Models\PermintaanLayanan::with('requester:id,name,unit')
+                ->where('assignee_id', $authUser->id)
                 ->where('status', 'Menunggu')
-                ->latest('created_at')
+                ->latest('id')
                 ->take(8)
                 ->get();
 
-            foreach ($incomingLayanan as $lyn) {
-                $ts = $lyn->created_at ? $lyn->created_at->timestamp : time();
-                $isUrgent = $lyn->prioritas === 'Mendesak';
+            foreach ($incomingTickets as $tk) {
+                $ts = $tk->created_at ? $tk->created_at->timestamp : time();
+                $isUrgent = $tk->prioritas === 'Mendesak';
                 $pushNotif([
-                    'id' => $lyn->id,
-                    'key' => 'layanan_in_' . $lyn->id . '_' . $ts,
-                    'type' => 'service_request_in',
-                    'icon' => $isUrgent ? 'bi-exclamation-triangle-fill text-danger' : 'bi-tools text-success',
-                    'bg_color' => $isUrgent ? '#fee2e2' : '#e8f5ec',
-                    'badge' => $isUrgent ? 'Mendesak' : 'Layanan',
+                    'key' => 'layanan_in_' . $tk->id . '_' . $ts,
+                    'type' => 'layanan_masuk',
+                    'action_type' => 'navigate',
+                    'icon' => $isUrgent ? 'bi-exclamation-triangle-fill text-danger' : 'bi-headset text-success',
+                    'bg_color' => $isUrgent ? '#fee2e2' : '#E8F5EC',
+                    'badge' => $isUrgent ? 'Mendesak' : 'Panggilan',
                     'badge_class' => $isUrgent ? 'bg-danger text-white' : 'bg-success text-white',
-                    'title' => 'Permintaan ' . $lyn->kategori_layanan,
-                    'message' => ($lyn->requester?->name ?? 'Unit') . ': ' . Str::limit($lyn->judul, 50),
-                    'time' => $lyn->created_at ? $lyn->created_at->diffForHumans() : 'Baru saja',
+                    'title' => 'Permintaan ' . $tk->jenis_layanan,
+                    'message' => ($tk->requester->name ?? 'Unit') . ': ' . Str::limit($tk->judul, 45),
+                    'time' => $tk->created_at ? $tk->created_at->diffForHumans() : 'Baru saja',
                     'url' => route('permintaan-layanan.index', ['tab' => 'masuk']),
                     'timestamp' => $ts,
                 ]);
             }
 
-            // 6b. Update status permintaan untuk Unit Pemohon (3 hari terakhir)
-            $myUpdatedLayanan = \App\Models\PermintaanLayanan::with('targetUser:id,name')
+            $doneTickets = \App\Models\PermintaanLayanan::with('assignee:id,name')
                 ->where('requester_id', $authUser->id)
-                ->whereIn('status', ['Diproses', 'Selesai'])
-                ->where('updated_at', '>=', now()->subDays(3))
-                ->latest('updated_at')
+                ->where('status', 'Selesai')
+                ->where('completed_at', '>=', now()->subDays(3))
+                ->latest('completed_at')
                 ->take(5)
                 ->get();
 
-            foreach ($myUpdatedLayanan as $lyn) {
-                $ts = $lyn->updated_at ? $lyn->updated_at->timestamp : time();
-                $isDone = $lyn->status === 'Selesai';
+            foreach ($doneTickets as $tk) {
+                $ts = $tk->completed_at ? $tk->completed_at->timestamp : time();
                 $pushNotif([
-                    'id' => $lyn->id,
-                    'key' => 'layanan_out_' . $lyn->id . '_' . $lyn->status . '_' . $ts,
-                    'type' => 'service_request_update',
-                    'icon' => $isDone ? 'bi-check-circle-fill text-success' : 'bi-gear-fill text-primary',
-                    'bg_color' => $isDone ? '#e8f5ec' : '#eff6ff',
-                    'badge' => $isDone ? 'Selesai' : 'Diproses',
-                    'badge_class' => $isDone ? 'bg-success text-white' : 'bg-primary text-white',
-                    'title' => $isDone ? 'Layanan Selesai Ditangani' : 'Layanan Sedang Ditangani',
-                    'message' => Str::limit($lyn->judul, 45) . ' (' . ($lyn->targetUser?->name ?? 'Support') . ')',
-                    'time' => $lyn->updated_at ? $lyn->updated_at->diffForHumans() : 'Baru saja',
+                    'key' => 'layanan_done_' . $tk->id . '_' . $ts,
+                    'type' => 'layanan_selesai',
+                    'action_type' => 'navigate',
+                    'icon' => 'bi-check-circle-fill text-success',
+                    'bg_color' => '#E8F5EC',
+                    'badge' => 'Selesai',
+                    'badge_class' => 'bg-success text-white',
+                    'title' => 'Layanan Selesai Ditangani',
+                    'message' => ($tk->assignee->name ?? 'Support') . ': ' . Str::limit($tk->judul, 45),
+                    'time' => $tk->completed_at ? $tk->completed_at->diffForHumans() : 'Baru saja',
                     'url' => route('permintaan-layanan.index', ['tab' => 'saya']),
                     'timestamp' => $ts,
                 ]);
             }
         }
 
-        // Urutkan notifikasi: Permintaan layanan & persetujuan waktu di atas, kemudian overdue, approved, running, tagged
+        // Urutkan notifikasi: Panggilan layanan & persetujuan waktu di atas, kemudian overdue, approved, running, tagged
         return $notifications->sortBy(function ($item) {
             $priority = [
-                'service_request_in' => 0,
+                'layanan_masuk' => 0,
                 'extension_request' => 1,
                 'overdue' => 2,
-                'service_request_update' => 3,
+                'layanan_selesai' => 3,
                 'extension_approved' => 4,
                 'running' => 5,
                 'tagged_kepanitiaan' => 6,
