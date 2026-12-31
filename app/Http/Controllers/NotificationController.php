@@ -238,14 +238,74 @@ class NotificationController extends Controller
             }
         }
 
-        // Urutkan notifikasi: Persetujuan waktu di atas, kemudian overdue, approved, running, tagged
+        // 6. Notifikasi Permintaan Layanan (Panggilan Troubleshooting / Jaringan / Support)
+        if (\App\Models\PermintaanLayanan::tableReady()) {
+            // 6a. Permintaan masuk untuk Staf Support
+            $incomingLayanan = \App\Models\PermintaanLayanan::with('requester:id,name,unit')
+                ->where('target_user_id', $authUser->id)
+                ->where('status', 'Menunggu')
+                ->latest('created_at')
+                ->take(8)
+                ->get();
+
+            foreach ($incomingLayanan as $lyn) {
+                $ts = $lyn->created_at ? $lyn->created_at->timestamp : time();
+                $isUrgent = $lyn->prioritas === 'Mendesak';
+                $pushNotif([
+                    'id' => $lyn->id,
+                    'key' => 'layanan_in_' . $lyn->id . '_' . $ts,
+                    'type' => 'service_request_in',
+                    'icon' => $isUrgent ? 'bi-exclamation-triangle-fill text-danger' : 'bi-tools text-success',
+                    'bg_color' => $isUrgent ? '#fee2e2' : '#e8f5ec',
+                    'badge' => $isUrgent ? 'Mendesak' : 'Layanan',
+                    'badge_class' => $isUrgent ? 'bg-danger text-white' : 'bg-success text-white',
+                    'title' => 'Permintaan ' . $lyn->kategori_layanan,
+                    'message' => ($lyn->requester?->name ?? 'Unit') . ': ' . Str::limit($lyn->judul, 50),
+                    'time' => $lyn->created_at ? $lyn->created_at->diffForHumans() : 'Baru saja',
+                    'url' => route('permintaan-layanan.index', ['tab' => 'masuk']),
+                    'timestamp' => $ts,
+                ]);
+            }
+
+            // 6b. Update status permintaan untuk Unit Pemohon (3 hari terakhir)
+            $myUpdatedLayanan = \App\Models\PermintaanLayanan::with('targetUser:id,name')
+                ->where('requester_id', $authUser->id)
+                ->whereIn('status', ['Diproses', 'Selesai'])
+                ->where('updated_at', '>=', now()->subDays(3))
+                ->latest('updated_at')
+                ->take(5)
+                ->get();
+
+            foreach ($myUpdatedLayanan as $lyn) {
+                $ts = $lyn->updated_at ? $lyn->updated_at->timestamp : time();
+                $isDone = $lyn->status === 'Selesai';
+                $pushNotif([
+                    'id' => $lyn->id,
+                    'key' => 'layanan_out_' . $lyn->id . '_' . $lyn->status . '_' . $ts,
+                    'type' => 'service_request_update',
+                    'icon' => $isDone ? 'bi-check-circle-fill text-success' : 'bi-gear-fill text-primary',
+                    'bg_color' => $isDone ? '#e8f5ec' : '#eff6ff',
+                    'badge' => $isDone ? 'Selesai' : 'Diproses',
+                    'badge_class' => $isDone ? 'bg-success text-white' : 'bg-primary text-white',
+                    'title' => $isDone ? 'Layanan Selesai Ditangani' : 'Layanan Sedang Ditangani',
+                    'message' => Str::limit($lyn->judul, 45) . ' (' . ($lyn->targetUser?->name ?? 'Support') . ')',
+                    'time' => $lyn->updated_at ? $lyn->updated_at->diffForHumans() : 'Baru saja',
+                    'url' => route('permintaan-layanan.index', ['tab' => 'saya']),
+                    'timestamp' => $ts,
+                ]);
+            }
+        }
+
+        // Urutkan notifikasi: Permintaan layanan & persetujuan waktu di atas, kemudian overdue, approved, running, tagged
         return $notifications->sortBy(function ($item) {
             $priority = [
+                'service_request_in' => 0,
                 'extension_request' => 1,
                 'overdue' => 2,
-                'extension_approved' => 3,
-                'running' => 4,
-                'tagged_kepanitiaan' => 5,
+                'service_request_update' => 3,
+                'extension_approved' => 4,
+                'running' => 5,
+                'tagged_kepanitiaan' => 6,
             ];
             return $priority[$item['type']] ?? 99;
         })->values();
