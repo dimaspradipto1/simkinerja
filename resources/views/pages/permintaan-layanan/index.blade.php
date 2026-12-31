@@ -424,7 +424,7 @@
                         <textarea name="deskripsi" class="form-control form-control-sm" rows="3" placeholder="Jelaskan detail kendala agar teknisi bisa menyiapkan peralatan..."></textarea>
                     </div>
                     <div class="col-12">
-                        <label class="form-label small fw-bold">Lampiran Foto / Dokumen (Opsional, Maks. 2MB)</label>
+                        <label class="form-label small fw-bold">Lampiran Foto / Dokumen (Opsional, Maks. 5MB)</label>
                         <input type="file" name="lampiran" class="form-control form-control-sm" accept=".jpg,.jpeg,.png,.webp,.pdf">
                     </div>
                 </div>
