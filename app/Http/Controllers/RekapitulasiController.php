@@ -219,8 +219,10 @@ class RekapitulasiController extends Controller
                 }
 
                 $tglRaw = $task->tanggal_mulai ?: ($task->estimasi_tanggal_mulai ?: ($task->created_at ? $task->created_at->format('Y-m-d') : null));
+                $tglIso = $tglRaw ? Carbon::parse($tglRaw)->format('Y-m-d') : '0000-00-00';
                 $detailTasks[] = [
                     'id' => $task->id,
+                    'tanggal_iso' => $tglIso,
                     'tanggal' => $tglRaw ? Carbon::parse($tglRaw)->translatedFormat('d M Y') : '-',
                     'uraian' => trim(strip_tags((string) $task->uraian_tugas)),
                     'kategori' => $katGroup,

@@ -848,6 +848,61 @@ document.addEventListener('DOMContentLoaded', function () {
         return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
 
+    let currentDetailTasks = [];
+    let currentDetailSort = 'desc';
+
+    function renderDetailTasksTable() {
+        if (!detailBodyEl) return;
+        if (currentDetailTasks.length === 0) {
+            detailBodyEl.innerHTML = '<div class="text-center py-4 text-muted"><i class="bi bi-inbox fs-3 d-block mb-2 opacity-50"></i>Belum ada kegiatan berstatus Disetujui atau Selesai pada periode ini.</div>';
+            return;
+        }
+
+        const sorted = [...currentDetailTasks].sort((a, b) => {
+            const cmp = String(a.tanggal_iso || '').localeCompare(String(b.tanggal_iso || ''));
+            if (cmp !== 0) return currentDetailSort === 'asc' ? cmp : -cmp;
+            return currentDetailSort === 'asc' ? (a.id - b.id) : (b.id - a.id);
+        });
+
+        const sortIcon = currentDetailSort === 'desc' ? 'bi-sort-down' : 'bi-sort-up';
+        const sortLabel = currentDetailSort === 'desc' ? 'Terbaru' : 'Terlama';
+
+        let html = `<div class="table-responsive border rounded-2"><table class="table table-sm align-middle mb-0" style="font-size: 0.82rem;">
+            <thead><tr class="bg-light">
+                <th class="py-2 px-3 text-nowrap">
+                    <button type="button" id="btnToggleDetailSort" class="btn btn-link btn-sm p-0 text-decoration-none fw-bold text-dark d-inline-flex align-items-center gap-1" title="Klik untuk balik urutan tanggal (DESC / ASC)">
+                        <span>Tanggal</span>
+                        <i class="bi ${sortIcon}" style="color: #046B26;"></i>
+                        <span class="fw-normal text-muted" style="font-size: 0.72rem;">(${sortLabel})</span>
+                    </button>
+                </th>
+                <th class="py-2">Kegiatan</th>
+                <th class="py-2 text-center">Kategori</th>
+                <th class="py-2 px-3 text-end">Durasi</th>
+            </tr></thead><tbody>`;
+
+        sorted.forEach(t => {
+            const katStyle = t.kategori === 'Kepanitiaan'
+                ? 'background:#FEF9C3;color:#854d0e;border:1px solid #fde047;'
+                : (t.kategori === 'Insidentil'
+                    ? 'background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;'
+                    : 'background:#E8F5EC;color:#046B26;border:1px solid #bbf7d0;');
+            html += `<tr>
+                <td class="px-3 text-nowrap text-muted">${escHtml(t.tanggal)}</td>
+                <td class="fw-medium text-dark">${escHtml(t.uraian)}</td>
+                <td class="text-center"><span class="badge rounded-2" style="${katStyle}">${escHtml(t.kategori)}</span></td>
+                <td class="px-3 text-end fw-bold text-nowrap" style="color:#046B26;">${escHtml(t.durasi_label)}</td>
+            </tr>`;
+        });
+        html += '</tbody></table></div>';
+        detailBodyEl.innerHTML = html;
+
+        document.getElementById('btnToggleDetailSort')?.addEventListener('click', function () {
+            currentDetailSort = currentDetailSort === 'desc' ? 'asc' : 'desc';
+            renderDetailTasksTable();
+        });
+    }
+
     document.querySelectorAll('.btn-abk-detail').forEach(function (btn) {
         btn.addEventListener('click', function () {
             const name = this.getAttribute('data-name');
@@ -861,28 +916,9 @@ document.addEventListener('DOMContentLoaded', function () {
             if (detailNameEl) detailNameEl.textContent = name;
             if (detailMetaEl) detailMetaEl.textContent = `${jab} · ${unit} · Total Disetujui: ${total} / Target ${target}`;
 
-            if (detailBodyEl) {
-                if (tasks.length === 0) {
-                    detailBodyEl.innerHTML = '<div class="text-center py-4 text-muted"><i class="bi bi-inbox fs-3 d-block mb-2 opacity-50"></i>Belum ada kegiatan berstatus Disetujui atau Selesai pada periode ini.</div>';
-                } else {
-                    let html = '<div class="table-responsive border rounded-2"><table class="table table-sm align-middle mb-0" style="font-size: 0.82rem;"><thead><tr class="bg-light"><th class="py-2 px-3">Tanggal</th><th class="py-2">Kegiatan</th><th class="py-2 text-center">Kategori</th><th class="py-2 px-3 text-end">Durasi</th></tr></thead><tbody>';
-                    tasks.forEach(t => {
-                        const katStyle = t.kategori === 'Kepanitiaan'
-                            ? 'background:#FEF9C3;color:#854d0e;border:1px solid #fde047;'
-                            : (t.kategori === 'Insidentil'
-                                ? 'background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;'
-                                : 'background:#E8F5EC;color:#046B26;border:1px solid #bbf7d0;');
-                        html += `<tr>
-                            <td class="px-3 text-nowrap text-muted">${escHtml(t.tanggal)}</td>
-                            <td class="fw-medium text-dark">${escHtml(t.uraian)}</td>
-                            <td class="text-center"><span class="badge rounded-2" style="${katStyle}">${escHtml(t.kategori)}</span></td>
-                            <td class="px-3 text-end fw-bold text-nowrap" style="color:#046B26;">${escHtml(t.durasi_label)}</td>
-                        </tr>`;
-                    });
-                    html += '</tbody></table></div>';
-                    detailBodyEl.innerHTML = html;
-                }
-            }
+            currentDetailTasks = tasks;
+            currentDetailSort = 'desc';
+            renderDetailTasksTable();
 
             bootstrap.Modal.getOrCreateInstance(detailModalEl).show();
         });
