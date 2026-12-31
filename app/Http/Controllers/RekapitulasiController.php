@@ -7,8 +7,10 @@ use App\Models\RencanaKerja;
 use App\Models\PeriodeAkademik;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
@@ -19,22 +21,599 @@ use Yajra\DataTables\Facades\DataTables;
 class RekapitulasiController extends Controller
 {
     /**
-     * Display the Rekapitulasi page.
+     * Display the Rekapitulasi Beban Kerja (ABK) page per Staff & Analisis Formasi Unit.
      */
-    public function index()
+    public function index(Request $request)
     {
         $authUser = Auth::user();
         if (!$authUser) {
             return redirect()->route('login');
         }
 
+        $abk = $this->buildAbkAnalysis($request, $authUser);
+
+        return view('pages.rekapitulasi.index', $abk);
+    }
+
+    /**
+     * Hitung Analisis Beban Kerja (ABK) per Staff & Analisis Formasi Unit.
+     * Standar UIS: 5 hari kerja (Senin-Jumat) x 6 jam/hari = 30 jam/minggu.
+     * Hanya menghitung kegiatan berstatus Disetujui / Selesai, tanpa inflasi SK multi-bulan.
+     */
+    private function buildAbkAnalysis(Request $request, User $authUser): array
+    {
+        $jamPerHari = 6; // Jam kerja normal UIS: 14:00 - 20:00 (6 jam/hari)
+        $periodeMode = $request->input('periode_mode', 'mingguan');
+        if (!in_array($periodeMode, ['mingguan', 'bulanan', 'semester'], true)) {
+            $periodeMode = 'mingguan';
+        }
+
         $periodeAkademiks = PeriodeAkademik::getAllOrdered();
         $defaultPeriode = PeriodeAkademik::getActive();
-        $defaultPeriodeId = $defaultPeriode ? $defaultPeriode->id : null;
+        $selectedPeriodeId = $request->input('periode_akademik_id', $defaultPeriode?->id);
 
-        $usersWithJabatan = $this->getDirectSubordinatesQuery($authUser)->get();
+        $bulan = (int) $request->input('bulan', now()->month);
+        if ($bulan < 1 || $bulan > 12) {
+            $bulan = now()->month;
+        }
+        $tahun = (int) $request->input('tahun', now()->year);
+        if ($tahun < 2020 || $tahun > 2035) {
+            $tahun = now()->year;
+        }
 
-        return view('pages.rekapitulasi.index', compact('periodeAkademiks', 'defaultPeriodeId', 'usersWithJabatan'));
+        $daftarBulan = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ];
+
+        // Tentukan rentang tanggal & jumlah hari kerja (Senin-Jumat)
+        if ($periodeMode === 'mingguan') {
+            $weekAnchor = $request->filled('week_start')
+                ? Carbon::parse($request->input('week_start'))->startOfWeek(Carbon::MONDAY)
+                : now()->startOfWeek(Carbon::MONDAY);
+            $startDate = $weekAnchor->copy();
+            $endDate = $weekAnchor->copy()->endOfWeek(Carbon::SUNDAY);
+            $workingDays = 5; // 5 hari kerja (Senin - Jumat)
+            $periodeLabel = $startDate->translatedFormat('d M Y') . ' – ' . $endDate->translatedFormat('d M Y') . ' (Mingguan)';
+            $prevWeekStart = $startDate->copy()->subWeek()->toDateString();
+            $nextWeekStart = $startDate->copy()->addWeek()->toDateString();
+        } elseif ($periodeMode === 'bulanan') {
+            $startDate = Carbon::createFromDate($tahun, $bulan, 1)->startOfMonth();
+            $endDate = $startDate->copy()->endOfMonth();
+            $workingDays = $this->countWorkingDays($startDate, $endDate);
+            $periodeLabel = ($daftarBulan[$bulan] ?? 'Bulan ' . $bulan) . ' ' . $tahun . " ({$workingDays} hari kerja)";
+            $prevWeekStart = null;
+            $nextWeekStart = null;
+        } else {
+            $selectedPeriodeObj = $periodeAkademiks->firstWhere('id', $selectedPeriodeId) ?: $defaultPeriode;
+            if ($selectedPeriodeObj && !empty($selectedPeriodeObj->tanggal_mulai) && !empty($selectedPeriodeObj->tanggal_selesai)) {
+                $startDate = Carbon::parse($selectedPeriodeObj->tanggal_mulai)->startOfDay();
+                $endDate = Carbon::parse($selectedPeriodeObj->tanggal_selesai)->endOfDay();
+            } else {
+                $startDate = now()->startOfMonth()->subMonths(5);
+                $endDate = now()->endOfMonth();
+            }
+            $workingDays = max(5, $this->countWorkingDays($startDate, $endDate));
+            $periodeLabel = ($selectedPeriodeObj?->nama_periode ?? 'Periode Akademik') . " ({$workingDays} hari kerja)";
+            $prevWeekStart = null;
+            $nextWeekStart = null;
+        }
+
+        $targetJam = $workingDays * $jamPerHari;
+        $targetDetik = $targetJam * 3600;
+
+        // Ambil daftar staf sesuai lingkup otoritas & urutan resmi Struktur OTK
+        $subordinateIds = $this->resolveSubordinateIds($authUser);
+        $hasOtkTable = Schema::hasTable('otk_members');
+
+        $staffQuery = User::query()
+            ->where('users.is_active', true)
+            ->whereIn('users.id', $subordinateIds);
+
+        if ($hasOtkTable) {
+            $staffQuery->leftJoin('otk_members', 'users.id', '=', 'otk_members.user_id')
+                ->select('users.*', 'otk_members.sort_order as otk_sort_order')
+                ->orderByRaw('CASE WHEN otk_members.sort_order IS NULL THEN 1 ELSE 0 END ASC')
+                ->orderBy('otk_members.sort_order', 'asc')
+                ->orderBy('users.name', 'asc');
+        } else {
+            $staffQuery->orderBy('users.unit', 'asc')->orderBy('users.name', 'asc');
+        }
+
+        $allScopedStaff = $staffQuery->get();
+
+        // Daftar unit untuk filter dropdown
+        $availableUnits = $allScopedStaff
+            ->map(fn ($u) => trim((string) ($u->unit ?? '')))
+            ->filter(fn ($u) => $u !== '')
+            ->unique()
+            ->values();
+
+        $selectedUnit = trim((string) $request->input('unit', ''));
+        $searchKeyword = trim((string) $request->input('search', ''));
+        $selectedStatusBeban = trim((string) $request->input('status_beban', 'all'));
+
+        $filteredStaff = $allScopedStaff->filter(function ($u) use ($selectedUnit, $searchKeyword) {
+            if ($selectedUnit !== '' && trim((string) ($u->unit ?? '')) !== $selectedUnit) {
+                return false;
+            }
+            if ($searchKeyword !== '') {
+                $hay = mb_strtolower(($u->name ?? '') . ' ' . ($u->jabatan ?? '') . ' ' . ($u->unit ?? '') . ' ' . ($u->nidn ?? ''));
+                return str_contains($hay, mb_strtolower($searchKeyword));
+            }
+            return true;
+        })->values();
+
+        $staffIds = $filteredStaff->pluck('id')->all();
+
+        // Ambil kegiatan dalam rentang tanggal (berdasarkan tanggal pelaksanaan aktual)
+        $startStr = $startDate->toDateString();
+        $endStr = $endDate->toDateString();
+
+        $tasksInPeriod = collect();
+        if (!empty($staffIds)) {
+            $tasksInPeriod = Kegiatan::query()
+                ->whereIn('user_id', $staffIds)
+                ->where(function ($q) use ($startStr, $endStr) {
+                    $q->whereBetween('tanggal_mulai', [$startStr, $endStr])
+                      ->orWhere(function ($sub) use ($startStr, $endStr) {
+                          $sub->whereNull('tanggal_mulai')
+                              ->whereBetween('estimasi_tanggal_mulai', [$startStr, $endStr]);
+                      })
+                      ->orWhere(function ($sub) use ($startStr, $endStr) {
+                          $sub->whereNull('tanggal_mulai')
+                              ->whereNull('estimasi_tanggal_mulai')
+                              ->whereBetween('created_at', [$startStr . ' 00:00:00', $endStr . ' 23:59:59']);
+                      });
+                })
+                ->orderByRaw('COALESCE(tanggal_mulai, estimasi_tanggal_mulai, DATE(created_at)) DESC')
+                ->orderBy('id', 'desc')
+                ->get()
+                ->groupBy('user_id');
+        }
+
+        // Hitung ABK per staf
+        $staffRows = collect();
+        foreach ($filteredStaff as $staff) {
+            $userTasks = $tasksInPeriod->get($staff->id, collect());
+
+            $rutinitasDetik = 0;
+            $kepanitiaanDetik = 0;
+            $insidentilDetik = 0;
+            $approvedCount = 0;
+            $pendingCount = 0;
+            $detailTasks = [];
+
+            foreach ($userTasks as $task) {
+                $status = (string) ($task->status ?? '');
+                $isApproved = in_array($status, ['Disetujui', 'Selesai'], true);
+
+                if (!$isApproved) {
+                    if (in_array($status, ['Menunggu Validasi', 'Perlu Revisi'], true)) {
+                        $pendingCount++;
+                    }
+                    continue;
+                }
+
+                $approvedCount++;
+                $sec = $this->calculateSafeActualSeconds($task);
+                $katLower = mb_strtolower(trim((string) ($task->kategori ?? 'Rutinitas')));
+
+                if (str_contains($katLower, 'panitia')) {
+                    $kepanitiaanDetik += $sec;
+                    $katGroup = 'Kepanitiaan';
+                } elseif (str_contains($katLower, 'insident')) {
+                    $insidentilDetik += $sec;
+                    $katGroup = 'Insidentil';
+                } else {
+                    $rutinitasDetik += $sec;
+                    $katGroup = 'Rutinitas';
+                }
+
+                $tglRaw = $task->tanggal_mulai ?: ($task->estimasi_tanggal_mulai ?: ($task->created_at ? $task->created_at->format('Y-m-d') : null));
+                $detailTasks[] = [
+                    'id' => $task->id,
+                    'tanggal' => $tglRaw ? Carbon::parse($tglRaw)->translatedFormat('d M Y') : '-',
+                    'uraian' => trim(strip_tags((string) $task->uraian_tugas)),
+                    'kategori' => $katGroup,
+                    'durasi_label' => $this->formatJamMenitAbk($sec),
+                    'durasi_detik' => $sec,
+                ];
+            }
+
+            $totalDetik = $rutinitasDetik + $kepanitiaanDetik + $insidentilDetik;
+            $rasioTotal = $targetDetik > 0 ? round(($totalDetik / $targetDetik) * 100, 1) : 0;
+            $rasioRutinitas = $targetDetik > 0 ? round(($rutinitasDetik / $targetDetik) * 100, 1) : 0;
+            $rasioKepanitiaan = $targetDetik > 0 ? round(($kepanitiaanDetik / $targetDetik) * 100, 1) : 0;
+            $rasioInsidentil = $targetDetik > 0 ? round(($insidentilDetik / $targetDetik) * 100, 1) : 0;
+
+            $diagnosis = $this->diagnoseStaffWorkload($rasioTotal, $rasioRutinitas);
+
+            $staffRows->push([
+                'user' => $staff,
+                'unit_label' => trim((string) ($staff->unit ?? '')) ?: 'Unit Lainnya',
+                'rutinitas_detik' => $rutinitasDetik,
+                'kepanitiaan_detik' => $kepanitiaanDetik,
+                'insidentil_detik' => $insidentilDetik,
+                'total_detik' => $totalDetik,
+                'rutinitas_label' => $this->formatJamMenitAbk($rutinitasDetik),
+                'kepanitiaan_label' => $this->formatJamMenitAbk($kepanitiaanDetik),
+                'insidentil_label' => $this->formatJamMenitAbk($insidentilDetik),
+                'total_label' => $this->formatJamMenitAbk($totalDetik),
+                'target_detik' => $targetDetik,
+                'target_label' => $targetJam . ' jam',
+                'approved_count' => $approvedCount,
+                'pending_count' => $pendingCount,
+                'rasio_total' => $rasioTotal,
+                'rasio_rutinitas' => $rasioRutinitas,
+                'rasio_kepanitiaan' => $rasioKepanitiaan,
+                'rasio_insidentil' => $rasioInsidentil,
+                'status_code' => $diagnosis['code'],
+                'status_label' => $diagnosis['label'],
+                'rekomendasi' => $diagnosis['rekomendasi'],
+                'badge_class' => $diagnosis['badge_class'],
+                'detail_tasks' => $detailTasks,
+            ]);
+        }
+
+        // Hitung Analisis Formasi Kebutuhan Staf per Unit (sebelum filter status_beban agar data unit utuh)
+        $unitAnalysis = $staffRows->groupBy('unit_label')->map(function ($rows, $unitName) use ($targetDetik, $targetJam) {
+            $jumlahStaf = $rows->count();
+            $kapasitasDetik = $jumlahStaf * $targetDetik;
+            $rutinitasUnitDetik = $rows->sum('rutinitas_detik');
+            $totalUnitDetik = $rows->sum('total_detik');
+
+            $kebutuhanIdeal = $targetDetik > 0 ? round($rutinitasUnitDetik / $targetDetik, 1) : 0;
+            $selisihStaf = round($kebutuhanIdeal - $jumlahStaf, 1);
+            $rasioRutinitasUnit = $kapasitasDetik > 0 ? round(($rutinitasUnitDetik / $kapasitasDetik) * 100, 1) : 0;
+            $rasioTotalUnit = $kapasitasDetik > 0 ? round(($totalUnitDetik / $kapasitasDetik) * 100, 1) : 0;
+
+            $overloadStrukturalCount = $rows->whereIn('status_code', ['overload_kritis', 'overload_ringan'])->count();
+            $underloadCount = $rows->where('status_code', 'underload')->count();
+
+            if ($selisihStaf >= 0.8) {
+                $tambahan = (int) ceil($selisihStaf);
+                $kesimpulan = "Perlu Tambahan +{$tambahan} Staf";
+                $catatan = 'Beban rutinitas unit melebihi kapasitas seluruh staf.';
+                $level = 'danger';
+            } elseif ($overloadStrukturalCount > 0 && $underloadCount > 0) {
+                $kesimpulan = 'Redistribusi Beban Internal';
+                $catatan = "Ada {$overloadStrukturalCount} staf overload & {$underloadCount} staf longgar — pemerataan dulu sebelum rekrut.";
+                $level = 'warning';
+            } elseif ($rasioTotalUnit > 100 && $rasioRutinitasUnit <= 85) {
+                $kesimpulan = 'Lonjakan Kepanitiaan / Musiman';
+                $catatan = 'Kelebihan beban berasal dari kepanitiaan/insidentil — belum perlu rekrut staf tetap.';
+                $level = 'info';
+            } elseif ($rasioTotalUnit >= 70) {
+                $kesimpulan = 'Formasi Cukup & Ideal';
+                $catatan = 'Kapasitas unit seimbang dengan beban kerja saat ini.';
+                $level = 'success';
+            } else {
+                $kesimpulan = 'Kapasitas Unit Masih Longgar';
+                $catatan = 'Belum memerlukan tambahan staf; optimalkan pencatatan atau penugasan.';
+                $level = 'secondary';
+            }
+
+            return [
+                'unit' => $unitName,
+                'jumlah_staf' => $jumlahStaf,
+                'kapasitas_label' => ($jumlahStaf * $targetJam) . ' jam',
+                'rutinitas_label' => $this->formatJamMenitAbk($rutinitasUnitDetik),
+                'total_label' => $this->formatJamMenitAbk($totalUnitDetik),
+                'rasio_rutinitas' => $rasioRutinitasUnit,
+                'rasio_total' => $rasioTotalUnit,
+                'kebutuhan_ideal' => $kebutuhanIdeal,
+                'kesimpulan' => $kesimpulan,
+                'catatan' => $catatan,
+                'level' => $level,
+            ];
+        })->values();
+
+        // Filter status beban jika dipilih
+        $displayRows = $selectedStatusBeban !== '' && $selectedStatusBeban !== 'all'
+            ? $staffRows->where('status_code', $selectedStatusBeban)->values()
+            : $staffRows->values();
+
+        // Ringkasan KPI Eksekutif
+        $summary = [
+            'total_staff' => $staffRows->count(),
+            'ideal_count' => $staffRows->where('status_code', 'ideal')->count(),
+            'overload_struktural_count' => $staffRows->whereIn('status_code', ['overload_kritis', 'overload_ringan'])->count(),
+            'overload_temporer_count' => $staffRows->where('status_code', 'overload_temporer')->count(),
+            'underload_count' => $staffRows->where('status_code', 'underload')->count(),
+            'total_rutinitas_label' => $this->formatJamMenitAbk($staffRows->sum('rutinitas_detik')),
+            'total_kepanitiaan_label' => $this->formatJamMenitAbk($staffRows->sum('kepanitiaan_detik')),
+            'total_insidentil_label' => $this->formatJamMenitAbk($staffRows->sum('insidentil_detik')),
+            'total_all_label' => $this->formatJamMenitAbk($staffRows->sum('total_detik')),
+        ];
+
+        return [
+            'periodeMode' => $periodeMode,
+            'periodeLabel' => $periodeLabel,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'weekStart' => $startDate->toDateString(),
+            'prevWeekStart' => $prevWeekStart,
+            'nextWeekStart' => $nextWeekStart,
+            'bulan' => $bulan,
+            'tahun' => $tahun,
+            'daftarBulan' => $daftarBulan,
+            'periodeAkademiks' => $periodeAkademiks,
+            'selectedPeriodeId' => $selectedPeriodeId,
+            'workingDays' => $workingDays,
+            'jamPerHari' => $jamPerHari,
+            'targetJam' => $targetJam,
+            'availableUnits' => $availableUnits,
+            'selectedUnit' => $selectedUnit,
+            'searchKeyword' => $searchKeyword,
+            'selectedStatusBeban' => $selectedStatusBeban,
+            'staffRows' => $displayRows,
+            'unitAnalysis' => $unitAnalysis,
+            'summary' => $summary,
+        ];
+    }
+
+    /**
+     * Hitung jumlah hari kerja (Senin - Jumat) dalam rentang tanggal.
+     */
+    private function countWorkingDays(Carbon $start, Carbon $end): int
+    {
+        if ($end->lt($start)) {
+            return 0;
+        }
+        $days = 0;
+        $cursor = $start->copy()->startOfDay();
+        $limit = $end->copy()->startOfDay();
+        while ($cursor->lte($limit)) {
+            if ($cursor->isWeekday()) {
+                $days++;
+            }
+            $cursor->addDay();
+        }
+        return $days;
+    }
+
+    /**
+     * Hitung durasi aktual kegiatan secara aman (anti-inflasi SK kepanitiaan 3-5 bulan).
+     */
+    private function calculateSafeActualSeconds(Kegiatan $task): int
+    {
+        // 1. Prioritas utama: durasi_detik yang sudah tercatat (timer, ABK, atau ditetapkan Kabid)
+        if (!empty($task->durasi_detik) && (int) $task->durasi_detik > 0) {
+            return (int) $task->durasi_detik;
+        }
+
+        // 2. Selisih jam mulai & selesai di hari yang sama (tanpa mengalikan jumlah hari SK!)
+        if (!empty($task->waktu_mulai) && !empty($task->waktu_selesai)
+            && $task->waktu_mulai !== '00:00:00' && $task->waktu_selesai !== '00:00:00') {
+            $t1 = strtotime('2000-01-01 ' . $task->waktu_mulai);
+            $t2 = strtotime('2000-01-01 ' . $task->waktu_selesai);
+            if ($t1 && $t2 && $t2 > $t1) {
+                return (int) ($t2 - $t1);
+            }
+        }
+
+        // 3. Fallback: akumulasi durasi milestone jika ada
+        if ($task->relationLoaded('milestones') && $task->milestones->isNotEmpty()) {
+            $sum = (int) $task->milestones->sum(fn ($m) => (int) ($m->total_durasi_detik ?? ($m->durasi_detik ?? 0)));
+            if ($sum > 0) {
+                return $sum;
+            }
+        }
+
+        return 0;
+    }
+
+    /**
+     * Matriks diagnosis beban kerja ABK (anti salah keputusan rekrutmen).
+     */
+    private function diagnoseStaffWorkload(float $rasioTotal, float $rasioRutinitas): array
+    {
+        if ($rasioTotal > 120 && $rasioRutinitas > 100) {
+            return [
+                'code' => 'overload_kritis',
+                'label' => 'Overload Kritis (Struktural)',
+                'rekomendasi' => 'Beban rutinitas melampaui kapasitas — evaluasi penambahan staf / formasi unit.',
+                'badge_class' => 'abk-badge-danger',
+            ];
+        }
+
+        if ($rasioTotal > 100 && $rasioRutinitas > 85) {
+            return [
+                'code' => 'overload_ringan',
+                'label' => 'Overload Ringan (Struktural)',
+                'rekomendasi' => 'Redistribusi sebagian beban kerja ke rekan satu unit yang masih longgar.',
+                'badge_class' => 'abk-badge-warning',
+            ];
+        }
+
+        if ($rasioTotal > 100) {
+            return [
+                'code' => 'overload_temporer',
+                'label' => 'Overload Temporer',
+                'rekomendasi' => 'Lonjakan dari Kepanitiaan/Insidentil — belum perlu rekrut staf tetap.',
+                'badge_class' => 'abk-badge-info',
+            ];
+        }
+
+        if ($rasioTotal >= 70) {
+            return [
+                'code' => 'ideal',
+                'label' => 'Sesuai Target (Ideal)',
+                'rekomendasi' => 'Beban kerja proporsional & sehat — pertahankan.',
+                'badge_class' => 'abk-badge-success',
+            ];
+        }
+
+        return [
+            'code' => 'underload',
+            'label' => 'Underload',
+            'rekomendasi' => 'Kapasitas masih longgar — dapat menerima redistribusi tugas.',
+            'badge_class' => 'abk-badge-muted',
+        ];
+    }
+
+    /**
+     * Format detik ke satuan jam dan menit (contoh: "28 jam 30 mnt", "30 jam", "0 jam").
+     */
+    private function formatJamMenitAbk(int $detik): string
+    {
+        if ($detik <= 0) {
+            return '0 jam';
+        }
+        $totalMenit = (int) round($detik / 60);
+        if ($totalMenit <= 0) {
+            return '< 1 mnt';
+        }
+        $jam = intdiv($totalMenit, 60);
+        $menit = $totalMenit % 60;
+        if ($jam > 0 && $menit > 0) {
+            return "{$jam} jam {$menit} mnt";
+        }
+        return $jam > 0 ? "{$jam} jam" : "{$menit} mnt";
+    }
+
+    /**
+     * Export Excel Analisis Beban Kerja (ABK) — 2 Sheet: Per Staff & Formasi per Unit.
+     */
+    public function exportAbkExcel(Request $request)
+    {
+        $authUser = Auth::user();
+        if (!$authUser) {
+            return redirect()->route('login');
+        }
+
+        $abk = $this->buildAbkAnalysis($request, $authUser);
+        $spreadsheet = new Spreadsheet();
+
+        // SHEET 1: REKAPITULASI BEBAN KERJA STAFF (ABK)
+        $s1 = $spreadsheet->getActiveSheet();
+        $s1->setTitle('Beban Kerja Staff (ABK)');
+
+        $s1->mergeCells('A1:K1');
+        $s1->setCellValue('A1', 'UNIVERSITAS IBNU SINA — REKAPITULASI ANALISIS BEBAN KERJA (ABK) STAFF');
+        $s1->getStyle('A1')->getFont()->setBold(true)->setSize(13)->getColor()->setRGB('046B26');
+        $s1->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+        $s1->mergeCells('A2:K2');
+        $s1->setCellValue('A2', 'Periode: ' . $abk['periodeLabel'] . ' | Standar UIS: ' . $abk['workingDays'] . ' hari kerja × ' . $abk['jamPerHari'] . ' jam = ' . $abk['targetJam'] . ' jam');
+        $s1->getStyle('A2')->getFont()->setItalic(true)->setSize(10);
+        $s1->getStyle('A2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+        $headers1 = [
+            'A4' => 'No',
+            'B4' => 'Nama Staff & Jabatan OTK',
+            'C4' => 'Unit OTK',
+            'D4' => 'Rutinitas',
+            'E4' => 'Kepanitiaan',
+            'F4' => 'Insidentil',
+            'G4' => 'Total Jam Kerja',
+            'H4' => 'Target Jam',
+            'I4' => 'Rasio (%)',
+            'J4' => 'Status Beban Kerja',
+            'K4' => 'Rekomendasi Keputusan',
+        ];
+        foreach ($headers1 as $cell => $label) {
+            $s1->setCellValue($cell, $label);
+        }
+        $s1->getStyle('A4:K4')->applyFromArray([
+            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '046B26']],
+            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'CBD5E1']]],
+        ]);
+        $s1->getRowDimension(4)->setRowHeight(24);
+
+        $r = 5;
+        foreach ($abk['staffRows'] as $idx => $row) {
+            $u = $row['user'];
+            $s1->setCellValue('A' . $r, $idx + 1);
+            $s1->setCellValue('B' . $r, $u->name . "\n" . ($u->jabatan ?: 'Staf'));
+            $s1->getStyle('B' . $r)->getAlignment()->setWrapText(true);
+            $s1->setCellValue('C' . $r, $row['unit_label']);
+            $s1->setCellValue('D' . $r, $row['rutinitas_label']);
+            $s1->setCellValue('E' . $r, $row['kepanitiaan_label']);
+            $s1->setCellValue('F' . $r, $row['insidentil_label']);
+            $s1->setCellValue('G' . $r, $row['total_label']);
+            $s1->setCellValue('H' . $r, $row['target_label']);
+            $s1->setCellValue('I' . $r, $row['rasio_total'] . '%');
+            $s1->setCellValue('J' . $r, $row['status_label']);
+            $s1->setCellValue('K' . $r, $row['rekomendasi']);
+
+            $s1->getStyle("A{$r}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $s1->getStyle("D{$r}:I{$r}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $s1->getStyle("A{$r}:K{$r}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('E2E8F0');
+            if ($idx % 2 === 1) {
+                $s1->getStyle("A{$r}:K{$r}")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('F8FAFC');
+            }
+            $r++;
+        }
+        foreach (range('A', 'K') as $col) {
+            $s1->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        // SHEET 2: ANALISIS FORMASI KEBUTUHAN STAF PER UNIT
+        $s2 = $spreadsheet->createSheet();
+        $s2->setTitle('Analisis Formasi Unit');
+
+        $s2->mergeCells('A1:I1');
+        $s2->setCellValue('A1', 'ANALISIS FORMASI & KEBUTUHAN TAMBAHAN STAF PER UNIT OTK');
+        $s2->getStyle('A1')->getFont()->setBold(true)->setSize(13)->getColor()->setRGB('046B26');
+        $s2->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+        $headers2 = [
+            'A3' => 'No',
+            'B3' => 'Unit OTK',
+            'C3' => 'Jumlah Staf',
+            'D3' => 'Kapasitas Unit',
+            'E3' => 'Realisasi Rutinitas',
+            'F3' => 'Total Realisasi',
+            'G3' => 'Kebutuhan Ideal (Org)',
+            'H3' => 'Kesimpulan Formasi',
+            'I3' => 'Catatan Rekomendasi',
+        ];
+        foreach ($headers2 as $cell => $label) {
+            $s2->setCellValue($cell, $label);
+        }
+        $s2->getStyle('A3:I3')->applyFromArray([
+            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '046B26']],
+            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'CBD5E1']]],
+        ]);
+        $s2->getRowDimension(3)->setRowHeight(24);
+
+        $r2 = 4;
+        foreach ($abk['unitAnalysis'] as $idx => $uRow) {
+            $s2->setCellValue('A' . $r2, $idx + 1);
+            $s2->setCellValue('B' . $r2, $uRow['unit']);
+            $s2->setCellValue('C' . $r2, $uRow['jumlah_staf']);
+            $s2->setCellValue('D' . $r2, $uRow['kapasitas_label']);
+            $s2->setCellValue('E' . $r2, $uRow['rutinitas_label'] . ' (' . $uRow['rasio_rutinitas'] . '%)');
+            $s2->setCellValue('F' . $r2, $uRow['total_label'] . ' (' . $uRow['rasio_total'] . '%)');
+            $s2->setCellValue('G' . $r2, $uRow['kebutuhan_ideal']);
+            $s2->setCellValue('H' . $r2, $uRow['kesimpulan']);
+            $s2->setCellValue('I' . $r2, $uRow['catatan']);
+
+            $s2->getStyle("A{$r2}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $s2->getStyle("C{$r2}:G{$r2}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $s2->getStyle("A{$r2}:I{$r2}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('E2E8F0');
+            $r2++;
+        }
+        foreach (range('A', 'I') as $col) {
+            $s2->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        $spreadsheet->setActiveSheetIndex(0);
+        $fileName = 'Rekapitulasi_ABK_UIS_' . $abk['periodeMode'] . '_' . $abk['startDate']->format('Ymd') . '.xlsx';
+        $writer = new Xlsx($spreadsheet);
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment; filename="' . $fileName . '"');
+        header('Cache-Control: max-age=0');
+        $writer->save('php://output');
+        exit;
     }
 
     /**
