@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Kegiatan;
 use App\Models\RencanaKerja;
 use App\Models\PeriodeAkademik;
+use App\Models\RekapStatusSetting;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -342,6 +343,7 @@ class RekapitulasiController extends Controller
 
         return [
             'isLeaderRekap' => $isLeaderRekap,
+            'statusSettings' => RekapStatusSetting::getCachedMap(),
             'periodeMode' => $periodeMode,
             'periodeLabel' => $periodeLabel,
             'startDate' => $startDate,
@@ -419,52 +421,69 @@ class RekapitulasiController extends Controller
     }
 
     /**
-     * Matriks diagnosis beban kerja ABK (anti salah keputusan rekrutmen).
+     * Matriks diagnosis beban kerja (dinamis dari RekapStatusSetting).
      */
     private function diagnoseStaffWorkload(float $rasioTotal, float $rasioRutinitas): array
     {
-        if ($rasioTotal > 120 && $rasioRutinitas > 100) {
-            return [
-                'code' => 'overload_kritis',
-                'label' => 'Overload Kritis (Struktural)',
-                'rekomendasi' => 'Beban rutinitas melampaui kapasitas, perlu evaluasi penambahan staf atau penyesuaian formasi unit.',
-                'badge_class' => 'abk-badge-danger',
-            ];
+        return RekapStatusSetting::diagnose($rasioTotal, $rasioRutinitas);
+    }
+
+    /**
+     * Simpan pengaturan custom Status, Rekomendasi & Batas Persentase oleh Admin / Pimpinan.
+     */
+    public function saveStatusSettings(Request $request)
+    {
+        $authUser = Auth::user();
+        if (!$authUser || (!$authUser->isAdmin() && !$authUser->isSuperAdmin() && !$authUser->isPimpinanRektorat() && !$authUser->isPimpinanUnit())) {
+            return response()->json(['success' => false, 'message' => 'Hanya Pimpinan atau Admin yang dapat mengubah pengaturan status ini.'], 403);
         }
 
-        if ($rasioTotal > 100 && $rasioRutinitas > 85) {
-            return [
-                'code' => 'overload_ringan',
-                'label' => 'Overload Ringan (Struktural)',
-                'rekomendasi' => 'Redistribusi sebagian beban kerja ke rekan satu unit yang masih longgar.',
-                'badge_class' => 'abk-badge-warning',
-            ];
+        if (!RekapStatusSetting::tableReady()) {
+            return response()->json(['success' => false, 'message' => 'Tabel rekap_status_settings belum tersedia. Jalankan php artisan migrate.'], 500);
         }
 
-        if ($rasioTotal > 100) {
-            return [
-                'code' => 'overload_temporer',
-                'label' => 'Overload Temporer',
-                'rekomendasi' => 'Lonjakan beban berasal dari kepanitiaan atau insidentil sehingga belum perlu merekrut staf tetap.',
-                'badge_class' => 'abk-badge-info',
-            ];
+        if ($request->boolean('reset_defaults')) {
+            foreach (RekapStatusSetting::defaultRows() as $row) {
+                RekapStatusSetting::updateOrCreate(
+                    ['code' => $row['code']],
+                    array_merge($row, ['updated_by' => $authUser->id])
+                );
+            }
+            RekapStatusSetting::clearCache();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Pengaturan Status & Rekomendasi berhasil dikembalikan ke bawaan.',
+            ]);
         }
 
-        if ($rasioTotal >= 70) {
-            return [
-                'code' => 'ideal',
-                'label' => 'Sesuai Target (Ideal)',
-                'rekomendasi' => 'Beban kerja sudah proporsional dan sehat, silakan dipertahankan.',
-                'badge_class' => 'abk-badge-success',
-            ];
+        $validated = $request->validate([
+            'items' => 'required|array|min:1',
+            'items.*.code' => 'required|string|in:overload_kritis,overload_ringan,overload_temporer,ideal,underload',
+            'items.*.label' => 'required|string|max:100',
+            'items.*.rekomendasi' => 'required|string|max:255',
+            'items.*.min_rasio_total' => 'required|numeric|min:0|max:500',
+            'items.*.min_rasio_rutinitas' => 'nullable|numeric|min:0|max:500',
+        ]);
+
+        RekapStatusSetting::ensureDefaultsExist();
+
+        foreach ($validated['items'] as $item) {
+            RekapStatusSetting::where('code', $item['code'])->update([
+                'label' => trim($item['label']),
+                'rekomendasi' => trim($item['rekomendasi']),
+                'min_rasio_total' => (float) $item['min_rasio_total'],
+                'min_rasio_rutinitas' => (float) ($item['min_rasio_rutinitas'] ?? 0),
+                'updated_by' => $authUser->id,
+            ]);
         }
 
-        return [
-            'code' => 'underload',
-            'label' => 'Underload',
-            'rekomendasi' => 'Kapasitas kerja masih longgar dan dapat menerima redistribusi tugas.',
-            'badge_class' => 'abk-badge-muted',
-        ];
+        RekapStatusSetting::clearCache();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pengaturan Status & Rekomendasi berhasil disimpan.',
+        ]);
     }
 
     /**

@@ -120,6 +120,16 @@
     </div>
 
     <div class="d-flex flex-wrap align-items-center gap-2">
+        @if($isLeaderRekap ?? false)
+            <button type="button"
+                    class="btn btn-sm bg-white fw-semibold px-3 py-2 rounded-2 border d-inline-flex align-items-center gap-1.5"
+                    style="border-color: #046B26; color: #046B26; font-size: 0.83rem;"
+                    data-bs-toggle="modal" data-bs-target="#modalStatusSettings"
+                    title="Ubah teks Status, Rekomendasi & batas persentase sesuai kebutuhan">
+                <i class="bi bi-sliders"></i>
+                <span>Atur Status &amp; Rekomendasi</span>
+            </button>
+        @endif
         <a href="{{ route('rekapitulasi.index') }}" class="btn btn-sm btn-outline-secondary bg-white text-dark fw-semibold px-3 py-2 rounded-2 border" style="border-color: #cbd5e1; font-size: 0.83rem;">
             <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
         </a>
@@ -217,11 +227,9 @@
                     <label class="form-label small fw-bold text-dark mb-1">Status Beban</label>
                     <select name="status_beban" class="form-select form-select-sm" onchange="this.form.submit()">
                         <option value="all" {{ $selectedStatusBeban === 'all' ? 'selected' : '' }}>Semua Status</option>
-                        <option value="overload_kritis" {{ $selectedStatusBeban === 'overload_kritis' ? 'selected' : '' }}>Overload Kritis</option>
-                        <option value="overload_ringan" {{ $selectedStatusBeban === 'overload_ringan' ? 'selected' : '' }}>Overload Ringan</option>
-                        <option value="overload_temporer" {{ $selectedStatusBeban === 'overload_temporer' ? 'selected' : '' }}>Overload Temporer</option>
-                        <option value="ideal" {{ $selectedStatusBeban === 'ideal' ? 'selected' : '' }}>Sesuai Target</option>
-                        <option value="underload" {{ $selectedStatusBeban === 'underload' ? 'selected' : '' }}>Underload</option>
+                        @foreach(($statusSettings ?? collect()) as $sCode => $sObj)
+                            <option value="{{ $sCode }}" {{ $selectedStatusBeban === $sCode ? 'selected' : '' }}>{{ $sObj->label }}</option>
+                        @endforeach
                     </select>
                 </div>
 
@@ -485,6 +493,85 @@
         </div>
     </div>
 </div>
+
+@if($isLeaderRekap ?? false)
+<!-- Modal Pengaturan Custom Status & Rekomendasi -->
+<div class="modal fade" id="modalStatusSettings" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <form id="formStatusSettings" class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
+            <div class="modal-header py-3 px-4" style="background-color: #046B26; color: #ffffff;">
+                <div>
+                    <h5 class="modal-title fw-bold mb-0" style="font-size: 1rem;">
+                        <i class="bi bi-sliders me-2"></i>Pengaturan Custom Status &amp; Rekomendasi
+                    </h5>
+                    <div style="font-size: 0.76rem; color: #dcfce7;">
+                        Sesuaikan istilah label status, kalimat rekomendasi, dan batas persentase beban kerja
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="table-responsive border rounded-2">
+                    <table class="table table-sm align-middle mb-0" style="font-size: 0.82rem;">
+                        <thead>
+                            <tr style="background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                                <th class="py-2.5 px-3 fw-bold text-dark" style="width: 230px;">Label Status</th>
+                                <th class="py-2.5 px-2 fw-bold text-dark">Kalimat Rekomendasi</th>
+                                <th class="py-2.5 px-2 text-center fw-bold text-dark" style="width: 125px;">Min. Total (%)</th>
+                                <th class="py-2.5 px-2 text-center fw-bold text-dark" style="width: 135px;">Min. Rutinitas (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach(($statusSettings ?? collect()) as $sCode => $sObj)
+                                @php
+                                    $needRutin = in_array($sCode, ['overload_kritis', 'overload_ringan'], true);
+                                    $isUnderload = $sCode === 'underload';
+                                @endphp
+                                <tr class="status-setting-row" data-code="{{ $sCode }}">
+                                    <td class="py-2.5 px-3">
+                                        <input type="text" class="form-control form-control-sm fw-semibold input-st-label"
+                                               value="{{ $sObj->label }}" maxlength="100" required>
+                                    </td>
+                                    <td class="py-2.5 px-2">
+                                        <input type="text" class="form-control form-control-sm input-st-rekom"
+                                               value="{{ $sObj->rekomendasi }}" maxlength="255" required>
+                                    </td>
+                                    <td class="py-2.5 px-2 text-center">
+                                        <input type="number" step="1" min="0" max="500"
+                                               class="form-control form-control-sm text-center fw-bold input-st-total"
+                                               value="{{ (float) $sObj->min_rasio_total }}"
+                                               {{ $isUnderload ? 'readonly' : '' }}>
+                                    </td>
+                                    <td class="py-2.5 px-2 text-center">
+                                        <input type="number" step="1" min="0" max="500"
+                                               class="form-control form-control-sm text-center input-st-rutin"
+                                               value="{{ (float) $sObj->min_rasio_rutinitas }}"
+                                               {{ !$needRutin ? 'readonly' : '' }}>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                <div class="small text-muted mt-2">
+                    <i class="bi bi-info-circle me-1"></i>Urutan evaluasi: <strong>Overload Kritis</strong> &rarr; <strong>Overload Ringan</strong> &rarr; <strong>Overload Temporer</strong> &rarr; <strong>Sesuai Target</strong> &rarr; sisanya masuk kategori terakhir (<strong>Underload</strong>).
+                </div>
+            </div>
+            <div class="modal-footer py-2.5 px-4 bg-light border-top d-flex justify-content-between">
+                <button type="button" id="btnResetStatusSettings" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Bawaan
+                </button>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary px-3" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" id="btnSaveStatusSettings" class="btn btn-sm text-white fw-semibold px-4" style="background-color: #046B26; border-color: #046B26;">
+                        <i class="bi bi-check2-circle me-1"></i>Simpan Pengaturan
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
 @endsection
 
 @push('scripts')
@@ -624,6 +711,83 @@ document.addEventListener('DOMContentLoaded', function () {
             bootstrap.Modal.getOrCreateInstance(detailModalEl).show();
         });
     });
+
+    // 4. Simpan / Reset Pengaturan Custom Status & Rekomendasi
+    const formStatusSettings = document.getElementById('formStatusSettings');
+    const btnSaveStatus = document.getElementById('btnSaveStatusSettings');
+    const btnResetStatus = document.getElementById('btnResetStatusSettings');
+    const statusCsrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
+
+    if (formStatusSettings) {
+        formStatusSettings.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const items = [];
+            document.querySelectorAll('.status-setting-row').forEach(function (tr) {
+                items.push({
+                    code: tr.getAttribute('data-code'),
+                    label: tr.querySelector('.input-st-label')?.value?.trim() || '',
+                    rekomendasi: tr.querySelector('.input-st-rekom')?.value?.trim() || '',
+                    min_rasio_total: parseFloat(tr.querySelector('.input-st-total')?.value || '0'),
+                    min_rasio_rutinitas: parseFloat(tr.querySelector('.input-st-rutin')?.value || '0'),
+                });
+            });
+
+            const origHtml = btnSaveStatus.innerHTML;
+            btnSaveStatus.disabled = true;
+            btnSaveStatus.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan...';
+
+            fetch('{{ route('rekapitulasi.status-settings.save') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': statusCsrf
+                },
+                body: JSON.stringify({ items: items })
+            })
+            .then(r => r.json())
+            .then(res => {
+                btnSaveStatus.disabled = false;
+                btnSaveStatus.innerHTML = origHtml;
+                if (res.success) {
+                    bootstrap.Modal.getInstance(document.getElementById('modalStatusSettings'))?.hide();
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({ icon: 'success', title: 'Disimpan', text: res.message, confirmButtonColor: '#046B26' })
+                            .then(() => window.location.reload());
+                    } else {
+                        window.location.reload();
+                    }
+                } else {
+                    alert(res.message || 'Gagal menyimpan pengaturan.');
+                }
+            })
+            .catch(() => {
+                btnSaveStatus.disabled = false;
+                btnSaveStatus.innerHTML = origHtml;
+                alert('Terjadi kesalahan jaringan.');
+            });
+        });
+    }
+
+    if (btnResetStatus) {
+        btnResetStatus.addEventListener('click', function () {
+            if (!confirm('Kembalikan seluruh label status, rekomendasi, dan batas persentase ke bawaan?')) return;
+            fetch('{{ route('rekapitulasi.status-settings.save') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': statusCsrf
+                },
+                body: JSON.stringify({ reset_defaults: 1 })
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res.success) window.location.reload();
+                else alert(res.message || 'Gagal mereset pengaturan.');
+            });
+        });
+    }
 });
 </script>
 @endpush
