@@ -66,18 +66,17 @@
             overflow: hidden;
         }
 
-        /* Subtle Architectural Accent Arc on Far Left (Inspired by Reference, Never Clashing with Text) */
+        /* Sweeping Full-Height Left Brand Surface (Clean Editorial Split, Zero Edge Collision) */
         .canvas-arc-bg {
             position: fixed;
-            left: -18vw;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 58vw;
-            max-width: 780px;
-            aspect-ratio: 1 / 1;
-            border-radius: 50%;
-            background: linear-gradient(145deg, #046B26 0%, #03541e 55%, #023b14 100%);
-            box-shadow: inset -10px 0 40px rgba(0, 0, 0, 0.18), 0 0 0 10px rgba(254, 216, 2, 0.18);
+            left: -10vw;
+            top: -12vh;
+            width: 54vw;
+            height: 124vh;
+            border-top-right-radius: 52% 50%;
+            border-bottom-right-radius: 52% 50%;
+            background: linear-gradient(155deg, #046B26 0%, #03521d 55%, #023913 100%);
+            box-shadow: inset -12px 0 44px rgba(0, 0, 0, 0.16), 8px 0 0 rgba(254, 216, 2, 0.22);
             pointer-events: none;
             z-index: 0;
         }
@@ -89,32 +88,45 @@
             z-index: 2;
         }
 
-        .topbar-badge {
+        .brand-masthead {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 6px 14px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.92);
-            border: 1px solid rgba(4, 107, 38, 0.14);
-            color: var(--uis-green-deep);
+            gap: 12px;
+        }
+
+        .brand-masthead-bar {
+            width: 3px;
+            height: 28px;
+            border-radius: 3px;
+            background: var(--uis-gold);
+            flex-shrink: 0;
+        }
+
+        .brand-masthead-title {
             font-size: 0.78rem;
-            font-weight: 700;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
-            backdrop-filter: blur(8px);
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #ffffff;
+            line-height: 1.2;
+        }
+
+        .brand-masthead-sub {
+            font-size: 0.71rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.76);
+            line-height: 1.25;
+            margin-top: 2px;
         }
 
         .topbar-date {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.88);
-            border: 1px solid var(--uis-border);
-            color: var(--uis-muted);
-            font-size: 0.77rem;
+            gap: 7px;
+            color: #475569;
+            font-size: 0.78rem;
             font-weight: 600;
+            letter-spacing: 0.01em;
         }
 
         /* Main Split Stage */
@@ -303,102 +315,38 @@
             display: block;
         }
 
-        /* Executive Nameplate Card Beneath the Rotating Circle */
+        /* Executive Nameplate Card Beneath the Rotating Circle (Minimal, Pure Typography) */
         .leader-nameplate {
-            margin-top: 18px;
+            margin-top: 20px;
             background: rgba(255, 255, 255, 0.96);
-            border: 1px solid rgba(4, 107, 38, 0.14);
-            border-radius: 18px;
-            padding: 14px 22px;
+            border: 1px solid rgba(4, 107, 38, 0.12);
+            border-radius: 16px;
+            padding: 14px 24px;
             width: 100%;
-            max-width: 410px;
+            max-width: 390px;
             text-align: center;
-            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.10);
+            box-shadow: 0 14px 32px rgba(2, 57, 19, 0.18);
             backdrop-filter: blur(10px);
         }
 
         .leader-role-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 3px 12px;
-            border-radius: 999px;
-            background-color: var(--uis-green-soft);
+            display: inline-block;
             color: var(--uis-green);
             font-size: 0.71rem;
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 6px;
+            letter-spacing: 0.09em;
+            margin-bottom: 4px;
         }
 
         .leader-name-text {
-            font-size: 1.02rem;
+            font-size: 1.04rem;
             font-weight: 800;
             color: var(--uis-ink);
-            line-height: 1.3;
+            letter-spacing: -0.015em;
+            line-height: 1.32;
             min-height: 1.35em;
             transition: opacity 0.25s ease;
-        }
-
-        .leader-controls {
-            margin-top: 10px;
-            padding-top: 10px;
-            border-top: 1px solid #eef2f6;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .leader-ctrl-btn {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #334155;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.18s ease;
-        }
-
-        .leader-ctrl-btn:hover {
-            border-color: var(--uis-green);
-            background: var(--uis-green);
-            color: #ffffff;
-        }
-
-        .leader-pill-list {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 5px;
-        }
-
-        .leader-pill-btn {
-            border: none;
-            background: #f1f5f9;
-            color: #475569;
-            font-size: 0.69rem;
-            font-weight: 700;
-            padding: 4px 9px;
-            border-radius: 999px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .leader-pill-btn:hover {
-            background: #dcfce7;
-            color: var(--uis-green);
-        }
-
-        .leader-pill-btn.is-active {
-            background: var(--uis-green);
-            color: #ffffff;
         }
 
         /* =========================================================
@@ -618,17 +566,18 @@
             text-decoration: underline;
         }
 
-        .footer-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 4px 12px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.88);
-            border: 1px solid rgba(226, 232, 240, 0.8);
-            color: var(--uis-muted);
+        .footer-meta-left {
+            color: rgba(255, 255, 255, 0.80);
             font-size: 0.76rem;
             font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+
+        .footer-meta-right {
+            color: #64748b;
+            font-size: 0.76rem;
+            font-weight: 500;
+            letter-spacing: 0.01em;
         }
 
         /* =========================================================
@@ -656,7 +605,13 @@
                 transform: translateX(-50%);
                 width: 130vw;
                 max-width: 640px;
+                height: 560px;
+                border-radius: 50%;
             }
+            .brand-masthead-title { color: #ffffff; }
+            .brand-masthead-sub { color: rgba(255, 255, 255, 0.82); }
+            .topbar-date { color: rgba(255, 255, 255, 0.88); }
+            .footer-meta-left { color: #64748b; }
             .login-stage {
                 grid-template-columns: 1fr;
                 max-width: 460px;
@@ -758,12 +713,15 @@
     <div class="login-canvas">
         <div class="canvas-arc-bg" aria-hidden="true"></div>
 
-        <!-- Top Info Bar (Clean High-Contrast Pills) -->
-        <header class="login-topbar d-flex justify-content-between align-items-center gap-2">
-            <span class="topbar-badge d-none d-sm-inline-flex">
-                <i class="bi bi-shield-check" style="color: #046B26;"></i>
-                Portal Resmi Universitas Ibnu Sina Batam
-            </span>
+        <!-- Top Institutional Masthead (Clean Editorial Typography) -->
+        <header class="login-topbar d-flex justify-content-between align-items-center gap-3">
+            <div class="brand-masthead">
+                <span class="brand-masthead-bar" aria-hidden="true"></span>
+                <div>
+                    <div class="brand-masthead-title">Universitas Ibnu Sina</div>
+                    <div class="brand-masthead-sub">Portal Resmi SIM Kinerja</div>
+                </div>
+            </div>
             <span class="topbar-date ms-auto">
                 <i class="bi bi-calendar3"></i>
                 {{ now()->translatedFormat('d M Y') }}
@@ -810,31 +768,10 @@
                     </div>
                 </div>
 
-                <!-- Executive Nameplate & Quick Controls -->
+                <!-- Executive Nameplate (Clean Minimal Typography) -->
                 <div class="leader-nameplate">
                     <div class="leader-role-pill" id="leaderRoleText">{{ $pimpinanSlides[0]['role'] }}</div>
                     <div class="leader-name-text" id="leaderNameText">{{ $pimpinanSlides[0]['name'] }}</div>
-
-                    <div class="leader-controls">
-                        <button type="button" class="leader-ctrl-btn" id="btnLeaderPrev" aria-label="Pimpinan sebelumnya">
-                            <i class="bi bi-chevron-left"></i>
-                        </button>
-
-                        <div class="leader-pill-list" role="tablist" aria-label="Pilih pimpinan">
-                            @foreach($pimpinanSlides as $idx => $slide)
-                                <button type="button"
-                                        class="leader-pill-btn {{ $idx === 0 ? 'is-active' : '' }}"
-                                        data-slide-target="{{ $idx }}"
-                                        aria-selected="{{ $idx === 0 ? 'true' : 'false' }}">
-                                    {{ $slide['short'] }}
-                                </button>
-                            @endforeach
-                        </div>
-
-                        <button type="button" class="leader-ctrl-btn" id="btnLeaderNext" aria-label="Pimpinan berikutnya">
-                            <i class="bi bi-chevron-right"></i>
-                        </button>
-                    </div>
                 </div>
             </section>
 
@@ -945,10 +882,10 @@
             </section>
         </main>
 
-        <!-- Bottom University Copyright (Clean High-Contrast Chips) -->
+        <!-- Bottom University Copyright (Clean Editorial Typography) -->
         <footer class="login-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <span class="footer-chip">&copy; {{ date('Y') }} Universitas Ibnu Sina &bull; SIM Kinerja</span>
-            <span class="footer-chip">Batam, Kepulauan Riau</span>
+            <span class="footer-meta-left">&copy; {{ date('Y') }} Universitas Ibnu Sina &middot; SIM Kinerja</span>
+            <span class="footer-meta-right">Batam, Kepulauan Riau</span>
         </footer>
     </div>
 
