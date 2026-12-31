@@ -45,9 +45,8 @@ class PermintaanLayananController extends Controller
                 ->get()
             : collect();
 
-        // Daftar Staf Support: khusus personel unit LPTI (bukan unit lain)
+        // Daftar Staf Support: seluruh personel aktif unit LPTI (termasuk jika admin/LPTI sedang login untuk uji coba)
         $supportStaff = User::where('is_active', true)
-            ->where('id', '!=', $authUser->id)
             ->orderBy('name')
             ->get(['id', 'name', 'unit', 'jabatan'])
             ->filter(function ($u) {
