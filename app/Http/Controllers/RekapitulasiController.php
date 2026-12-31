@@ -1834,7 +1834,12 @@ class RekapitulasiController extends Controller
             return false;
         }
 
-        // Jika user adalah Kepala/Pimpinan Unit (Kepala LPTI, Dekan, Kaprodi, Ka Biro, dll),
+        // Jika user sedang login menggunakan role Administrator / Super Admin (tidak sedang switch ke role jabatan/staff)
+        if ($authUser->isSuperAdmin() || $authUser->isAdmin()) {
+            return true;
+        }
+
+        // Jika user adalah Kepala/Pimpinan Unit (Kepala LPTI, Dekan, Kaprodi, Ka Biro, Kabid, dll),
         // maka otoritas operasionalnya dibatasi ke unit/bawahannya sendiri
         if ($authUser->isPimpinanUnit()) {
             return false;
@@ -1842,12 +1847,6 @@ class RekapitulasiController extends Controller
 
         // Pimpinan Rektorat murni (Rektor / Wakil Rektor di unit REKTORAT)
         if ($authUser->isPimpinanRektorat() && $authUser->unit === 'REKTORAT') {
-            return true;
-        }
-
-        // Super Admin murni
-        if (in_array(strtolower(trim($authUser->email ?? '')), ['admin@uis.ac.id', 'superadmin@uis.ac.id', 'admin@gmail.com'])
-            || in_array($authUser->id, [1, 2])) {
             return true;
         }
 
