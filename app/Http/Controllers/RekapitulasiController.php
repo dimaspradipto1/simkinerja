@@ -43,9 +43,9 @@ class RekapitulasiController extends Controller
     private function buildAbkAnalysis(Request $request, User $authUser): array
     {
         $jamPerHari = 6; // Jam kerja normal UIS: 14:00 - 20:00 (6 jam/hari)
-        $periodeMode = $request->input('periode_mode', 'mingguan');
+        $periodeMode = $request->input('periode_mode', 'bulanan');
         if (!in_array($periodeMode, ['mingguan', 'bulanan', 'semester'], true)) {
-            $periodeMode = 'mingguan';
+            $periodeMode = 'bulanan';
         }
 
         $periodeAkademiks = PeriodeAkademik::getAllOrdered();

@@ -139,11 +139,11 @@
 
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-3 mb-3 border-bottom">
             <div class="abk-mode-pills d-flex flex-wrap align-items-center gap-1.5">
-                <button type="button" class="btn {{ $periodeMode === 'mingguan' ? 'btn-mode-active' : 'btn-mode-idle' }}" data-mode="mingguan">
-                    <i class="bi bi-calendar-week me-1"></i>Mingguan (30 Jam)
-                </button>
                 <button type="button" class="btn {{ $periodeMode === 'bulanan' ? 'btn-mode-active' : 'btn-mode-idle' }}" data-mode="bulanan">
                     <i class="bi bi-calendar-month me-1"></i>Bulanan
+                </button>
+                <button type="button" class="btn {{ $periodeMode === 'mingguan' ? 'btn-mode-active' : 'btn-mode-idle' }}" data-mode="mingguan">
+                    <i class="bi bi-calendar-week me-1"></i>Mingguan (30 Jam)
                 </button>
                 <button type="button" class="btn {{ $periodeMode === 'semester' ? 'btn-mode-active' : 'btn-mode-idle' }}" data-mode="semester">
                     <i class="bi bi-mortarboard me-1"></i>Periode Akademik
