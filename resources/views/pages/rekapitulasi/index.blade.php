@@ -201,45 +201,46 @@
                 @endif
             </div>
 
-            <!-- Filter Unit OTK -->
-            <div class="col-lg-3 col-md-6">
-                <label class="form-label small fw-bold text-dark mb-1">Unit OTK</label>
-                <select name="unit" class="form-select form-select-sm" onchange="this.form.submit()">
-                    <option value="">Semua Unit ({{ $availableUnits->count() }})</option>
-                    @foreach($availableUnits as $uName)
-                        <option value="{{ $uName }}" {{ $selectedUnit === $uName ? 'selected' : '' }}>{{ $uName }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <!-- Filter Status Beban -->
-            <div class="col-lg-2 col-md-6">
-                <label class="form-label small fw-bold text-dark mb-1">Status Beban</label>
-                <select name="status_beban" class="form-select form-select-sm" onchange="this.form.submit()">
-                    <option value="all" {{ $selectedStatusBeban === 'all' ? 'selected' : '' }}>Semua Status</option>
-                    <option value="overload_kritis" {{ $selectedStatusBeban === 'overload_kritis' ? 'selected' : '' }}>Overload Kritis</option>
-                    <option value="overload_ringan" {{ $selectedStatusBeban === 'overload_ringan' ? 'selected' : '' }}>Overload Ringan</option>
-                    <option value="overload_temporer" {{ $selectedStatusBeban === 'overload_temporer' ? 'selected' : '' }}>Overload Temporer</option>
-                    <option value="ideal" {{ $selectedStatusBeban === 'ideal' ? 'selected' : '' }}>Sesuai Target</option>
-                    <option value="underload" {{ $selectedStatusBeban === 'underload' ? 'selected' : '' }}>Underload</option>
-                </select>
-            </div>
-
-            <!-- Pencarian Nama -->
-            <div class="col-lg-3 col-md-6">
-                <label class="form-label small fw-bold text-dark mb-1">Cari Staff</label>
-                <div class="input-group input-group-sm">
-                    <input type="search" name="search" class="form-control" value="{{ $searchKeyword }}" placeholder="Nama, jabatan, NUP...">
-                    <button type="submit" class="btn text-white" style="background-color: #046B26; border-color: #046B26;">
-                        <i class="bi bi-search"></i>
-                    </button>
+            <!-- Filter Unit OTK, Status Beban & Cari Staff (Khusus Pimpinan / Admin) -->
+            @if($isLeaderRekap ?? false)
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label small fw-bold text-dark mb-1">Unit OTK</label>
+                    <select name="unit" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">Semua Unit ({{ $availableUnits->count() }})</option>
+                        @foreach($availableUnits as $uName)
+                            <option value="{{ $uName }}" {{ $selectedUnit === $uName ? 'selected' : '' }}>{{ $uName }}</option>
+                        @endforeach
+                    </select>
                 </div>
-            </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <label class="form-label small fw-bold text-dark mb-1">Status Beban</label>
+                    <select name="status_beban" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="all" {{ $selectedStatusBeban === 'all' ? 'selected' : '' }}>Semua Status</option>
+                        <option value="overload_kritis" {{ $selectedStatusBeban === 'overload_kritis' ? 'selected' : '' }}>Overload Kritis</option>
+                        <option value="overload_ringan" {{ $selectedStatusBeban === 'overload_ringan' ? 'selected' : '' }}>Overload Ringan</option>
+                        <option value="overload_temporer" {{ $selectedStatusBeban === 'overload_temporer' ? 'selected' : '' }}>Overload Temporer</option>
+                        <option value="ideal" {{ $selectedStatusBeban === 'ideal' ? 'selected' : '' }}>Sesuai Target</option>
+                        <option value="underload" {{ $selectedStatusBeban === 'underload' ? 'selected' : '' }}>Underload</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label small fw-bold text-dark mb-1">Cari Staff</label>
+                    <div class="input-group input-group-sm">
+                        <input type="search" name="search" class="form-control" value="{{ $searchKeyword }}" placeholder="Nama, jabatan, NUP...">
+                        <button type="submit" class="btn text-white" style="background-color: #046B26; border-color: #046B26;">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </div>
+            @endif
         </div>
     </form>
 </div>
 
-<!-- Executive KPI Strip -->
+@if($isLeaderRekap ?? false)
+<!-- Executive KPI Strip (Khusus Pimpinan / Admin) -->
 <div class="abk-kpi-grid mb-4">
     <div class="abk-kpi-box">
         <div class="abk-kpi-label">Sesuai Target (70–100%)</div>
@@ -262,6 +263,7 @@
         <div class="small text-muted mt-1" style="font-size: 0.74rem;">Siap menerima limpahan tugas unit</div>
     </div>
 </div>
+@endif
 
 <!-- Main Card with 2 Tabs -->
 <div class="abk-card overflow-hidden mb-4">
@@ -269,14 +271,16 @@
         <ul class="nav abk-nav-tabs" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabStaffAbk" type="button" role="tab">
-                    <i class="bi bi-people-fill me-1.5"></i>Rekapitulasi per Staff ({{ $staffRows->count() }})
+                    <i class="bi bi-people-fill me-1.5"></i>{{ ($isLeaderRekap ?? false) ? 'Rekapitulasi per Staff (' . $staffRows->count() . ')' : 'Rekapitulasi Capaian Saya' }}
                 </button>
             </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabUnitFormasi" type="button" role="tab">
-                    <i class="bi bi-building-check me-1.5"></i>Analisis Formasi Unit ({{ $unitAnalysis->count() }})
-                </button>
-            </li>
+            @if($isLeaderRekap ?? false)
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabUnitFormasi" type="button" role="tab">
+                        <i class="bi bi-building-check me-1.5"></i>Analisis Formasi Unit ({{ $unitAnalysis->count() }})
+                    </button>
+                </li>
+            @endif
         </ul>
 
         <div class="d-flex flex-wrap align-items-center gap-3 pb-2 pb-md-0" style="font-size: 0.74rem; color: #475569;">

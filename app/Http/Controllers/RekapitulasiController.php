@@ -334,7 +334,14 @@ class RekapitulasiController extends Controller
             'total_all_label' => $this->formatJamMenitAbk($staffRows->sum('total_detik')),
         ];
 
+        $isLeaderRekap = $authUser->isAdmin()
+            || $authUser->isSuperAdmin()
+            || $authUser->isPimpinanRektorat()
+            || $authUser->isPimpinanUnit()
+            || $allScopedStaff->count() > 1;
+
         return [
+            'isLeaderRekap' => $isLeaderRekap,
             'periodeMode' => $periodeMode,
             'periodeLabel' => $periodeLabel,
             'startDate' => $startDate,
