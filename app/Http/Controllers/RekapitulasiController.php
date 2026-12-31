@@ -87,15 +87,12 @@ class RekapitulasiController extends Controller
             $nextWeekStart = null;
         } else {
             $selectedPeriodeObj = $periodeAkademiks->firstWhere('id', $selectedPeriodeId) ?: $defaultPeriode;
-            if ($selectedPeriodeObj && !empty($selectedPeriodeObj->tanggal_mulai) && !empty($selectedPeriodeObj->tanggal_selesai)) {
-                $startDate = Carbon::parse($selectedPeriodeObj->tanggal_mulai)->startOfDay();
-                $endDate = Carbon::parse($selectedPeriodeObj->tanggal_selesai)->endOfDay();
-            } else {
-                $startDate = now()->startOfMonth()->subMonths(5);
-                $endDate = now()->endOfMonth();
-            }
-            $workingDays = max(5, $this->countWorkingDays($startDate, $endDate));
-            $periodeLabel = ($selectedPeriodeObj?->nama_periode ?? 'Periode Akademik') . " ({$workingDays} hari kerja)";
+            $selectedPeriodeId = $selectedPeriodeObj?->id;
+            $startDate = now()->startOfYear();
+            $endDate = now()->endOfYear();
+            // Standar 1 Semester Akademik efektif: 20 minggu x 5 hari kerja = 100 hari kerja (600 jam)
+            $workingDays = 100;
+            $periodeLabel = ($selectedPeriodeObj?->nama_periode ?? 'Periode Akademik') . " (Standar 20 minggu / {$workingDays} hari kerja)";
             $prevWeekStart = null;
             $nextWeekStart = null;
         }
@@ -147,15 +144,21 @@ class RekapitulasiController extends Controller
 
         $staffIds = $filteredStaff->pluck('id')->all();
 
-        // Ambil kegiatan dalam rentang tanggal (berdasarkan tanggal pelaksanaan aktual)
+        // Ambil kegiatan dalam periode terpilih (kecualikan induk proyek yang memiliki sub-kegiatan agar tidak double-count)
         $startStr = $startDate->toDateString();
         $endStr = $endDate->toDateString();
 
         $tasksInPeriod = collect();
         if (!empty($staffIds)) {
-            $tasksInPeriod = Kegiatan::query()
+            $taskQuery = Kegiatan::query()
+                ->with('milestones')
                 ->whereIn('user_id', $staffIds)
-                ->where(function ($q) use ($startStr, $endStr) {
+                ->whereDoesntHave('subKegiatans');
+
+            if ($periodeMode === 'semester' && $selectedPeriodeId) {
+                $taskQuery->where('periode_akademik_id', $selectedPeriodeId);
+            } else {
+                $taskQuery->where(function ($q) use ($startStr, $endStr) {
                     $q->whereBetween('tanggal_mulai', [$startStr, $endStr])
                       ->orWhere(function ($sub) use ($startStr, $endStr) {
                           $sub->whereNull('tanggal_mulai')
@@ -166,7 +169,10 @@ class RekapitulasiController extends Controller
                               ->whereNull('estimasi_tanggal_mulai')
                               ->whereBetween('created_at', [$startStr . ' 00:00:00', $endStr . ' 23:59:59']);
                       });
-                })
+                });
+            }
+
+            $tasksInPeriod = $taskQuery
                 ->orderByRaw('COALESCE(tanggal_mulai, estimasi_tanggal_mulai, DATE(created_at)) DESC')
                 ->orderBy('id', 'desc')
                 ->get()

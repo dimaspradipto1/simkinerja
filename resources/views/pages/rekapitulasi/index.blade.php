@@ -161,7 +161,9 @@
             <!-- Pemilih Periode Dinamis -->
             <div class="col-lg-4 col-md-6">
                 @if($periodeMode === 'mingguan')
-                    <label class="form-label small fw-bold text-dark mb-1">Minggu Pemantauan (Senin – Minggu)</label>
+                    <label class="form-label small fw-bold text-dark mb-1">
+                        Rentang Minggu: <span style="color: #046B26;">{{ $startDate->translatedFormat('d M Y') }} s/d {{ $endDate->translatedFormat('d M Y') }}</span>
+                    </label>
                     <div class="input-group input-group-sm">
                         <a href="{{ route('rekapitulasi.index', array_merge(request()->all(), ['periode_mode' => 'mingguan', 'week_start' => $prevWeekStart])) }}"
                            class="btn btn-outline-secondary bg-white" title="Minggu Sebelumnya">
